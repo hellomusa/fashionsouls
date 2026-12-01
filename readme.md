@@ -10,7 +10,8 @@ It's a static site: plain HTML, CSS and JavaScript with no build step needed to 
 - **Icons** are in `pages/<game>/icons/<Type>/`.
 - **Colour matching** (`assets/js/core.js`) converts colours to CIELAB and scores items with a CIE94-style distance, with lightness weighted down. The score blends the main colour with the closer of the two accents.
 - **Outfits and presets** are stored per game in `localStorage`. Nothing is sent to a server.
-- **Export** draws the outfit onto a `<canvas>` and downloads a PNG.
+- **Outfit figure** (`assets/js/figure.js`) pieces the item icons together into one dressed figure. It strips each icon's baked-in drop shadow, measures the silhouette (sleeve ends, collar, finger direction, a weapon's long axis), lays pieces out on a ~1.8 m figure using per-game proportions, and paints them with consistent shadows. A faint mannequin fills empty slots.
+- **Export** draws the figure, the piece list and the palette onto a `<canvas>` and downloads a 1080×1350 PNG.
 
 ```
 assets/css/site.css      all styles (light + dark themes)

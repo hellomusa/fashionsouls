@@ -18,8 +18,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="assets/css/site.css?v=2.0.0">
-  <script src="assets/js/theme.js?v=2.0.0"></script>
+  <link rel="stylesheet" href="assets/css/site.css?v=2.1.0">
+  <script src="assets/js/theme.js?v=2.1.0"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -64,16 +64,28 @@
     </div>
 
     <div class="studio-layout">
-      <section class="board-wrap" aria-label="Outfit slots">
-        <div class="board" id="board"></div>
+      <section class="stage-card" aria-label="Outfit preview">
+        <div class="stage" id="stage">
+          <p class="stage-empty" id="stageEmpty">Add pieces to dress the figure. Click any part of it, or a slot on the right, to choose an item.</p>
+          <div class="stage-tip" id="stageTip" hidden></div>
+        </div>
         <div class="board-palette" id="boardPalette"></div>
       </section>
-      <aside class="presets" aria-labelledby="presets-title">
-        <div class="presets-head">
-          <h2 id="presets-title" class="panel-title">Presets</h2>
-          <span class="muted" id="presetCount"></span>
-        </div>
-        <div class="preset-list" id="presetList"></div>
+      <aside class="studio-side">
+        <section class="side-panel" aria-labelledby="pieces-title">
+          <div class="presets-head">
+            <h2 id="pieces-title" class="panel-title">Pieces</h2>
+            <span class="muted" id="pieceCount"></span>
+          </div>
+          <ul class="slot-list" id="pieceList"></ul>
+        </section>
+        <section class="side-panel presets" aria-labelledby="presets-title">
+          <div class="presets-head">
+            <h2 id="presets-title" class="panel-title">Presets</h2>
+            <span class="muted" id="presetCount"></span>
+          </div>
+          <div class="preset-list" id="presetList"></div>
+        </section>
       </aside>
     </div>
 
@@ -88,7 +100,8 @@
     </div>
   </footer>
 
-  <script src="assets/js/core.js?v=2.0.0" defer></script>
-  <script src="assets/js/studio.js?v=2.0.0" defer></script>
+  <script src="assets/js/core.js?v=2.1.0" defer></script>
+  <script src="assets/js/figure.js?v=2.1.0" defer></script>
+  <script src="assets/js/studio.js?v=2.1.0" defer></script>
 </body>
 </html>

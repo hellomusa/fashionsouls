@@ -10,7 +10,7 @@ import json
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ASSET_VERSION = "2.0.0"
+ASSET_VERSION = "2.1.0"
 
 BRAND = "Tincture"
 TAGLINE = "Colour-matched fashion for FromSoftware games"
@@ -293,7 +293,7 @@ def build_browse(g):
 """
     write(f'{g["key"]}.html',
           head(f'{g["title"]} wardrobe — {BRAND}', g["blurb"])
-          + header("", g) + body + scripts("core", "browse") + "\n</body>\n</html>\n")
+          + header("", g) + body + scripts("core", "figure", "browse") + "\n</body>\n</html>\n")
 
 
 # ---------------------------------------------------------------- Outfit studio (one per game)
@@ -319,16 +319,28 @@ def build_studio(g):
     </div>
 
     <div class="studio-layout">
-      <section class="board-wrap" aria-label="Outfit slots">
-        <div class="board" id="board"></div>
+      <section class="stage-card" aria-label="Outfit preview">
+        <div class="stage" id="stage">
+          <p class="stage-empty" id="stageEmpty">Add pieces to dress the figure. Click any part of it, or a slot on the right, to choose an item.</p>
+          <div class="stage-tip" id="stageTip" hidden></div>
+        </div>
         <div class="board-palette" id="boardPalette"></div>
       </section>
-      <aside class="presets" aria-labelledby="presets-title">
-        <div class="presets-head">
-          <h2 id="presets-title" class="panel-title">Presets</h2>
-          <span class="muted" id="presetCount"></span>
-        </div>
-        <div class="preset-list" id="presetList"></div>
+      <aside class="studio-side">
+        <section class="side-panel" aria-labelledby="pieces-title">
+          <div class="presets-head">
+            <h2 id="pieces-title" class="panel-title">Pieces</h2>
+            <span class="muted" id="pieceCount"></span>
+          </div>
+          <ul class="slot-list" id="pieceList"></ul>
+        </section>
+        <section class="side-panel presets" aria-labelledby="presets-title">
+          <div class="presets-head">
+            <h2 id="presets-title" class="panel-title">Presets</h2>
+            <span class="muted" id="presetCount"></span>
+          </div>
+          <div class="preset-list" id="presetList"></div>
+        </section>
       </aside>
     </div>
 
@@ -338,7 +350,7 @@ def build_studio(g):
     write(f'{g["key"]}-outfit.html',
           head(f'{g["title"]} outfit — {BRAND}',
                f'Build, save and export a {g["title"]} outfit with {BRAND}.')
-          + header("", g) + body + footer() + scripts("core", "studio") + "\n</body>\n</html>\n")
+          + header("", g) + body + footer() + scripts("core", "figure", "studio") + "\n</body>\n</html>\n")
 
 
 # ---------------------------------------------------------------- About
@@ -368,7 +380,8 @@ def build_about():
       </ul>
 
       <h2>Outfits and presets</h2>
-      <p>Each game keeps its own outfit and presets, saved in your browser. Nothing is sent to a server. Open the outfit page to rename your look, swap pieces for close colour matches, save presets and export a PNG.</p>
+      <p>Each game keeps its own outfit and presets, saved in your browser. Nothing is sent to a server. The outfit page pieces the item icons together into a single dressed figure. Click any part of it to swap that piece for a close colour match, then save presets or export the look as an image.</p>
+      <p>The figure is assembled from separate icons, each rendered from its own angle, so proportions are approximate and the occasional piece won't line up perfectly.</p>
 
       <h2>Credits</h2>
       <p class="credits">{BRAND} is based on the open-source <a href="https://github.com/jadepilled/souls-fashion" rel="noopener">souls.fashion</a> project by psyopgirl, which provided the original item data and colour extraction, licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="noopener license">CC BY-NC 4.0</a>. This version has been modified and redesigned, and it is shared under the same license for non-commercial use.</p>

@@ -13,7 +13,11 @@
   const presets = T.createPresetStore(gameKey);
 
   const el = {
-    board: document.getElementById("board"),
+    stage: document.getElementById("stage"),
+    tip: document.getElementById("stageTip"),
+    empty: document.getElementById("stageEmpty"),
+    pieces: document.getElementById("pieceList"),
+    pieceCount: document.getElementById("pieceCount"),
     palette: document.getElementById("boardPalette"),
     name: document.getElementById("outfitName"),
     save: document.getElementById("savePreset"),
@@ -28,33 +32,50 @@
   const fullItem = (entry) => (entry ? state.byKey.get(keyOf(entry)) || null : null);
   const slotLabel = (slot) => slot.label;
 
-  /* ---------------- Board ---------------- */
+  /* ---------------- Figure + pieces ---------------- */
 
-  function renderBoard() {
+  const figure = T.Figure.mount(el.stage, {
+    gameKey,
+    outfit,
+    onSelect: (slotId) => {
+      if (slotId) openPicker(slotId);
+    },
+    onHover: (layer, event) => {
+      if (!layer) {
+        el.tip.hidden = true;
+        return;
+      }
+      const rect = el.stage.getBoundingClientRect();
+      const slot = T.SLOTS.find((entry) => entry.id === layer.slot);
+      el.tip.textContent = layer.empty ? `Choose ${slot.label.toLowerCase()}` : layer.name;
+      el.tip.style.transform = `translate(${event.clientX - rect.left + 14}px, ${event.clientY - rect.top + 16}px)`;
+      el.tip.hidden = false;
+    },
+  });
+
+  function renderPieces() {
     const current = outfit.get();
-    el.board.replaceChildren(
+    el.pieceCount.textContent = `${outfit.count()} / ${T.SLOTS.length}`;
+    el.pieces.replaceChildren(
       ...T.SLOTS.map((slot) => {
         const entry = current[slot.id];
         const item = fullItem(entry);
-        if (!entry) {
-          return h(
-            "button",
-            { class: "board-slot is-empty", type: "button", dataset: { slot: slot.id }, "aria-label": `Choose ${slotLabel(slot).toLowerCase()}` },
-            h("span", { class: "board-label" }, slotLabel(slot)),
-            h("span", { class: "board-add" }, icon("plus", 22)),
-            h("span", { class: "board-name muted" }, "Empty")
-          );
-        }
-        const colours = item ? [item.primaryColor, ...item.secondaryColors].slice(0, 3) : [];
         return h(
-          "button",
-          { class: "board-slot", type: "button", dataset: { slot: slot.id }, "aria-label": `${slotLabel(slot)}: ${entry.name}. Change` },
-          h("span", { class: "board-label" }, slotLabel(slot)),
-          h("span", { class: "board-media" }, h("img", { src: T.iconUrl(gameKey, entry), alt: "", draggable: "false" })),
-          h("span", { class: "board-name" }, entry.name),
-          colours.length
-            ? h("span", { class: "board-bar" }, colours.map((hex) => h("span", { style: { "--c": hex } })))
-            : null
+          "li",
+          { class: `slot${entry ? " is-filled" : ""}`, dataset: { slot: slot.id } },
+          h(
+            "button",
+            { class: "slot-main", type: "button", title: entry ? `Change ${slotLabel(slot).toLowerCase()}` : `Choose ${slotLabel(slot).toLowerCase()}` },
+            h("span", { class: "slot-thumb" }, entry ? h("img", { src: T.iconUrl(gameKey, entry), alt: "", draggable: "false" }) : h("span", { class: "slot-empty-mark" })),
+            h(
+              "span",
+              { class: "slot-text" },
+              h("span", { class: "slot-label" }, slotLabel(slot)),
+              h("span", { class: "slot-item" }, entry ? entry.name : "Empty")
+            ),
+            item ? h("span", { class: "slot-dot", style: { "--c": item.primaryColor } }) : null
+          ),
+          entry ? h("button", { class: "slot-remove", type: "button", "aria-label": `Remove ${entry.name}`, title: "Remove" }, icon("close", 14)) : null
         );
       })
     );
@@ -69,16 +90,29 @@
             h("span", { class: "board-palette-label" }, "Palette"),
             h("div", { class: "board-palette-swatches" }, colours.map((hex) => h("span", { class: "palette-chip", style: { "--c": hex }, title: hex.toUpperCase() }))),
           ]
-        : [h("span", { class: "muted" }, "Add pieces to see the outfit's palette.")])
+        : [])
     );
 
     el.export.disabled = outfit.count() === 0;
+    el.empty.hidden = outfit.count() > 0;
   }
 
-  el.board.addEventListener("click", (event) => {
-    const button = event.target.closest(".board-slot");
-    if (button) openPicker(button.dataset.slot);
+  el.pieces.addEventListener("click", (event) => {
+    const node = event.target.closest(".slot");
+    if (!node) return;
+    if (event.target.closest(".slot-remove")) {
+      outfit.remove(node.dataset.slot);
+      return;
+    }
+    openPicker(node.dataset.slot);
   });
+
+  // Highlight the matching part of the figure while hovering a row.
+  el.pieces.addEventListener("pointerover", (event) => {
+    const node = event.target.closest(".slot.is-filled");
+    figure.setHighlight(node ? node.dataset.slot : null);
+  });
+  el.pieces.addEventListener("pointerleave", () => figure.setHighlight(null));
 
   /* ---------------- Picker ---------------- */
 
@@ -343,15 +377,6 @@
   const MARK_OUTLINE = new Path2D("M16 3.2 27 6.9v8.3c0 6.9-4.6 11.6-11 13.9C9.6 26.8 5 22.1 5 15.2V6.9z");
   const MARK_FILL = new Path2D("M2 2 30 30 30 2Z");
 
-  function loadImage(src) {
-    return new Promise((resolve) => {
-      const image = new Image();
-      image.onload = () => resolve(image);
-      image.onerror = () => resolve(null);
-      image.src = src;
-    });
-  }
-
   function roundRect(ctx, x, y, w, h, r) {
     ctx.beginPath();
     ctx.moveTo(x + r, y);
@@ -386,191 +411,144 @@
     return lines;
   }
 
+  function tracked(ctx, text, x, y, spacing) {
+    if ("letterSpacing" in ctx) {
+      ctx.letterSpacing = `${spacing}px`;
+      ctx.fillText(text, x, y);
+      ctx.letterSpacing = "0px";
+    } else {
+      ctx.fillText(text, x, y);
+    }
+  }
+
+  /** Render the outfit as a 1080×1350 lookbook card (drawn at 2×). */
+  async function renderCard() {
+    const colours = T.Figure.themeColours();
+    const serif = '"Cormorant Garamond", Georgia, serif';
+    const sans = 'Inter, "Helvetica Neue", Arial, sans-serif';
+    await Promise.all([
+      document.fonts.load(`600 72px ${serif}`),
+      document.fonts.load(`500 20px ${sans}`),
+      document.fonts.load(`600 14px ${sans}`),
+    ]).catch(() => {});
+
+    const current = outfit.get();
+    const scene = await T.Figure.compose(gameKey, current);
+
+    const W = 1080;
+    const H = 1350;
+    const pad = 64;
+    const scale = 2;
+    const canvas = document.createElement("canvas");
+    canvas.width = W * scale;
+    canvas.height = H * scale;
+    const ctx = canvas.getContext("2d");
+    ctx.scale(scale, scale);
+
+    ctx.fillStyle = colours.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Title
+    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = colours.muted;
+    ctx.font = `600 14px ${sans}`;
+    tracked(ctx, game.title.toUpperCase(), pad, pad + 14, 3);
+    ctx.fillStyle = colours.text;
+    ctx.font = `600 68px ${serif}`;
+    const title = el.name.value.trim() || "Untitled outfit";
+    ctx.fillText(wrapText(ctx, title, W - pad * 2, 1)[0], pad - 2, pad + 88);
+
+    // Figure: the hero of the card, framed tightly around what's worn.
+    T.Figure.paint(ctx, scene, { x: pad, y: 150, width: W - pad * 2, height: 860 }, {
+      colours,
+      mannequin: true,
+      frame: T.Figure.contentFrame(scene),
+    });
+
+    // Pieces: three columns, two rows.
+    const colW = (W - pad * 2) / 3;
+    T.SLOTS.forEach((slot, index) => {
+      const x = pad + (index % 3) * colW;
+      const y = 1048 + Math.floor(index / 3) * 74;
+      const entry = current[slot.id];
+      ctx.fillStyle = colours.muted;
+      ctx.font = `600 10.5px ${sans}`;
+      tracked(ctx, slot.label.toUpperCase(), x, y, 2);
+      ctx.font = `500 16px ${sans}`;
+      ctx.fillStyle = entry ? colours.text : colours.muted;
+      ctx.fillText(wrapText(ctx, entry ? entry.name : "—", colW - 24, 1)[0], x, y + 23);
+      const item = fullItem(entry);
+      if (item) {
+        const swatches = [item.primaryColor, ...item.secondaryColors].slice(0, 3);
+        const barW = 96;
+        ctx.save();
+        roundRect(ctx, x, y + 35, barW, 5, 2.5);
+        ctx.clip();
+        let sx = x;
+        swatches.forEach((hex, i) => {
+          const segW = barW * (i === 0 ? 0.46 : 0.27);
+          ctx.fillStyle = hex;
+          ctx.fillRect(sx, y + 35, segW + 0.5, 5);
+          sx += segW;
+        });
+        ctx.restore();
+      }
+    });
+
+    // Palette
+    const palette = Object.values(current).map(fullItem).filter(Boolean).map((item) => item.primaryColor);
+    const paletteY = 1196;
+    if (palette.length) {
+      const chipW = Math.min(132, (W - pad * 2 - (palette.length - 1) * 10) / palette.length);
+      palette.forEach((hex, i) => {
+        const cx = pad + i * (chipW + 10);
+        roundRect(ctx, cx, paletteY, chipW, 34, 9);
+        ctx.fillStyle = hex;
+        ctx.fill();
+        if (chipW >= 70) {
+          ctx.fillStyle = T.inkFor(hex);
+          ctx.font = `500 11px ${sans}`;
+          ctx.fillText(hex.toUpperCase(), cx + 11, paletteY + 21.5);
+        }
+      });
+    }
+
+    // Footer
+    const footerY = H - pad + 8;
+    ctx.save();
+    ctx.translate(pad, footerY - 21);
+    ctx.scale(0.72, 0.72);
+    ctx.fillStyle = colours.text;
+    ctx.strokeStyle = colours.text;
+    ctx.lineWidth = 1.8;
+    ctx.save();
+    ctx.clip(MARK_OUTLINE);
+    ctx.fill(MARK_FILL);
+    ctx.restore();
+    ctx.stroke(MARK_OUTLINE);
+    ctx.restore();
+    ctx.fillStyle = colours.text;
+    ctx.font = `600 23px ${serif}`;
+    ctx.fillText(T.BRAND.name, pad + 30, footerY);
+    ctx.fillStyle = colours.muted;
+    ctx.font = `400 13px ${sans}`;
+    ctx.textAlign = "right";
+    ctx.fillText(T.BRAND.tagline, W - pad, footerY - 2);
+    ctx.textAlign = "left";
+
+    return { canvas, title };
+  }
+
   async function exportImage() {
     if (!outfit.count()) return;
     el.export.disabled = true;
     const label = el.export.textContent;
     el.export.textContent = "Rendering…";
-
     try {
-      const css = getComputedStyle(document.documentElement);
-      const v = (name) => css.getPropertyValue(name).trim();
-      const theme = {
-        bg: v("--bg"),
-        surface: v("--surface"),
-        tile: v("--tile"),
-        line: v("--line-strong"),
-        text: v("--text"),
-        muted: v("--muted"),
-        accent: v("--accent"),
-      };
-      const serif = '"Cormorant Garamond", Georgia, serif';
-      const sans = 'Inter, "Helvetica Neue", Arial, sans-serif';
-      await Promise.all([
-        document.fonts.load(`600 72px ${serif}`),
-        document.fonts.load(`500 20px ${sans}`),
-        document.fonts.load(`600 14px ${sans}`),
-      ]).catch(() => {});
-
-      const current = outfit.get();
-      const images = await Promise.all(T.SLOTS.map((slot) => (current[slot.id] ? loadImage(T.iconUrl(gameKey, current[slot.id])) : null)));
-
-      const W = 1080;
-      const pad = 72;
-      const gap = 24;
-      const cols = 3;
-      const cellW = (W - pad * 2 - gap * (cols - 1)) / cols;
-      const cellH = 372;
-      const headerH = 168;
-      const boardY = pad + headerH;
-      const boardH = cellH * 2 + gap;
-      const paletteY = boardY + boardH + 40;
-      const paletteH = 56;
-      const footerY = paletteY + paletteH + 56;
-      const H = footerY + 40 + pad - 16;
-      const scale = 2;
-
-      const canvas = document.createElement("canvas");
-      canvas.width = W * scale;
-      canvas.height = H * scale;
-      const ctx = canvas.getContext("2d");
-      ctx.scale(scale, scale);
-
-      // Background
-      ctx.fillStyle = theme.bg;
-      ctx.fillRect(0, 0, W, H);
-
-      // Header
-      ctx.textBaseline = "alphabetic";
-      ctx.fillStyle = theme.muted;
-      ctx.font = `600 15px ${sans}`;
-      if ("letterSpacing" in ctx) ctx.letterSpacing = "3px";
-      ctx.fillText(game.title.toUpperCase(), pad, pad + 18);
-      if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
-
-      ctx.fillStyle = theme.text;
-      ctx.font = `600 76px ${serif}`;
-      const title = el.name.value.trim() || "Untitled outfit";
-      const titleLines = wrapText(ctx, title, W - pad * 2, 1);
-      ctx.fillText(titleLines[0], pad - 2, pad + 104);
-
-      // Cards
-      T.SLOTS.forEach((slot, index) => {
-        const col = index % cols;
-        const row = Math.floor(index / cols);
-        const x = pad + col * (cellW + gap);
-        const y = boardY + row * (cellH + gap);
-        const entry = current[slot.id];
-        const item = fullItem(entry);
-
-        roundRect(ctx, x, y, cellW, cellH, 18);
-        ctx.fillStyle = entry ? theme.surface : theme.bg;
-        ctx.fill();
-        ctx.strokeStyle = theme.line;
-        ctx.lineWidth = 1;
-        if (!entry) ctx.setLineDash([6, 6]);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        ctx.fillStyle = theme.muted;
-        ctx.font = `600 13px ${sans}`;
-        if ("letterSpacing" in ctx) ctx.letterSpacing = "2px";
-        ctx.fillText(slot.label.toUpperCase(), x + 22, y + 36);
-        if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
-
-        if (!entry) {
-          ctx.fillStyle = theme.muted;
-          ctx.font = `400 18px ${sans}`;
-          ctx.textAlign = "center";
-          ctx.fillText("—", x + cellW / 2, y + cellH / 2 + 6);
-          ctx.textAlign = "left";
-          return;
-        }
-
-        const imageSize = 210;
-        const image = images[index];
-        if (image) {
-          ctx.drawImage(image, x + (cellW - imageSize) / 2, y + 52, imageSize, imageSize);
-        }
-
-        ctx.fillStyle = theme.text;
-        ctx.font = `500 19px ${sans}`;
-        ctx.textAlign = "center";
-        const lines = wrapText(ctx, entry.name, cellW - 40, 2);
-        const nameY = y + 296 - (lines.length - 1) * 12;
-        lines.forEach((line, i) => ctx.fillText(line, x + cellW / 2, nameY + i * 25));
-        ctx.textAlign = "left";
-
-        if (item) {
-          const colours = [item.primaryColor, ...item.secondaryColors].slice(0, 3);
-          const barW = cellW - 44;
-          const barX = x + 22;
-          const barY = y + cellH - 26;
-          ctx.save();
-          roundRect(ctx, barX, barY, barW, 8, 4);
-          ctx.clip();
-          colours.forEach((hex, i) => {
-            ctx.fillStyle = hex;
-            ctx.fillRect(barX + (barW / colours.length) * i, barY, barW / colours.length + 1, 8);
-          });
-          ctx.restore();
-        }
-      });
-
-      // Palette strip
-      const colours = Object.values(current).map(fullItem).filter(Boolean).map((item) => item.primaryColor);
-      if (colours.length) {
-        ctx.fillStyle = theme.muted;
-        ctx.font = `600 13px ${sans}`;
-        if ("letterSpacing" in ctx) ctx.letterSpacing = "2px";
-        ctx.fillText("PALETTE", pad, paletteY + 34);
-        if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
-        const startX = pad + 120;
-        const chipW = Math.min(120, (W - pad - startX - (colours.length - 1) * 10) / colours.length);
-        colours.forEach((hex, i) => {
-          const cx = startX + i * (chipW + 10);
-          roundRect(ctx, cx, paletteY + 8, chipW, 40, 10);
-          ctx.fillStyle = hex;
-          ctx.fill();
-          ctx.fillStyle = T.inkFor(hex);
-          ctx.font = `500 12px ${sans}`;
-          if (chipW >= 70) ctx.fillText(hex.toUpperCase(), cx + 10, paletteY + 33);
-        });
-      }
-
-      // Footer
-      ctx.strokeStyle = theme.line;
-      ctx.beginPath();
-      ctx.moveTo(pad, footerY - 8);
-      ctx.lineTo(W - pad, footerY - 8);
-      ctx.stroke();
-
-      ctx.save();
-      ctx.translate(pad, footerY + 6);
-      ctx.scale(0.8, 0.8);
-      ctx.fillStyle = theme.text;
-      ctx.strokeStyle = theme.text;
-      ctx.lineWidth = 1.8;
-      ctx.save();
-      ctx.clip(MARK_OUTLINE);
-      ctx.fill(MARK_FILL);
-      ctx.restore();
-      ctx.stroke(MARK_OUTLINE);
-      ctx.restore();
-
-      ctx.fillStyle = theme.text;
-      ctx.font = `600 26px ${serif}`;
-      ctx.fillText(T.BRAND.name, pad + 34, footerY + 27);
-
-      ctx.fillStyle = theme.muted;
-      ctx.font = `400 14px ${sans}`;
-      ctx.textAlign = "right";
-      ctx.fillText(T.BRAND.tagline, W - pad, footerY + 25);
-      ctx.textAlign = "left";
-
+      const { canvas, title } = await renderCard();
       const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
       const url = URL.createObjectURL(blob);
-      const slug = (title || "outfit").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "outfit";
+      const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "outfit";
       const link = h("a", { href: url, download: `${slug}-${gameKey}.png` });
       document.body.append(link);
       link.click();
@@ -587,6 +565,7 @@
   }
 
   el.export.addEventListener("click", exportImage);
+  window.__studio = { renderCard, figure };
 
   /* ---------------- Boot ---------------- */
 
@@ -594,15 +573,15 @@
     .then((items) => {
       state.items = items;
       items.forEach((item) => state.byKey.set(keyOf(item), item));
-      renderBoard();
+      renderPieces();
       renderPresets();
       outfit.subscribe(() => {
-        renderBoard();
+        renderPieces();
         renderPresets();
       });
     })
     .catch((error) => {
       console.error(error);
-      el.board.replaceChildren(h("p", { class: "muted" }, "Couldn't load items. Refresh to try again."));
+      T.toast("Couldn't load items. Refresh to try again.");
     });
 })();

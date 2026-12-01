@@ -469,6 +469,10 @@
     return entry ? state.byKey.get(keyOf(entry)) || null : null;
   }
 
+  // Live preview of the outfit, kept across panel re-renders.
+  const preview = h("a", { class: "panel-figure", href: `${gameKey}-outfit.html`, "aria-label": "Open outfit" });
+  let previewMounted = false;
+
   function renderPanel() {
     const current = outfit.get();
     const count = outfit.count();
@@ -517,6 +521,7 @@
         h("span", { class: "muted" }, `${count} / ${T.SLOTS.length}`),
         h("button", { class: "icon-btn panel-close", type: "button", "aria-label": "Close outfit", onclick: () => setSheet(false) }, icon("close"))
       ),
+      preview,
       h("ul", { class: "slot-list" }, slots),
       colours.length
         ? h(
@@ -780,6 +785,10 @@
       buildChips();
       render();
       renderPanel();
+      if (!previewMounted && T.Figure) {
+        T.Figure.mount(preview, { gameKey, outfit, interactive: false, fit: "content" });
+        previewMounted = true;
+      }
       outfit.subscribe(() => {
         renderPanel();
         syncEquipped();
