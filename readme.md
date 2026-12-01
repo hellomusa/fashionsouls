@@ -11,6 +11,8 @@ It's a static site: plain HTML, CSS and JavaScript with no build step needed to 
 - **Colour matching** (`assets/js/core.js`) converts colours to CIELAB and scores items with a CIE94-style distance, with lightness weighted down. The score blends the main colour with the closer of the two accents.
 - **Outfits and presets** are stored per game in `localStorage`. Nothing is sent to a server.
 - **Outfit figure** (`assets/js/figure.js`) pieces the item icons together into one dressed figure. It strips each icon's baked-in drop shadow, measures the silhouette (sleeve ends, collar, finger direction, a weapon's long axis), lays pieces out on a ~1.8 m figure using per-game proportions, and paints them with consistent shadows. A faint mannequin fills empty slots.
+- **Styling tools** (`Stylist` in `assets/js/core.js`) power *Surprise me*, *Complete the look* and *Shuffle*: each slot is ranked by colour distance to the rest of the outfit, and shuffles pick randomly among the closest matches so results stay coherent.
+- **High-res art** lives in `pages/<game>/hd/` (400 px WebP) and is used by the figure, item details and export; the grid keeps the 200 px icons. See below for how it's built.
 - **Export** draws the figure, the piece list and the palette onto a `<canvas>` and downloads a 1080×1350 PNG.
 
 ```
@@ -33,6 +35,22 @@ python3 tools/build_pages.py
 ```
 
 Bump `ASSET_VERSION` in that script whenever you change CSS or JS, so browsers pick up the new files.
+
+## High-res icons
+
+`tools/build_hd_icons.py` builds `pages/<game>/hd/`:
+
+```bash
+python3 tools/build_hd_icons.py originals
+```
+
+That extracts the original renders still in this repository's git history: 1024 px for Elden Ring and 512 px for Dark Souls III. It needs only Pillow.
+
+```bash
+python3 tools/build_hd_icons.py upscale realesr-general-x4v3.pth
+```
+
+That upscales every icon that has no original 4× with [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) (BSD-3), then downsamples to 400 px. It needs `torch` and `spandrel`. The compact `realesr-general-x4v3` model runs at about a second per icon on a CPU. Existing files are skipped, so it's safe to re-run after adding items.
 
 ## Running locally
 

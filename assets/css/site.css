@@ -87,6 +87,13 @@ body {
 
 main {
   flex: 1;
+  animation: page-in 0.4s ease-out both;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
 }
 
 img {
