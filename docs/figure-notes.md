@@ -114,14 +114,15 @@ Worn pieces are sized to a head's width, and the mannequin's head is drawn more 
 - tall masks (height/width > 1.5): cover the face (bottom at 1.53);
 - crowns and circlets: on top of the head (bottom at 1.64).
 
-Every other head piece **replaces** the head. It's tucked into the chest's collar (bottom = collar − 16% of its height), with its top clamped to 1.60 to 1.98 m. Without a chest piece it's placed at a fixed height.
+Every other head piece **replaces** the head. Its mass is capped at half the chest piece's mass, so narrow chests (common in Dark Souls II) don't end up with oversized heads. It's tucked into the chest's collar (bottom = collar − 16% of its height), with its top clamped to 1.60 to 1.98 m. Without a chest piece it's placed at a fixed height.
 
 ### Hands
 
 1. Sized by the `hands` rule above.
-2. **Never smaller than the sleeve:** the gauntlet's cuff must fill at least 90% of the sleeve's thickness at the wrist. If it wouldn't, the gauntlet scales up, capped at 0.42 m tall. This rule applies to about 30% of random chest-and-gauntlet pairs, with boosts of up to about 2×; it's what keeps gauntlets from looking tiny next to big coats and pauldrons.
-3. The cuff is anchored 2.5 cm inside the sleeve tip. Gauntlets are mirrored so the fingers point away from the body.
-4. Sparse hand pieces (fill < 0.3: bracelets, cuffs, wraps) keep the mannequin's hand visible.
+2. **Not lost in the sleeve:** the gauntlet's cuff must fill at least 70% of the sleeve's thickness at the wrist, boosting the scale by **at most 1.35×**. A hand comes *out of* a wide sleeve; it doesn't fill it. (An earlier version used 90% and allowed up to 0.42 m, which made gloves huge on puffy-sleeved robes such as High Priest, Confessor and Boletarian Royalty.)
+3. **Final band**, applied after everything else: hand mass 0.13 to 0.19 m and height ≤ 0.36 m (`HAND_BAND`).
+4. The cuff is anchored 2.5 cm inside the sleeve tip. Gauntlets are mirrored so the fingers point away from the body.
+5. Sparse hand pieces (fill < 0.3: bracelets, cuffs, wraps) keep the mannequin's hand visible.
 
 ### Held items
 
@@ -135,7 +136,7 @@ Main hand on the figure's right (the viewer's left), off hand on the other side,
 | Bloodborne | chest 1.02, shoulder 1.52, legs 1.0 | coats run to the knee; icons are tightly cropped |
 | Demon's Souls | chest 0.84, hands mass × 0.9 | gauntlet icons are chunky |
 | Dark Souls | chest 0.76 | chest icons stop at the waist |
-| Dark Souls II | chest 0.86, legs 1.0 | icons have wide margins and tall, narrow legs |
+| Dark Souls II | chest 0.86, legs 1.0, head mass × 0.92 | icons have wide margins, tall narrow legs and narrow chests |
 | Dark Souls III | defaults | reference set |
 
 ---
@@ -180,7 +181,12 @@ node tools/qa/size-audit.js qa-out
 node tools/qa/figure-sheet.js qa-out 7 dark
 ```
 
+```bash
+node tools/qa/proportion-audit.js qa-out 160 3
+```
+
 - **size-audit:** runs every head, gauntlet, shield and weapon in every game through `sizePiece`, prints size percentiles, and writes galleries of the 10 smallest and 6 largest per slot at true scale, beside the mannequin's head or hand.
+- **proportion-audit:** dresses the figure in random outfits (any pieces, 160 per game), measures how parts relate (hand to head, hand to chest, head to chest, legs to chest, sleeve boost) and renders the 6 most extreme outfits at each end of each ratio. This is the check for "gloves too big" or "head too small".
 - **figure-sheet:** dresses the figure in random complete armour sets (3 per game) with a random weapon and shield. Use the same seed before and after a change (7 and 21 are the usual ones).
 
 What to look for: floating pieces, gaps at the neck or waist, gauntlets smaller than their sleeves, hats hovering above the head, weapons that are tiny or lying flat.
@@ -195,6 +201,19 @@ Metres, at the 1st, 10th, 50th, 90th and 99th percentiles:
 | Hands | 412 | 0.19 / 0.22 / 0.28 / 0.35 / 0.36 | 0.15 / 0.18 / 0.21 / 0.27 / 0.29 | 0.12 / 0.14 / 0.15 / 0.15 / 0.16 |
 | Off hand | 285 | 0.44 / 0.47 / 0.59 / 0.78 / 0.84 | 0.24 / 0.28 / 0.39 / 0.48 / 0.56 | 0.19 / 0.38 / 0.40 / 0.40 / 0.41 |
 | Main hand | 1068 | 0.38 / 0.57 / 0.90 / 1.30 / 1.30 | 0.07 / 0.15 / 0.25 / 0.42 / 0.50 | 0.14 / 0.18 / 0.25 / 0.31 / 0.38 |
+
+### Latest proportion audit (960 random outfits, seeds 3 and 11 agree)
+
+Ratios of visible mass; for worn crowns and hats the head underneath is used. Values are at the 1st, 5th, 50th, 95th and 99th percentiles.
+
+| Ratio | Before (sleeve rule at 90%, no caps) | After |
+|---|---|---|
+| hand ÷ head | 0.56 / 0.58 / 0.65 / 1.17 / 1.58 | 0.56 / 0.58 / 0.65 / 0.91 / 1.04 |
+| hand ÷ chest | 0.20 / 0.22 / 0.29 / 0.44 / 0.51 | 0.20 / 0.22 / 0.28 / 0.35 / 0.38 |
+| head ÷ chest | 0.20 / 0.27 / 0.42 / 0.51 / 0.53 | 0.25 / 0.29 / 0.42 / 0.50 / 0.50 |
+| legs width ÷ chest width | 0.34 / 0.40 / 0.56 / 0.89 / 1.03 | unchanged: the wide cases are puffy greaves and Bloodborne's coat-tailed trousers, faithful to the art |
+| sleeve boost | up to 1.88× | up to 1.35× |
+| hand height (m) | up to 0.42 | up to 0.36 |
 
 The smallest "heads" by mass are worn pieces (crowns, headbands) sized to head width, so they're the right size. The tallest are Dark Souls II helms whose icons include a hanging drape.
 
@@ -230,6 +249,7 @@ There are also 7 duplicate Elden Ring icon files (`… (Altered)_().webp`, `… 
 7. **Gauntlets never smaller than their sleeve**, and a bigger baseline hand.
 8. **Short legs hang from the waist; waist gaps close.**
 9. **Fragment removal**, which fixed the upscaler's sharpened shadow outlines and with them most floating pieces.
+10. **Proportion audit and relational caps.** Gloves were too big on wide-sleeved robes: the sleeve rule dropped to 70% with a 1.35× cap and a final hand band; helms are capped at half the chest's mass; Dark Souls II heads trimmed 8%.
 
 ## Known limits and ideas
 

@@ -46,6 +46,9 @@
     compact: { mass: 0.3, minH: 0.32, maxH: 0.7, minW: 0.18, maxW: 0.5 },
   };
 
+  /** Hard limits on rendered hands (metres), applied after every other rule. */
+  const HAND_BAND = { minMass: 0.13, maxMass: 0.19, maxH: 0.36 };
+
   /** Scale (metres per pixel) for a piece under a size rule. */
   function scaleFor(kind, piece, cfg) {
     const rule = SIZE_RULES[kind];
@@ -93,7 +96,7 @@
     bloodborne: { chest: 1.02, shoulder: 1.52, legs: 1.0 },
     demonssouls: { chest: 0.84, massScale: { hands: 0.9 } },
     ds1: { chest: 0.76 },
-    ds2: { chest: 0.86, legs: 1.0 },
+    ds2: { chest: 0.86, legs: 1.0, massScale: { head: 0.92 } },
     ds3: {},
   };
 
@@ -526,9 +529,18 @@
       const p = pieces.head;
       // Hats (wide and short) and sparse pieces (crowns, circlets, masks, open
       // helms) are worn over a head, so the mannequin's head stays visible.
-      const { kind, s } = sizePiece("head", p, "head", cfg);
-      const wide = p.h / p.w < 0.72 || p.h * s < 0.2;
+      const sized = sizePiece("head", p, "head", cfg);
+      const kind = sized.kind;
+      let s = sized.s;
       hat = kind === "worn";
+      // A helm can't outweigh the body: at most half the chest piece's mass, so
+      // narrow chests don't end up with oversized heads.
+      const chestLayer = layers.find((entry) => entry.slot === "chest");
+      if (!hat && chestLayer) {
+        const chestMass = Math.sqrt(chestLayer.piece.area) * chestLayer.s;
+        s = Math.min(s, (0.5 * chestMass) / Math.sqrt(Math.max(1, p.area)));
+      }
+      const wide = p.h / p.w < 0.72 || p.h * s < 0.2;
       let top;
       if (hat) {
         const h = p.h * s;
@@ -545,13 +557,18 @@
 
     if (pieces.hands) {
       const p = pieces.hands;
-      let { s } = sizePiece("hands", p, "hands", cfg);
-      // Never smaller than the sleeve it comes out of: the cuff should fill at
-      // least ~90% of the sleeve's thickness at the wrist (capped at 0.42 m tall).
+      const base = sizePiece("hands", p, "hands", cfg).s;
+      let s = base;
+      // Not lost in the sleeve: the cuff should fill at least ~70% of the
+      // sleeve's thickness at the wrist. A hand comes out of a wide sleeve, it
+      // doesn't fill it, so the boost is capped at 1.35x.
       if (sleeves && p.cuffWidth > 0) {
         const sleeve = Math.max(sleeves.left.thick, sleeves.right.thick);
-        if (sleeve > 0) s = Math.min(Math.max(s, (sleeve * 0.9) / p.cuffWidth), 0.42 / p.h);
+        if (sleeve > 0) s = Math.min(Math.max(s, (sleeve * 0.7) / p.cuffWidth), base * 1.35);
       }
+      // Final guard on hand size, whatever the rules above did.
+      const handMass = Math.sqrt(Math.max(1, p.area));
+      s = clamp(s, HAND_BAND.minMass / handMass, Math.min(HAND_BAND.maxMass / handMass, HAND_BAND.maxH / p.h));
       for (const side of [-1, 1]) {
         // Fingers should point away from the body.
         const mirror = side < 0 ? p.fingerDir > 0 : p.fingerDir < 0;
