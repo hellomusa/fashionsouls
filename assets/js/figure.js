@@ -31,10 +31,67 @@
     hands: 0.24,
     shield: 0.62,
   };
+  /* ---------------- Size rules ----------------
+     Pieces are sized by visible mass (the square root of their opaque area), so
+     a helm with a long plume or an elbow-length gauntlet isn't shrunk to fit a
+     bounding box. The result is then clamped so nothing renders too small or too
+     large (metres). `mass` can be tuned per game via GAME_TUNING.massScale. */
+  const SIZE_RULES = {
+    head: { mass: 0.24, minH: 0.25, maxH: 0.5, minW: 0.2, maxW: 0.42 },
+    // Worn over a head (hats, crowns, circlets, masks): sized to a head's width.
+    worn: { width: 0.3, minH: 0.08, maxH: 0.5, minW: 0.22, maxW: 0.48 },
+    hands: { mass: 0.155, minH: 0.19, maxH: 0.36, minW: 0.1, maxW: 0.29 },
+    shield: { mass: 0.4, minH: 0.44, maxH: 0.78, minW: 0.26, maxW: 0.56 },
+    weapon: { mass: 0.22, minH: 0.62, maxH: 1.3, minW: 0.05, maxW: 0.42 },
+    compact: { mass: 0.3, minH: 0.32, maxH: 0.7, minW: 0.18, maxW: 0.5 },
+  };
+
+  /** Scale (metres per pixel) for a piece under a size rule. */
+  function scaleFor(kind, piece, cfg) {
+    const rule = SIZE_RULES[kind];
+    const massScale = (cfg.massScale && cfg.massScale[kind]) || 1;
+    const target = rule.width
+      ? (rule.width * massScale) / piece.w
+      : (rule.mass * massScale) / Math.sqrt(Math.max(1, piece.area));
+    const lo = Math.max(rule.minH / piece.h, rule.minW / piece.w);
+    const hi = Math.min(rule.maxH / piece.h, rule.maxW / piece.w);
+    // Conflicting bounds (extreme aspect ratios): meet in the middle.
+    if (lo > hi) return Math.sqrt(lo * hi);
+    return clamp(target, lo, hi);
+  }
+
+  /**
+   * Which size rule applies to a piece in a slot, and its scale.
+   * Single source of truth for the figure and for tools/qa/size-audit.js.
+   * @returns {{ kind: string, s: number }}
+   */
+  function sizePiece(slot, piece, type, cfg) {
+    if (slot === "head") {
+      // Worn over a head: wide (hats), sparse (crowns, masks) or short once sized
+      // (caps, berets, coifs). Everything else replaces the head (helms, hoods).
+      const asHead = scaleFor("head", piece, cfg);
+      const worn = piece.h / piece.w < 0.72 || piece.fill < 0.3 || piece.h * asHead < 0.24;
+      return { kind: worn ? "worn" : "head", s: worn ? scaleFor("worn", piece, cfg) : asHead };
+    }
+    if (slot === "hands") return { kind: "hands", s: scaleFor("hands", piece, cfg) };
+    if (slot === "main" || slot === "off") {
+      if (type !== "shields" && piece.elongation > 1.8) {
+        // Long weapons: length grows with how slender they are, within bounds.
+        const rule = SIZE_RULES.weapon;
+        const length = clamp(0.5 + 0.075 * piece.elongation, 0.72, 1.3);
+        const s = clamp(length / piece.h, rule.minH / piece.h, Math.min(rule.maxH / piece.h, rule.maxW / piece.w));
+        return { kind: "weapon", s };
+      }
+      if (type !== "shields") return { kind: "compact", s: scaleFor("compact", piece, cfg) }; // fists, bells, catalysts, guns
+      return { kind: "shield", s: scaleFor("shield", piece, cfg) };
+    }
+    throw new Error(`No size rule for slot ${slot}`);
+  }
+
   const GAME_TUNING = {
     eldenring: { chest: 0.84 },
     bloodborne: { chest: 1.02, shoulder: 1.52, legs: 1.0 },
-    demonssouls: { chest: 0.84, hands: 0.2 },
+    demonssouls: { chest: 0.84, massScale: { hands: 0.9 } },
     ds1: { chest: 0.76 },
     ds2: { chest: 0.86, legs: 1.0 },
     ds3: {},
@@ -78,6 +135,81 @@
     }
     ctx.putImageData(data, 0, 0);
     return data;
+  }
+
+  /**
+   * Remove leftover fragments: thin outlines of the baked shadow (upscaling
+   * tends to sharpen them) and stray specks. Each connected blob is kept only if
+   * it has a solid interior; genuinely separate parts of an item (a pair of
+   * boots, a loose sash) are solid and stay.
+   */
+  function dropFragments(px, w, h) {
+    const n = w * h;
+    const solid = new Uint8Array(n);
+    for (let i = 0; i < n; i++) solid[i] = px[i * 4 + 3] > 60 ? 1 : 0;
+    const label = new Int32Array(n).fill(-1);
+    const blobs = [];
+    const stack = [];
+    for (let start = 0; start < n; start++) {
+      if (!solid[start] || label[start] !== -1) continue;
+      const id = blobs.length;
+      let area = 0;
+      let interior = 0;
+      label[start] = id;
+      stack.push(start);
+      while (stack.length) {
+        const i = stack.pop();
+        area++;
+        const x = i % w;
+        const y = (i - x) / w;
+        let inside = x > 0 && y > 0 && x < w - 1 && y < h - 1;
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            const nx = x + dx;
+            const ny = y + dy;
+            if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+            const j = ny * w + nx;
+            if (!solid[j]) {
+              inside = false;
+              continue;
+            }
+            if (label[j] === -1) {
+              label[j] = id;
+              stack.push(j);
+            }
+          }
+        }
+        if (inside) interior++;
+      }
+      blobs.push({ area, interior });
+    }
+    if (blobs.length < 2) return;
+    const biggest = Math.max(...blobs.map((blob) => blob.area));
+    const keep = blobs.map((blob) => blob.area >= biggest * 0.015 && blob.interior / blob.area > 0.35);
+    // Pixels near a dropped blob (its soft edge) fade with it.
+    for (let i = 0; i < n; i++) {
+      if (label[i] >= 0 && !keep[label[i]]) px[i * 4 + 3] = 0;
+    }
+    // Faint pixels (alpha ≤ 60) only survive next to something we kept.
+    for (let i = 0; i < n; i++) {
+      if (solid[i] || px[i * 4 + 3] === 0) continue;
+      const x = i % w;
+      const y = (i - x) / w;
+      let near = false;
+      for (let dy = -2; dy <= 2 && !near; dy++) {
+        for (let dx = -2; dx <= 2; dx++) {
+          const nx = x + dx;
+          const ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+          const j = ny * w + nx;
+          if (label[j] >= 0 && keep[label[j]]) {
+            near = true;
+            break;
+          }
+        }
+      }
+      if (!near) px[i * 4 + 3] = 0;
+    }
   }
 
   function alphaBounds(px, w, h, threshold = 12) {
@@ -173,8 +305,49 @@
       }
     }
 
+    // Sleeve thickness at each wrist: the shorter of the horizontal and vertical
+    // solid runs a little way in from the tip (works for arms held out or down).
+    const runLength = (x0, y0, dx, dy) => {
+      let x = x0;
+      let y = y0;
+      while (x >= 0 && y >= 0 && x < w && y < h && !solid(x, y)) {
+        x += dx;
+        y += dy;
+        if (Math.abs(x - x0) + Math.abs(y - y0) > 6) return 0;
+      }
+      let n = 0;
+      while (x >= 0 && y >= 0 && x < w && y < h && solid(x, y)) {
+        x += dx;
+        y += dy;
+        n++;
+      }
+      return n;
+    };
+    const thickness = (tip, inward) => {
+      if (!tip) return 0;
+      const x = Math.round(tip.x + inward * Math.max(2, w * 0.03));
+      const y = Math.max(0, tip.y - Math.round(h * 0.02));
+      let up = y;
+      while (up > 0 && solid(x, up - 1)) up--;
+      let down = y;
+      while (down < h - 1 && solid(x, down + 1)) down++;
+      const vertical = solid(x, y) ? down - up + 1 : 0;
+      const horizontal = runLength(x, y, inward, 0);
+      const runs = [vertical, horizontal].filter((n) => n > 0);
+      return runs.length ? Math.min(...runs) : 0;
+    };
+    if (leftTip) leftTip.thick = thickness(leftTip, 1);
+    if (rightTip) rightTip.thick = thickness(rightTip, -1);
+
+    // Width of a gauntlet's cuff opening (widest row in its top band).
+    let cuffWidth = 0;
+    for (let y = 0; y < band; y++) {
+      if (rowFirst[y] >= 0) cuffWidth = Math.max(cuffWidth, rowLast[y] - rowFirst[y] + 1);
+    }
+
     return {
       neck,
+      cuffWidth,
       tips: { left: leftTip, right: rightTip },
       cuff: { x: cn ? cx / cn : w / 2, y: band / 2 },
       fingerDir: topN && botN ? Math.sign(botX / botN - topX / topN) : 0,
@@ -198,6 +371,8 @@
       let sctx = source.getContext("2d", { willReadFrequently: true });
       sctx.drawImage(image, 0, 0);
       let data = stripShadow(sctx, W, H);
+      dropFragments(data.data, W, H);
+      sctx.putImageData(data, 0, 0);
 
       // Which sides of the icon frame the item is cut off by.
       const raw = alphaBounds(data.data, W, H, 60);
@@ -229,9 +404,12 @@
       const canvas = makeCanvas(box.w, box.h);
       canvas.getContext("2d").drawImage(source, box.x, box.y, box.w, box.h, 0, 0, box.w, box.h);
       const alpha = new Uint8ClampedArray(box.w * box.h);
+      let area = 0;
       for (let y = 0; y < box.h; y++) {
         for (let x = 0; x < box.w; x++) {
-          alpha[y * box.w + x] = data.data[((y + box.y) * sw + (x + box.x)) * 4 + 3];
+          const a = data.data[((y + box.y) * sw + (x + box.x)) * 4 + 3];
+          alpha[y * box.w + x] = a;
+          if (a > 128) area++;
         }
       }
 
@@ -241,6 +419,8 @@
         w: box.w,
         h: box.h,
         elongation: axis.elongation,
+        area,
+        fill: area / (box.w * box.h),
         cropped,
         ...measure(alpha, box.w, box.h),
       };
@@ -291,23 +471,23 @@
     for (const [slot, side] of [["main", -1], ["off", 1]]) {
       const piece = pieces[slot];
       if (!piece) continue;
-      let s;
-      if (isWeapon(outfit[slot]) && piece.elongation > 1.8) {
-        const length = clamp(0.5 + 0.075 * piece.elongation, 0.72, 1.3);
-        s = length / piece.h;
-        s = Math.min(s, 0.42 / piece.w);
-      } else {
-        s = Math.min(cfg.shield / piece.h, 0.5 / piece.w);
-      }
+      const { s } = sizePiece(slot, piece, outfit[slot].type, cfg);
       const centre = side * 0.6;
       add(slot, piece, centre - (piece.w * s) / 2, piece.h * s, s);
     }
 
+    let shortLegs = false;
     if (pieces.legs) {
       const p = pieces.legs;
       // Icons cut off by the frame are wide for their height; don't shrink them.
       const s = p.cropped.top || p.cropped.left || p.cropped.right ? cfg.legs / p.h : Math.min(cfg.legs / p.h, cfg.legsMaxWidth / p.w);
-      add("legs", p, (-p.w * s) / 2, p.h * s, s);
+      if (p.h * s < 0.72) {
+        // Skirts, waistcloths and loincloths: hang from the waist, legs showing below.
+        add("legs", p, (-p.w * s) / 2, cfg.legs + 0.02, s);
+        shortLegs = true;
+      } else {
+        add("legs", p, (-p.w * s) / 2, p.h * s, s);
+      }
     }
 
     let sleeves = null;
@@ -318,35 +498,60 @@
       // (narrow icon) grows downwards rather than shrinking.
       const s = clamp(cfg.chest / p.h, cfg.chestMinWidth / p.w, cfg.chestMaxWidth / p.w);
       const layer = add("chest", p, (-p.w * s) / 2, cfg.shoulder, s);
-      const toWorld = (pt) => pt && { x: layer.x + (pt.x + 0.5) * s, y: layer.top - (pt.y + 0.5) * s };
+      const toWorld = (pt) => pt && { x: layer.x + (pt.x + 0.5) * s, y: layer.top - (pt.y + 0.5) * s, thick: (pt.thick || 0) * s };
       const left = toWorld(p.tips.left);
       const right = toWorld(p.tips.right);
       if (left && right && right.x - left.x > 0.3) sleeves = { left, right };
       if (p.neck) collar = layer.top - (p.neck.y + 0.5) * s;
+
+      // Close any gap at the waist: if the legs stop short of the chest's hem,
+      // grow them (from the floor up) until they tuck under it, within limits.
+      const legs = layers.find((entry) => entry.slot === "legs");
+      const hem = layer.top - layer.h;
+      if (legs && !shortLegs && legs.top < hem + 0.05) {
+        const lp = legs.piece;
+        const grown = Math.min((hem + 0.06) / lp.h, 1.25 / lp.h, 0.8 / lp.w);
+        if (grown > legs.s) {
+          legs.s = grown;
+          legs.w = lp.w * grown;
+          legs.h = lp.h * grown;
+          legs.x = -legs.w / 2;
+          legs.top = legs.h;
+        }
+      }
     }
 
     let hat = false;
     if (pieces.head) {
       const p = pieces.head;
-      hat = p.h / p.w < 0.72;
-      let s;
+      // Hats (wide and short) and sparse pieces (crowns, circlets, masks, open
+      // helms) are worn over a head, so the mannequin's head stays visible.
+      const { kind, s } = sizePiece("head", p, "head", cfg);
+      const wide = p.h / p.w < 0.72 || p.h * s < 0.2;
+      hat = kind === "worn";
       let top;
       if (hat) {
-        // Wide, short pieces (hats, circlets) sit on a head rather than replacing it.
-        s = Math.min(0.42 / p.w, 0.2 / p.h);
-        top = 1.66 + p.h * s * 0.55;
+        const h = p.h * s;
+        if (wide) top = 1.66 + h * 0.55; // brim sits at the brow
+        else if (p.h / p.w > 1.5) top = 1.53 + h; // tall masks cover the face
+        else top = 1.64 + h; // crowns and circlets sit on top
       } else {
-        s = Math.min(cfg.head / p.h, cfg.headMaxWidth / p.w);
         // Tuck the helm into the collar; fall back to a fixed height without a chest.
         const bottom = collar !== null ? collar - p.h * s * 0.16 : cfg.headTop - p.h * s;
-        top = clamp(bottom + p.h * s, 1.58, 1.86);
+        top = clamp(bottom + p.h * s, 1.6, 1.98);
       }
       add("head", p, (-p.w * s) / 2, top, s);
     }
 
     if (pieces.hands) {
       const p = pieces.hands;
-      const s = cfg.hands / p.h;
+      let { s } = sizePiece("hands", p, "hands", cfg);
+      // Never smaller than the sleeve it comes out of: the cuff should fill at
+      // least ~90% of the sleeve's thickness at the wrist (capped at 0.42 m tall).
+      if (sleeves && p.cuffWidth > 0) {
+        const sleeve = Math.max(sleeves.left.thick, sleeves.right.thick);
+        if (sleeve > 0) s = Math.min(Math.max(s, (sleeve * 0.9) / p.cuffWidth), 0.42 / p.h);
+      }
       for (const side of [-1, 1]) {
         // Fingers should point away from the body.
         const mirror = side < 0 ? p.fingerDir > 0 : p.fingerDir < 0;
@@ -360,7 +565,9 @@
     // Paint order: held items, legs, chest, head, hands.
     const order = { main: 0, off: 0, legs: 1, chest: 2, head: 3, hands: 4 };
     layers.sort((a, b) => order[a.slot] - order[b.slot]);
-    return { gameKey, layers, sleeves, collar, hat, outfit, cfg };
+    // Sparse hand pieces (bracelets, cuffs, wraps) leave the hand showing.
+    const bareHands = Boolean(pieces.hands && pieces.hands.fill < 0.3);
+    return { gameKey, layers, sleeves, collar, hat, bareHands, shortLegs, outfit, cfg };
   }
 
   /* ---------------- Painting ---------------- */
@@ -377,7 +584,8 @@
       muted: v("--muted"),
       line: v("--line-strong"),
       accent: v("--accent"),
-      mannequin: light ? "rgba(60, 48, 36, 0.09)" : "rgba(236, 228, 216, 0.07)",
+      mannequin: light ? "rgba(60, 48, 36, 0.1)" : "rgba(236, 228, 216, 0.085)",
+      mannequinSolid: light ? "rgba(60, 48, 36, 0.2)" : "rgba(236, 228, 216, 0.16)",
       mannequinEdge: light ? "rgba(60, 48, 36, 0.16)" : "rgba(236, 228, 216, 0.12)",
       shadow: light ? "rgba(40, 30, 20, 0.28)" : "rgba(0, 0, 0, 0.6)",
       contact: light ? "rgba(40, 30, 20, 0.22)" : "rgba(0, 0, 0, 0.55)",
@@ -414,7 +622,10 @@
 
     if (!has("head") || scene.hat) {
       const neck = scene.collar !== null && scene.collar !== undefined ? clamp(scene.collar, 1.42, 1.56) : 1.5;
+      // Under a hat or crown the head is drawn more solidly so the piece reads as worn.
+      if (scene.hat) ctx.fillStyle = colours.mannequinSolid;
       shape(() => ctx.ellipse(0, neck + 0.12, 0.082, 0.108, 0, 0, Math.PI * 2));
+      ctx.fillStyle = colours.mannequin;
     }
     if (!has("chest")) {
       shape(() => {
@@ -435,7 +646,7 @@
         roundedLimb(ctx, 0.22, 1.4, 0.27, 0.98, 0.04, 0.032);
       });
     }
-    if (!has("hands")) {
+    if (!has("hands") || scene.bareHands) {
       const tips = scene.sleeves || { left: { x: -0.27, y: 0.98 }, right: { x: 0.27, y: 0.98 } };
       shape(() => {
         ctx.ellipse(tips.left.x + 0.01, tips.left.y - 0.06, 0.035, 0.06, 0.1, 0, Math.PI * 2);
@@ -443,7 +654,7 @@
         ctx.ellipse(tips.right.x - 0.01, tips.right.y - 0.06, 0.035, 0.06, -0.1, 0, Math.PI * 2);
       });
     }
-    if (!has("legs")) {
+    if (!has("legs") || scene.shortLegs) {
       shape(() => {
         roundedLimb(ctx, -0.085, 0.86, -0.075, 0.07, 0.07, 0.04);
         roundedLimb(ctx, 0.085, 0.86, 0.075, 0.07, 0.07, 0.04);
@@ -699,5 +910,5 @@
     };
   }
 
-  T.Figure = { prepare, compose, paint, hitTest, mount, themeColours, contentFrame, FRAME, tuning };
+  T.Figure = { prepare, compose, paint, hitTest, mount, themeColours, contentFrame, scaleFor, sizePiece, SIZE_RULES, FRAME, tuning };
 })();

@@ -1,0 +1,238 @@
+# Outfit figure: how it works and how we got here
+
+This is the running log for the outfit figure. It covers the dressed character on the outfit page, in the wardrobe preview, in the home-page showcase and in exported images. It records every rule, why the rule exists, the numbers behind it, and what was tried and dropped. Update it whenever the figure changes.
+
+Code: `assets/js/figure.js` (layout and painting), `assets/js/core.js` (data, colour maths, stylist).
+Checks: `tools/qa/` (see [Quality checks](#quality-checks)).
+
+---
+
+## Goal
+
+Every outfit, in every game, should look like one dressed person:
+
+- nothing too small or too large next to the rest of the outfit;
+- pieces connect (helm to collar, gauntlet to sleeve, legs to hem);
+- no stray shadows, outlines or floating bits;
+- consistent light, shadow and sharpness, even though every icon was rendered separately.
+
+The inputs are only the game's item icons and their colours. There are no 3D models and no real-world sizes, so everything below is measured from the icons.
+
+---
+
+## Pipeline
+
+```
+icon (HD 400 px, else 200 px)
+  → strip baked drop shadow        stripShadow()
+  → drop leftover fragments        dropFragments()
+  → optional: stand weapons up     principal axis rotation
+  → crop + measure                 alphaBounds(), measure()
+  → size + place per slot          sizePiece(), compose()
+  → paint                          paint()
+```
+
+`prepare()` caches each processed icon per game and image, so switching pieces is instant after the first load.
+
+### 1. Strip the baked drop shadow
+
+Every icon has a soft shadow rendered under the item: dark, semi-transparent pixels. A pixel with alpha ≤ 215 is faded by how dark it is: `keep = clamp((max(R,G,B) − 22) / 30, 0, 1)`. Pixels with alpha > 215 are the item itself and are left alone.
+
+Fading rather than cutting keeps edges soft. Hard cutting produced jagged edges in the first prototype.
+
+### 2. Drop leftover fragments
+
+**Why:** the Real-ESRGAN upscaler sharpens the *outline* of the baked shadow into a thin, fairly opaque line that survives step 1. The bounding box then included the shadow's outline, so the item was scaled and placed as if it were much taller. This was the hidden cause of "floating" hats and short-looking chest pieces. One example is the Black Sorcerer Hat: the visible hat is 0.18 m, but it measured as 0.39 m.
+
+**Rule:** label the connected blobs of solid pixels (alpha > 60). Keep a blob only if
+- its area is ≥ 1.5% of the largest blob, **and**
+- more than 35% of its pixels are interior (all 8 neighbours solid).
+
+Outlines are almost all edge, so they go. Genuinely separate parts of an item are solid and stay: Balder Leggings' boots, a loose sash. Faint pixels survive only within 2 px of a kept blob.
+
+### 3. Stand weapons up
+
+For items in the weapon slots (not shields) with elongation > 1.8, rotate by the smaller angle that makes the long axis vertical. The long axis is the principal axis of the silhouette. Rotating by the smaller angle keeps whichever end was higher in the icon on top, which is usually the grip, so swords end up planted tip-down beside the figure.
+
+### 4. Measure
+
+From the cropped silhouette (alpha > 128):
+
+| Measurement | How | Used for |
+|---|---|---|
+| `area`, `fill` | opaque pixels; area ÷ bounding-box area | mass-based sizing; spotting sparse pieces (crowns, cuffs) |
+| `tips` | the outermost column in the top 70%, then the lowest row still reaching it (± 5% of width) | where sleeves end, for arms held out or hanging down |
+| `tips.thick` | at the tip, the shorter of the vertical and horizontal solid runs | sleeve thickness at the wrist |
+| `neck` | highest solid pixel in the central 20% of columns | collar height, to seat helms |
+| `cuff`, `cuffWidth` | centroid and widest row of a gauntlet's top 15% | anchoring gauntlets to sleeves; sizing them to the sleeve |
+| `fingerDir` | horizontal drift of the bottom 40% vs the top 40% | mirror gauntlets so fingers point away from the body |
+| `elongation` | √(λ₁/λ₂) of the silhouette's covariance | long vs compact weapons |
+| `cropped` | which image edges the item touches | icons cut off by the frame (common in Bloodborne) |
+
+---
+
+## Layout
+
+World units are metres: x to the right, y up, origin on the floor at the figure's centre. The figure is about 1.8 m tall. Paint order, back to front: held items, legs, chest, head, hands.
+
+### Size rules
+
+The arms and the head are sized by **visible mass**: √(opaque area), converted to metres. That way a helm with a long plume, or an elbow-length gauntlet, isn't shrunk to fit a bounding box. The result is then clamped so the piece can't render too small or too large:
+
+| Kind | Target | Height (min to max) | Width (min to max) |
+|---|---|---|---|
+| `head` (helms, hoods) | mass 0.24 | 0.25 to 0.50 | 0.20 to 0.42 |
+| `worn` (hats, crowns, masks) | width 0.30 | 0.08 to 0.50 | 0.22 to 0.48 |
+| `hands` | mass 0.155 | 0.19 to 0.36 | 0.10 to 0.29 |
+| `shield` | mass 0.40 | 0.44 to 0.78 | 0.26 to 0.56 |
+| `weapon` (long) | length 0.5 + 0.075 × elongation, 0.72 to 1.3 | 0.62 to 1.30 | 0.05 to 0.42 |
+| `compact` (fists, bells, catalysts, guns) | mass 0.30 | 0.32 to 0.70 | 0.18 to 0.50 |
+
+If an item's shape makes the bounds contradict each other, it gets the geometric mean of the two limits. `sizePiece()` is the single source of truth, used by both the figure and the audit.
+
+### Chest
+
+- Height `cfg.chest` (0.8 m by default; tuned per game), top at the shoulder line (1.5 m).
+- The width is clamped to 0.46 to 0.95 m, so a narrow robe grows longer rather than thinner.
+- Records the sleeve tips (with thickness) and the collar height for the other pieces.
+
+### Legs
+
+- Height `cfg.legs` (0.98 m), standing on the floor, at most 0.5 m wide. The width cap is skipped for icons cropped by the frame.
+- **Short legs** (under 0.72 m tall once sized: skirts, waistcloths, loincloths) hang from the waist instead of standing on the floor, and the mannequin's legs show underneath.
+- **Gap closing:** if the legs' top is below the chest's hem + 5 cm, the legs grow from the floor up until they tuck 6 cm under the hem, capped at 1.25 m tall and 0.8 m wide. This fixes the waist gaps on sets with short or wide chest icons, such as Xanthous.
+
+### Head
+
+A head piece is **worn** (sits on a head) if any of these hold:
+- it's wide: height/width < 0.72 (brimmed hats);
+- it's sparse: fill < 0.3 (crowns, circlets, headbands, masks, open-faced helms);
+- it's short once sized as a helm: under 0.24 m (caps, berets, coifs).
+
+Worn pieces are sized to a head's width, and the mannequin's head is drawn more solidly underneath so the piece reads as worn:
+- hats: brim at the brow (top = 1.66 + 0.55 × height);
+- tall masks (height/width > 1.5): cover the face (bottom at 1.53);
+- crowns and circlets: on top of the head (bottom at 1.64).
+
+Every other head piece **replaces** the head. It's tucked into the chest's collar (bottom = collar − 16% of its height), with its top clamped to 1.60 to 1.98 m. Without a chest piece it's placed at a fixed height.
+
+### Hands
+
+1. Sized by the `hands` rule above.
+2. **Never smaller than the sleeve:** the gauntlet's cuff must fill at least 90% of the sleeve's thickness at the wrist. If it wouldn't, the gauntlet scales up, capped at 0.42 m tall. This rule applies to about 30% of random chest-and-gauntlet pairs, with boosts of up to about 2×; it's what keeps gauntlets from looking tiny next to big coats and pauldrons.
+3. The cuff is anchored 2.5 cm inside the sleeve tip. Gauntlets are mirrored so the fingers point away from the body.
+4. Sparse hand pieces (fill < 0.3: bracelets, cuffs, wraps) keep the mannequin's hand visible.
+
+### Held items
+
+Main hand on the figure's right (the viewer's left), off hand on the other side, 0.6 m from the centre, standing on the floor. Bloodborne's off-hand "shields" are firearms, so they use the compact or weapon rule.
+
+### Per-game tuning (`GAME_TUNING`)
+
+| Game | Changes | Why |
+|---|---|---|
+| Elden Ring | chest 0.84 | chest icons include more skirt |
+| Bloodborne | chest 1.02, shoulder 1.52, legs 1.0 | coats run to the knee; icons are tightly cropped |
+| Demon's Souls | chest 0.84, hands mass × 0.9 | gauntlet icons are chunky |
+| Dark Souls | chest 0.76 | chest icons stop at the waist |
+| Dark Souls II | chest 0.86, legs 1.0 | icons have wide margins and tall, narrow legs |
+| Dark Souls III | defaults | reference set |
+
+---
+
+## Painting
+
+- A soft radial glow behind the figure (fades to a transparent version of its own colour; fading to transparent black turns it grey).
+- Contact shadows: an ellipse under the feet and one under each held item.
+- Each piece gets a drop shadow offset down and to the right, so overlapping pieces shade the ones behind them (the chest shades the legs, gauntlets shade the sleeves).
+- The mannequin is a faint dress-form silhouette drawn wherever a slot is empty, and under worn hats, crowns, bracelets and short legs.
+- In the outfit page and the wardrobe, newly added pieces fade in over 260 ms, and hovering a piece dims the rest.
+- Export: a 1080×1350 card (drawn at 2×) with the figure framed tightly to its content, the piece list with colour bars, the palette and a brand footer.
+
+---
+
+## High-resolution art
+
+`pages/<game>/hd/` holds 400 px WebP versions of every icon (68 MB in total), used by the figure, item details and export. The grid keeps the 200 px icons so it stays fast. Built by `tools/build_hd_icons.py`:
+
+| Source | Games | Notes |
+|---|---|---|
+| Original renders from git history (`pages/<game>/images/*.png`) | Elden Ring (927 items at 1024 px), Dark Souls III (all 640 at 512 px) | genuinely sharper |
+| Real-ESRGAN `realesr-general-x4v3`, 4× then downsampled | Dark Souls I and II, Demon's Souls, Bloodborne, 254 newer Elden Ring items | Dark Souls I, II and Demon's Souls originals in history are *smaller* than the current icons; Bloodborne has none |
+
+The compact model was chosen over `RealESRGAN_x4plus` after a side-by-side comparison. It's about 30× faster on CPU (about 1 s per icon versus 30 s) and only slightly smoother. Transparent pixels are colour-bled before upscaling to avoid dark halos, and alpha is upscaled through the model for crisp edges. That's also what sharpens the shadow outlines handled in step 2.
+
+---
+
+## Quality checks
+
+Run from the repo root with a local server:
+
+```bash
+python3 -m http.server 8000
+```
+
+```bash
+node tools/qa/size-audit.js qa-out
+```
+
+```bash
+node tools/qa/figure-sheet.js qa-out 7 dark
+```
+
+- **size-audit:** runs every head, gauntlet, shield and weapon in every game through `sizePiece`, prints size percentiles, and writes galleries of the 10 smallest and 6 largest per slot at true scale, beside the mannequin's head or hand.
+- **figure-sheet:** dresses the figure in random complete armour sets (3 per game) with a random weapon and shield. Use the same seed before and after a change (7 and 21 are the usual ones).
+
+What to look for: floating pieces, gaps at the neck or waist, gauntlets smaller than their sleeves, hats hovering above the head, weapons that are tiny or lying flat.
+
+### Latest audit (after fragment removal and the sleeve rule)
+
+Metres, at the 1st, 10th, 50th, 90th and 99th percentiles:
+
+| Slot | Count | Height | Width | Mass |
+|---|---|---|---|---|
+| Head | 536 | 0.14 / 0.29 / 0.37 / 0.48 / 0.59 | 0.17 / 0.20 / 0.26 / 0.33 / 0.42 | 0.11 / 0.21 / 0.24 / 0.24 / 0.26 |
+| Hands | 412 | 0.19 / 0.22 / 0.28 / 0.35 / 0.36 | 0.15 / 0.18 / 0.21 / 0.27 / 0.29 | 0.12 / 0.14 / 0.15 / 0.15 / 0.16 |
+| Off hand | 285 | 0.44 / 0.47 / 0.59 / 0.78 / 0.84 | 0.24 / 0.28 / 0.39 / 0.48 / 0.56 | 0.19 / 0.38 / 0.40 / 0.40 / 0.41 |
+| Main hand | 1068 | 0.38 / 0.57 / 0.90 / 1.30 / 1.30 | 0.07 / 0.15 / 0.25 / 0.42 / 0.50 | 0.14 / 0.18 / 0.25 / 0.31 / 0.38 |
+
+The smallest "heads" by mass are worn pieces (crowns, headbands) sized to head width, so they're the right size. The tallest are Dark Souls II helms whose icons include a hanging drape.
+
+---
+
+## Data fixes found along the way
+
+| Game | Item | Problem | Fix |
+|---|---|---|---|
+| Dark Souls | 31 items | 404s: JSON paths in a different case from the file names | paths corrected |
+| Dark Souls II | 69 items | Windows backslashes in paths | normalised |
+| Elden Ring | Rosus' Axe | name `Rosus_ Axe` | renamed (file too) |
+| Dark Souls III | Shira's Crown, White Preacher Head | underscores in names | renamed (files too) |
+| Dark Souls | Chester's Gloves, Chester's Trousers | typed as `chest`, so they never appeared under Hands or Legs | types corrected |
+| Dark Souls III | Dragonhead Shield, Dragonhead Greatshield | typed as `head` | types corrected to `shields` |
+| Demon's Souls | Hands of God | typed `hands`, filed under Weapons | type corrected to `weapons` |
+| Dark Souls | `Icon11_r3_c9` (black trousers, gold trim, tan boots) | placeholder name | **unresolved**: couldn't identify the item confidently |
+
+A correction: commit `507cd4a` said Chester's Trousers was "missing from the data". It wasn't; it was mis-typed as a chest piece. In fixing it, a rename briefly duplicated the `Icon11_r3_c9` entry. That's resolved, and the Dark Souls data now matches the original apart from the type fixes.
+
+There are also 7 duplicate Elden Ring icon files (`… (Altered)_().webp`, `… _ (2).webp`) that the data doesn't reference. They're harmless and left alone.
+
+---
+
+## History
+
+1. **3D prototype (tried and removed).** Each icon was "inflated" into a mesh using a distance-transform dome with shading relief, then dressed on a mannequin with three.js. The front view read well; the side and back views couldn't, because the icons carry no information about them. Removed in `5678196`.
+2. **2D composite.** Pieces laid out on a figure at fixed heights, gauntlets hung from sleeve tips, weapons stood upright. Per-game tuning added after a contact sheet of every game's icon style.
+3. **Collar seating and hats.** Helms tuck into the chest's collar; wide hats sit on a mannequin head.
+4. **Frame crops.** Icons cut off by the frame skip the width cap (Bloodborne's Bone Ash Leggings had rendered at half size).
+5. **High-res art.** Originals from history, plus upscaling.
+6. **Mass-based sizing with bounds** (`SIZE_RULES`), replacing bounding-box heights; `worn` pieces; sparse bracelets keep the hand.
+7. **Gauntlets never smaller than their sleeve**, and a bigger baseline hand.
+8. **Short legs hang from the waist; waist gaps close.**
+9. **Fragment removal**, which fixed the upscaler's sharpened shadow outlines and with them most floating pieces.
+
+## Known limits and ideas
+
+- Each icon is rendered from its own angle, so a three-quarter helm can sit on a front-facing chest. This can't be fixed from the icons alone.
+- Some icons are unusual by nature (Balder Leggings drawn as separate pieces, Bell Keeper's tiny boots).
+- Possible next steps: per-item overrides (a small JSON of nudges for known oddities); matching exposure between pieces from different games; showing the item's real in-game silhouette for weapons that are drawn diagonally.

@@ -13,6 +13,7 @@ It's a static site: plain HTML, CSS and JavaScript with no build step needed to 
 - **Outfit figure** (`assets/js/figure.js`) pieces the item icons together into one dressed figure. It strips each icon's baked-in drop shadow, measures the silhouette (sleeve ends, collar, finger direction, a weapon's long axis), lays pieces out on a ~1.8 m figure using per-game proportions, and paints them with consistent shadows. A faint mannequin fills empty slots.
 - **Styling tools** (`Stylist` in `assets/js/core.js`) power *Surprise me*, *Complete the look* and *Shuffle*: each slot is ranked by colour distance to the rest of the outfit, and shuffles pick randomly among the closest matches so results stay coherent.
 - **High-res art** lives in `pages/<game>/hd/` (400 px WebP) and is used by the figure, item details and export; the grid keeps the 200 px icons. See below for how it's built.
+- **Figure notes:** `docs/figure-notes.md` documents every figure rule, the reasoning, audits and history; `tools/qa/` has the checks.
 - **Export** draws the figure, the piece list and the palette onto a `<canvas>` and downloads a 1080×1350 PNG.
 
 ```
