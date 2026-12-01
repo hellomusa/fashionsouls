@@ -18,6 +18,7 @@ assets/css/site.css      all styles (light + dark themes)
 assets/js/theme.js       sets the theme before first paint
 assets/js/core.js        config, colour maths, data loading, outfit storage, DOM helpers
 assets/js/browse.js      wardrobe page (<game>.html)
+assets/js/figure.js      composes item icons into a dressed figure (both pages)
 assets/js/studio.js      outfit page (<game>-outfit.html)
 assets/js/home.js        home page cover animation
 tools/build_pages.py     generates every .html page from shared templates
