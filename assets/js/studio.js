@@ -11,6 +11,7 @@
   const game = T.getGame(gameKey);
   const outfit = T.createOutfitStore(gameKey);
   const presets = T.createPresetStore(gameKey);
+  const owned = T.createOwnedStore(gameKey);
 
   const el = {
     stage: document.getElementById("stage"),
@@ -21,6 +22,9 @@
     empty: document.getElementById("stageEmpty"),
     pieces: document.getElementById("pieceList"),
     pieceCount: document.getElementById("pieceCount"),
+    gatherPanel: document.getElementById("gatherPanel"),
+    gatherList: document.getElementById("gatherList"),
+    gatherCount: document.getElementById("gatherCount"),
     palette: document.getElementById("boardPalette"),
     name: document.getElementById("outfitName"),
     save: document.getElementById("savePreset"),
@@ -119,6 +123,41 @@
     el.complete.disabled = count === 0 || count === T.SLOTS.length;
     el.shuffle.querySelector("span").textContent = count ? "Shuffle" : "Surprise me";
   }
+
+  /* ---------------- Gather this look ---------------- */
+
+  function renderGather() {
+    const current = outfit.get();
+    const pieces = T.SLOTS.filter((slot) => current[slot.id]).map((slot) => ({ slot, item: fullItem(current[slot.id]) || current[slot.id] }));
+    el.gatherPanel.hidden = pieces.length === 0;
+    const have = pieces.filter(({ item }) => owned.has(item)).length;
+    el.gatherCount.textContent = pieces.length ? `${have} of ${pieces.length}` : "";
+    el.gatherList.replaceChildren(
+      ...pieces.map(({ slot, item }) =>
+        h(
+          "li",
+          { class: `gather${owned.has(item) ? " is-owned" : ""}` },
+          h(
+            "label",
+            { class: "own-toggle" },
+            h("input", {
+              type: "checkbox",
+              checked: owned.has(item),
+              "aria-label": `I have ${item.name}`,
+              onchange: () => owned.toggle(item),
+            }),
+            h("span", { class: "own-box", "aria-hidden": "true" }),
+            h("span", { class: "gather-text" }, h("span", { class: "slot-label" }, slotLabel(slot)), h("span", { class: "gather-name" }, item.name))
+          ),
+          item.link
+            ? h("a", { class: "gather-link", href: item.link, target: "_blank", rel: "noopener noreferrer", title: `Where to find it, on ${T.wikiName(item.link)}` }, "Where to find", icon("external", 13))
+            : null
+        )
+      )
+    );
+  }
+
+  owned.subscribe(renderGather);
 
   el.pieces.addEventListener("click", (event) => {
     const node = event.target.closest(".slot");
@@ -658,9 +697,11 @@
       items.forEach((item) => state.byKey.set(keyOf(item), item));
       renderPieces();
       renderPresets();
+      renderGather();
       outfit.subscribe(() => {
         renderPieces();
         renderPresets();
+        renderGather();
       });
     })
     .catch((error) => {

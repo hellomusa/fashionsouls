@@ -10,6 +10,7 @@
   const gameKey = main.dataset.game;
   const game = T.getGame(gameKey);
   const outfit = T.createOutfitStore(gameKey);
+  const owned = T.createOwnedStore(gameKey);
 
   const DEFAULTS = { weight: 0.5, tolerance: 12, size: 160 };
   const prefs = { ...DEFAULTS, ...T.store.get("browse-prefs", {}) };
@@ -100,6 +101,7 @@
     let list = state.items.filter(
       (item) =>
         (state.types.size === 0 || state.types.has(item.type)) &&
+        (!state.ownedOnly || owned.has(item)) &&
         (!query || item.name.toLowerCase().includes(query))
     );
 
@@ -232,6 +234,7 @@
     );
     state.cards.set(item.id, card);
     if (outfit.has(item)) card.classList.add("is-equipped");
+    if (owned.has(item)) card.classList.add("is-owned");
     return card;
   }
 
@@ -292,6 +295,12 @@
     });
   }
 
+  function syncOwned() {
+    state.cards.forEach((card, id) => card.classList.toggle("is-owned", owned.has(state.items[id])));
+    const chip = el.chips.querySelector("[data-owned]");
+    if (chip) chip.querySelector(".chip-count").textContent = owned.count();
+  }
+
   /* ---------------- Type chips ---------------- */
 
   function buildChips() {
@@ -308,22 +317,40 @@
         h("span", { class: "chip-count" }, counts[type])
       )
     );
-    el.chips.replaceChildren(all, ...chips);
+    const ownedChip = h(
+      "button",
+      { class: "chip chip--owned", type: "button", dataset: { owned: "" }, title: "Only pieces you've marked as owned" },
+      "Owned",
+      h("span", { class: "chip-count" }, owned.count())
+    );
+    el.chips.replaceChildren(all, ...chips, h("span", { class: "chip-sep", "aria-hidden": "true" }), ownedChip);
     syncChips();
   }
 
   function syncChips() {
-    el.chips.querySelectorAll(".chip").forEach((chip) => {
+    el.chips.querySelectorAll(".chip[data-type]").forEach((chip) => {
       const type = chip.dataset.type;
       const active = type ? state.types.has(type) : state.types.size === 0;
       chip.classList.toggle("is-active", active);
       chip.setAttribute("aria-pressed", String(active));
     });
+    const ownedChip = el.chips.querySelector("[data-owned]");
+    if (ownedChip) {
+      ownedChip.classList.toggle("is-active", Boolean(state.ownedOnly));
+      ownedChip.setAttribute("aria-pressed", String(Boolean(state.ownedOnly)));
+    }
   }
 
   el.chips.addEventListener("click", (event) => {
     const chip = event.target.closest(".chip");
     if (!chip) return;
+    if (chip.dataset.owned !== undefined) {
+      state.ownedOnly = !state.ownedOnly;
+      if (state.ownedOnly && !owned.count()) T.toast("Mark pieces you own from their details");
+      syncChips();
+      render();
+      return;
+    }
     const type = chip.dataset.type;
     if (!type) state.types.clear();
     else if (state.types.has(type)) state.types.delete(type);
@@ -771,9 +798,25 @@
             },
           }, equipped ? "Take off" : "Try on"),
           item.link
-            ? h("a", { class: "btn btn--quiet", href: item.link, target: "_blank", rel: "noopener noreferrer" }, "Wiki", icon("external", 15))
+            ? h("a", { class: "btn", href: item.link, target: "_blank", rel: "noopener noreferrer", title: `Where to find it, on ${T.wikiName(item.link)}` }, "Where to find", icon("external", 15))
             : null
         ),
+        h(
+          "label",
+          { class: "own-toggle" },
+          h("input", {
+            type: "checkbox",
+            checked: owned.has(item),
+            onchange: (event) => {
+              const now = owned.toggle(item);
+              event.target.checked = now;
+              T.toast(now ? `Owned: ${item.name}` : `Not owned: ${item.name}`);
+            },
+          }),
+          h("span", { class: "own-box", "aria-hidden": "true" }),
+          h("span", null, "I have this")
+        ),
+        item.link ? h("p", { class: "where-note" }, `Locations, drops and prices are on ${T.wikiName(item.link)}.`) : null,
         pairs.length
           ? h(
               "div",
@@ -850,6 +893,10 @@
       outfit.subscribe(() => {
         renderPanel();
         syncEquipped();
+      });
+      owned.subscribe(() => {
+        syncOwned();
+        if (state.ownedOnly) render();
       });
       main.classList.add("is-ready");
     })

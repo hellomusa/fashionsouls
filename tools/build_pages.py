@@ -10,7 +10,7 @@ import json
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ASSET_VERSION = "2.4.1"
+ASSET_VERSION = "2.5.0"
 
 BRAND = "Tincture"
 TAGLINE = "Colour-matched fashion for FromSoftware games"
@@ -391,6 +391,13 @@ def build_studio(g):
           </div>
           <ul class="slot-list" id="pieceList"></ul>
         </section>
+        <section class="side-panel" aria-labelledby="gather-title" id="gatherPanel" hidden>
+          <div class="presets-head">
+            <h2 id="gather-title" class="panel-title">Gather this look</h2>
+            <span class="muted" id="gatherCount"></span>
+          </div>
+          <ul class="gather-list" id="gatherList"></ul>
+        </section>
         <section class="side-panel presets" aria-labelledby="presets-title">
           <div class="presets-head">
             <h2 id="presets-title" class="panel-title">Saved looks</h2>
@@ -433,6 +440,7 @@ def build_about():
         <li>Click a swatch under any piece to search by that colour.</li>
         <li>Press <kbd>+</kbd> to try a piece on, or click it for its palette, what pairs with it, and its wiki page.</li>
         <li><strong>Surprise me</strong> builds a whole outfit around one random piece. <strong>Complete the look</strong> fills the gaps in yours. <strong>Shuffle</strong> re-rolls whatever you haven't locked.</li>
+        <li>Every piece links to <strong>where to find</strong> it on the game's wiki. Mark the ones you have; <strong>Owned</strong> filters to them, and the outfit page lists what's left to gather.</li>
         <li><kbd>/</kbd> searches, <kbd>S</kbd> shuffles, <kbd>Ctrl</kbd> <kbd>Z</kbd> undoes.</li>
       </ul>
 

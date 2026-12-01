@@ -3524,3 +3524,147 @@ kbd {
 .empty-page .lede {
   margin-inline: auto;
 }
+
+/* ==========================================================================
+   Where to find · owned
+   ========================================================================== */
+
+.own-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.own-toggle input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+/* An unlit lozenge that kindles when checked. */
+.own-box {
+  flex-shrink: 0;
+  width: 13px;
+  height: 13px;
+  margin: 0 3px;
+  border: 1px solid var(--line-strong);
+  border-radius: 1px;
+  transform: rotate(45deg);
+  transition: background-color 0.2s, border-color 0.2s, box-shadow 0.25s;
+}
+
+.own-toggle:hover .own-box {
+  border-color: rgba(var(--ember), 0.6);
+}
+
+.own-toggle input:checked + .own-box {
+  background: rgba(var(--ember), 0.9);
+  border-color: rgba(var(--ember), 0.9);
+  box-shadow: 0 0 10px rgba(var(--ember), 0.55);
+}
+
+.own-toggle input:focus-visible + .own-box {
+  outline: 1px solid rgba(var(--ember), 0.8);
+  outline-offset: 3px;
+}
+
+.item-dialog-body > .own-toggle {
+  margin-top: 16px;
+  font-size: 16px;
+  color: var(--muted);
+}
+
+.item-dialog-body > .own-toggle:has(input:checked) {
+  color: var(--text);
+}
+
+.where-note {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--faint);
+}
+
+/* Owned pieces carry a small lit lozenge on their card. */
+.card.is-owned .card-media::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  width: 7px;
+  height: 7px;
+  border-radius: 1px;
+  transform: rotate(45deg);
+  background: rgba(var(--ember), 0.9);
+  box-shadow: 0 0 8px rgba(var(--ember), 0.6);
+}
+
+.card-media {
+  position: relative;
+}
+
+.chip-sep {
+  flex-shrink: 0;
+  width: 1px;
+  align-self: stretch;
+  margin: 8px 6px;
+  background: var(--line-strong);
+}
+
+/* Gather this look */
+.gather-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.gather {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.gather:first-child {
+  border-top: 0;
+}
+
+.gather-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.gather-name {
+  font-size: 15.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gather.is-owned .gather-name {
+  color: var(--muted);
+}
+
+.gather-link {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--caps);
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.2s, text-shadow 0.2s;
+}
+
+.gather-link:hover {
+  color: var(--text);
+  text-shadow: var(--glow-text);
+}

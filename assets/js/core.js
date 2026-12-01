@@ -10,8 +10,8 @@
   const GAMES = [
     { key: "eldenring", title: "Elden Ring", cover: "elden-ring" },
     { key: "bloodborne", title: "Bloodborne", cover: "bloodborne", offhand: "Firearms" },
-    { key: "demonssouls", title: "Demon's Souls", cover: "demons-souls" },
-    { key: "ds1", title: "Dark Souls Remastered", short: "Dark Souls", cover: "dark-souls" },
+    { key: "demonssouls", title: "Demon's Souls", cover: "demons-souls", wiki: "https://demonssouls.wiki.fextralife.com/" },
+    { key: "ds1", title: "Dark Souls Remastered", short: "Dark Souls", cover: "dark-souls", wiki: "https://darksouls.wiki.fextralife.com/" },
     { key: "ds2", title: "Dark Souls II", cover: "dark-souls-2" },
     { key: "ds3", title: "Dark Souls III", cover: "dark-souls-3" },
   ];
@@ -170,6 +170,26 @@
     return img;
   }
 
+  /**
+   * Wiki page for an item. Most items carry one in the data; for games that
+   * don't, build it the way the wiki names pages: "Item+Name", variants such as
+   * "(Altered)" or "(Female)" share the base item's page.
+   */
+  function wikiUrl(gameKey, name) {
+    const game = getGame(gameKey);
+    if (!game || !game.wiki) return null;
+    const base = name.replace(/\s*\([^)]*\)\s*$/, "").trim();
+    return game.wiki + encodeURIComponent(base).replace(/%20/g, "+").replace(/'/g, "%27");
+  }
+
+  /** Short name of the site a wiki link points to. */
+  function wikiName(link) {
+    if (!link) return "";
+    if (link.includes("fextralife")) return "Fextralife";
+    if (link.includes("fandom")) return "Fandom";
+    return "the wiki";
+  }
+
   async function loadCatalog(gameKey) {
     if (catalogs.has(gameKey)) return catalogs.get(gameKey);
     const promise = fetch(`pages/${gameKey}/typed_items_for_web.json`)
@@ -183,6 +203,7 @@
           .map((item, index) => ({
             ...item,
             id: index,
+            link: item.link || wikiUrl(gameKey, item.name),
             secondaryColors: (item.secondaryColors || []).filter(isHex),
           }))
       );
@@ -373,6 +394,30 @@
       return rankForSlot(items, slotId, references).slice(0, limit).map((entry) => entry.item);
     },
   };
+
+  /** Pieces the player has marked as owned, per game. */
+  function createOwnedStore(gameKey) {
+    const key = `${gameKey}:owned`;
+    let owned = new Set(store.get(key, []) || []);
+    const listeners = new Set();
+    const idOf = (item) => `${item.name}|${item.image}`;
+    return {
+      has: (item) => owned.has(idOf(item)),
+      count: () => owned.size,
+      toggle(item) {
+        const id = idOf(item);
+        if (owned.has(id)) owned.delete(id);
+        else owned.add(id);
+        store.set(key, [...owned]);
+        listeners.forEach((fn) => fn());
+        return owned.has(id);
+      },
+      subscribe(fn) {
+        listeners.add(fn);
+        return () => listeners.delete(fn);
+      },
+    };
+  }
 
   function createPresetStore(gameKey) {
     const key = `${gameKey}:presets`;
@@ -605,7 +650,10 @@
     hdImage,
     loadCatalog,
     createOutfitStore,
+    createOwnedStore,
     createPresetStore,
+    wikiUrl,
+    wikiName,
     Stylist,
     suggestName,
     sanitizeOutfit,
