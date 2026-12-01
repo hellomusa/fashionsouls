@@ -10,7 +10,7 @@ import json
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ASSET_VERSION = "3.0.0"
+ASSET_VERSION = "3.1.0"
 
 BRAND = "Tincture"
 TAGLINE = "Colour-matched fashion for FromSoftware games"
@@ -313,29 +313,22 @@ def build_browse(g):
   <main id="main" class="browse" data-game="{g["key"]}">
     <div class="browse-layout container container--wide">
       <section class="browse-main" aria-labelledby="page-title">
-        <div class="browse-head">
-          <div>
-            <p class="eyebrow">Wardrobe</p>
-            <h1 id="page-title" class="page-title">{e(g["title"])}</h1>
-          </div>
-          <p class="result-count" id="resultCount" aria-live="polite">{count:,} items</p>
-        </div>
+        <header class="browse-head">
+          <h1 id="page-title" class="page-title page-title--tool">{e(g["title"])}</h1>
+          <p class="result-count" id="resultCount" aria-live="polite">{count:,} pieces</p>
+        </header>
 
-        <aside class="intro" id="intro" hidden aria-label="How to use the wardrobe">
-          <ol class="intro-steps">
-            <li><span class="intro-num">1</span><span><strong>Pick a colour</strong>, or take one from any piece.</span></li>
-            <li><span class="intro-num">2</span><span><strong>Press +</strong> to try a piece on.</span></li>
-            <li><span class="intro-num">3</span><span><strong>Open your outfit</strong> to see it whole.</span></li>
-          </ol>
-          <button class="icon-btn icon-btn--sm" type="button" id="introClose" aria-label="Dismiss tips">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        <p class="hint" id="intro" hidden>
+          <span>Pick a colour, or take one from any piece. Use <kbd>+</kbd> to try it on.</span>
+          <button class="hint-close" type="button" id="introClose" aria-label="Dismiss tip">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
           </button>
-        </aside>
+        </p>
 
         <div class="toolbar" role="search">
           <div class="search-field">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
-            <input type="search" id="searchInput" placeholder="Search {count:,} pieces" autocomplete="off" spellcheck="false" aria-label="Search items by name">
+            <input type="search" id="searchInput" placeholder="Search by name" autocomplete="off" spellcheck="false" aria-label="Search pieces by name">
             <kbd class="hide-sm" aria-hidden="true">/</kbd>
           </div>{COLOUR_POPOVER}{TUNE_POPOVER}
         </div>
@@ -389,7 +382,7 @@ def build_studio(g):
         <div class="stage-toolbar" role="toolbar" aria-label="Styling tools">
           <button class="tool" type="button" id="toolComplete" title="Fill empty slots with the closest colour matches">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l1.6 4.4 4.4 1.6-4.4 1.6L12 15.5l-1.6-4.4L6 9.5l4.4-1.6z"/><path d="M18.5 15l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg>
-            <span>Complete the look</span>
+            <span>Complete</span>
           </button>
           <button class="tool" type="button" id="toolShuffle" title="Re-roll unlocked pieces in matching colours (S)">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.1" fill="currentColor"/><circle cx="15" cy="15" r="1.1" fill="currentColor"/><circle cx="15" cy="9" r="1.1" fill="currentColor"/><circle cx="9" cy="15" r="1.1" fill="currentColor"/></svg>
@@ -411,15 +404,9 @@ def build_studio(g):
           <div class="presets-head">
             <h2 id="pieces-title" class="panel-title">Equipment</h2>
             <span class="muted" id="pieceCount"></span>
+            <span class="panel-meta" id="ownedCount"></span>
           </div>
           <ul class="slot-list" id="pieceList"></ul>
-        </section>
-        <section class="side-panel" aria-labelledby="gather-title" id="gatherPanel" hidden>
-          <div class="presets-head">
-            <h2 id="gather-title" class="panel-title">Gather this look</h2>
-            <span class="muted" id="gatherCount"></span>
-          </div>
-          <ul class="gather-list" id="gatherList"></ul>
         </section>
         <section class="side-panel presets" aria-labelledby="presets-title">
           <div class="presets-head">

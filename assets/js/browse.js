@@ -145,8 +145,8 @@
       el.count.textContent = `${list.length.toLocaleString()} ${list.length === 1 ? "match" : "matches"}`;
     } else {
       el.count.textContent = filtered
-        ? `${list.length.toLocaleString()} of ${total.toLocaleString()} items`
-        : `${total.toLocaleString()} items`;
+        ? `${list.length.toLocaleString()} of ${total.toLocaleString()} pieces`
+        : `${total.toLocaleString()} pieces`;
     }
     writeUrl();
   }
@@ -526,7 +526,6 @@
 
     const slots = T.SLOTS.map((slot) => {
       const entry = current[slot.id];
-      const item = fullItem(entry);
       const thumb = entry
         ? h("img", { src: T.iconUrl(gameKey, entry), alt: "", draggable: "false" })
         : h("span", { class: "slot-empty-mark" });
@@ -538,7 +537,7 @@
           {
             class: "slot-main",
             type: "button",
-            title: entry ? entry.name : `Browse ${slot.label.toLowerCase()} items`,
+            title: entry ? entry.name : `Show ${slot.label.toLowerCase()} pieces`,
           },
           h("span", { class: "slot-thumb" }, thumb),
           h(
@@ -546,8 +545,7 @@
             { class: "slot-text" },
             h("span", { class: "slot-label" }, slot.id === "off" && game.offhand ? `Off hand` : slot.label),
             h("span", { class: "slot-item" }, entry ? entry.name : "Empty")
-          ),
-          item ? h("span", { class: "slot-dot", style: { "--c": item.primaryColor } }) : null
+          )
         ),
         entry
           ? h("button", { class: "slot-remove", type: "button", "aria-label": `Remove ${entry.name}`, title: "Remove" }, icon("close", 14))
@@ -565,7 +563,7 @@
         "div",
         { class: "panel-head" },
         h("h2", { class: "panel-title" }, "Outfit"),
-        h("span", { class: "muted" }, `${count} / ${T.SLOTS.length}`),
+        h("span", { class: "muted" }, `${count} of ${T.SLOTS.length}`),
         h("button", { class: "icon-btn panel-close", type: "button", "aria-label": "Close outfit", onclick: () => setSheet(false) }, icon("close"))
       ),
       preview,
@@ -866,9 +864,8 @@
   if (intro && !T.store.get("intro-dismissed", false)) {
     intro.hidden = false;
     document.getElementById("introClose").addEventListener("click", () => {
-      intro.classList.add("is-leaving");
       T.store.set("intro-dismissed", true);
-      setTimeout(() => (intro.hidden = true), 220);
+      intro.hidden = true;
     });
   }
 

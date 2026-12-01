@@ -71,6 +71,22 @@ Line heights: `--lh-tight` 1.04 (display), `--lh-heading` 1.2, `--lh-ui` 1.3 (na
 
 Before the rebuild the stylesheet had 28 font sizes, 8 letter-spacings, 13 line heights, 21 radii and 30 ad-hoc spacing values. After: 9 sizes (the scale plus `0` for an icon-only label), 4 tracking values, 5 line heights, 5 radii and 10 spacing tokens. Keep it that way: before adding a value, use a token or add one here.
 
+## Interface conventions
+
+Rules the wardrobe and outfit pages follow; apply them everywhere.
+
+- **One word per thing.** Armour and weapons are *pieces*, never "items". Slots are Head, Chest, Hands, Legs, Main hand, Off hand.
+- **Never show the same list twice.** The outfit page has one Equipment list; each filled row carries its own "Owned" toggle and "Where to find" link.
+- **The primary action is always on screen.** The wardrobe's outfit panel is sized to fit the viewport with "Open outfit" visible; it has one route to the outfit page, not two.
+- **Tool pages get tool-sized titles.** The wardrobe title is `--t-xl` with its count on the same baseline; content starts within the first third of the screen.
+- **Teach once, in one line.** First-visit tips are a single dismissible sentence, not a boxed panel.
+- **No boxes inside boxes.** Cards are the image tile with the name and palette below. Empty states inside panels are plain text.
+- **State is shown by light, not fill.** Equipped pieces get an ember outline and a lit check; owned pieces get a lit lozenge. Never a solid coloured block.
+- **Labels state what is, not what isn't.** "Owned" with an unlit lozenge, not "Not owned".
+- **Don't duplicate information visually.** No per-row colour dots where the palette strip already shows the colours.
+- **Icons get labels** unless they're universal (close, undo, theme). Mobile keeps the short labels "Complete" and "Shuffle".
+- **Suggestions look like content.** The suggested outfit name renders in `--muted`, not the faint placeholder grey, so it doesn't read as disabled.
+
 ## Motifs
 
 - **Hairlines that fade at both ends** (`linear-gradient(90deg, transparent, line, transparent)`) under the header, above the footer and under section titles, as in a menu divider.

@@ -22,9 +22,7 @@
     empty: document.getElementById("stageEmpty"),
     pieces: document.getElementById("pieceList"),
     pieceCount: document.getElementById("pieceCount"),
-    gatherPanel: document.getElementById("gatherPanel"),
-    gatherList: document.getElementById("gatherList"),
-    gatherCount: document.getElementById("gatherCount"),
+    ownedCount: document.getElementById("ownedCount"),
     palette: document.getElementById("boardPalette"),
     name: document.getElementById("outfitName"),
     save: document.getElementById("savePreset"),
@@ -62,7 +60,10 @@
 
   function renderPieces() {
     const current = outfit.get();
-    el.pieceCount.textContent = `${outfit.count()} / ${T.SLOTS.length}`;
+    el.pieceCount.textContent = `${outfit.count()} of ${T.SLOTS.length}`;
+    const worn = T.SLOTS.filter((slot) => current[slot.id]).map((slot) => fullItem(current[slot.id]) || current[slot.id]);
+    const have = worn.filter((item) => owned.has(item)).length;
+    el.ownedCount.textContent = worn.length ? `${have} owned` : "";
     el.pieces.replaceChildren(
       ...T.SLOTS.map((slot) => {
         const entry = current[slot.id];
@@ -79,9 +80,9 @@
               { class: "slot-text" },
               h("span", { class: "slot-label" }, slotLabel(slot)),
               h("span", { class: "slot-item" }, entry ? entry.name : "Empty")
-            ),
-            item ? h("span", { class: "slot-dot", style: { "--c": item.primaryColor } }) : null
+            )
           ),
+          entry ? slotExtra(item || entry) : null,
           entry
             ? h(
                 "span",
@@ -124,40 +125,26 @@
     el.shuffle.querySelector("span").textContent = count ? "Shuffle" : "Surprise me";
   }
 
-  /* ---------------- Gather this look ---------------- */
-
-  function renderGather() {
-    const current = outfit.get();
-    const pieces = T.SLOTS.filter((slot) => current[slot.id]).map((slot) => ({ slot, item: fullItem(current[slot.id]) || current[slot.id] }));
-    el.gatherPanel.hidden = pieces.length === 0;
-    const have = pieces.filter(({ item }) => owned.has(item)).length;
-    el.gatherCount.textContent = pieces.length ? `${have} of ${pieces.length}` : "";
-    el.gatherList.replaceChildren(
-      ...pieces.map(({ slot, item }) =>
-        h(
-          "li",
-          { class: `gather${owned.has(item) ? " is-owned" : ""}` },
-          h(
-            "label",
-            { class: "own-toggle" },
-            h("input", {
-              type: "checkbox",
-              checked: owned.has(item),
-              "aria-label": `I have ${item.name}`,
-              onchange: () => owned.toggle(item),
-            }),
-            h("span", { class: "own-box", "aria-hidden": "true" }),
-            h("span", { class: "gather-text" }, h("span", { class: "slot-label" }, slotLabel(slot)), h("span", { class: "gather-name" }, item.name))
-          ),
-          item.link
-            ? h("a", { class: "gather-link", href: item.link, target: "_blank", rel: "noopener noreferrer", title: `Where to find it, on ${T.wikiName(item.link)}` }, "Where to find", icon("external", 13))
-            : null
-        )
-      )
+  /** Second line of a filled row: owned toggle and where to find it. */
+  function slotExtra(item) {
+    const isOwned = owned.has(item);
+    return h(
+      "span",
+      { class: "slot-extra" },
+      h(
+        "label",
+        { class: "own-toggle own-toggle--sm" },
+        h("input", { type: "checkbox", checked: isOwned, "aria-label": `I have ${item.name}`, onchange: () => owned.toggle(item) }),
+        h("span", { class: "own-box", "aria-hidden": "true" }),
+        h("span", null, "Owned")
+      ),
+      item.link
+        ? h("a", { class: "slot-link", href: item.link, target: "_blank", rel: "noopener noreferrer", title: `Where to find it, on ${T.wikiName(item.link)}` }, "Where to find", icon("external", 12))
+        : null
     );
   }
 
-  owned.subscribe(renderGather);
+  owned.subscribe(renderPieces);
 
   el.pieces.addEventListener("click", (event) => {
     const node = event.target.closest(".slot");
@@ -171,7 +158,7 @@
       T.toast(locked ? "Locked" : "Unlocked");
       return;
     }
-    openPicker(node.dataset.slot);
+    if (event.target.closest(".slot-main")) openPicker(node.dataset.slot);
   });
 
   // Highlight the matching part of the figure while hovering a row.
@@ -400,9 +387,7 @@
 
     if (!all.length) {
       el.list.replaceChildren(
-        h("div", { class: "preset-empty" },
-          h("p", null, "Nothing saved yet."),
-          h("p", { class: "muted" }, "Save a look to come back to it."))
+        h("p", { class: "panel-empty" }, "Nothing saved yet. Save a look to come back to it.")
       );
       return;
     }
@@ -697,11 +682,9 @@
       items.forEach((item) => state.byKey.set(keyOf(item), item));
       renderPieces();
       renderPresets();
-      renderGather();
       outfit.subscribe(() => {
         renderPieces();
         renderPresets();
-        renderGather();
       });
     })
     .catch((error) => {
