@@ -10,7 +10,7 @@ import json
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ASSET_VERSION = "3.3.0"
+ASSET_VERSION = "3.3.1"
 
 BRAND = "Tincture"
 TAGLINE = "Colour-matched fashion for FromSoftware games"
@@ -420,10 +420,10 @@ def build_studio(g):
             </div>
             <div class="load-row">
               <label class="label" for="maxLoad">Max equip load</label>
-              <input class="field load-input" id="maxLoad" type="number" inputmode="decimal" min="1" max="999" step="0.1" placeholder="e.g. 72.5">
+              <input class="field load-input" id="maxLoad" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="72.5" aria-describedby="loadRoll">
             </div>
             <div class="load-bar" id="loadBar" hidden><span></span></div>
-            <p class="load-roll" id="loadRoll"></p>
+            <p class="load-roll" id="loadRoll" aria-live="polite"></p>
           </div>
         </section>
         <section class="side-panel presets" aria-labelledby="presets-title">

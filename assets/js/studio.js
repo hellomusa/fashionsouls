@@ -158,6 +158,12 @@
 
   const maxLoadKey = `${gameKey}:max-load`;
 
+  /** Accepts "72.5", "72,5" and " 72 "; null when it isn't a usable load. */
+  function parseLoad(text) {
+    const value = Number(String(text).trim().replace(",", "."));
+    return Number.isFinite(value) && value > 0 && value < 1000 ? value : null;
+  }
+
   function renderLoad() {
     if (!state.stats) return;
     el.loadPanel.hidden = false;
@@ -169,24 +175,40 @@
       if (stat) total += stat.w;
       else unknown++;
     });
-    el.loadTotal.textContent = worn.length ? `${T.formatWeight(total)}${unknown ? ` + ${unknown} unknown` : ""}` : "0.0";
-    const max = Number(el.maxLoad.value);
-    const roll = T.equipRoll(total, max);
-    el.loadBar.hidden = !roll;
-    if (roll) {
-      el.loadBar.firstElementChild.style.width = `${Math.min(100, roll.ratio * 100)}%`;
-      el.loadBar.dataset.roll = roll.name.toLowerCase();
-      el.loadRoll.textContent = `${roll.name} roll · ${Math.round(roll.ratio * 100)}%${unknown ? " (excluding unknown pieces)" : ""}`;
-    } else {
-      el.loadRoll.textContent = "Enter your max equip load to see your roll.";
+    el.loadTotal.textContent = `${T.formatWeight(total)}${unknown ? ` + ${unknown} unknown` : ""}`;
+
+    const raw = el.maxLoad.value.trim();
+    const max = parseLoad(raw);
+    el.maxLoad.classList.toggle("is-invalid-quiet", Boolean(raw) && !max);
+    el.loadBar.hidden = !max;
+    if (!max) {
+      el.loadRoll.replaceChildren(raw ? "Enter a number, like 72.5." : "Enter your max equip load to see your roll.");
+      return;
     }
+
+    const roll = T.equipRoll(total, max);
+    el.loadBar.firstElementChild.style.width = `${Math.min(100, roll.ratio * 100)}%`;
+    el.loadBar.dataset.roll = roll.name.toLowerCase();
+    const percent = `${Math.round(roll.ratio * 100)}%`;
+    el.loadRoll.replaceChildren(
+      // Unknown pieces can only add weight, so the roll is a lower bound.
+      h("span", { class: "load-roll-name", dataset: { roll: roll.name.toLowerCase() } }, unknown && roll.name !== "Overloaded" ? `At least ${roll.name.toLowerCase()} roll` : `${roll.name} roll`),
+      h("span", { class: "load-roll-meta" }, worn.length ? `${percent} of ${T.formatWeight(max)}${unknown ? `, ${unknown} ${unknown === 1 ? "piece" : "pieces"} without data` : ""}` : "Nothing equipped yet"),
+      h(
+        "span",
+        { class: "load-budget" },
+        `Light under ${T.formatWeight(max * 0.3)} · Medium under ${T.formatWeight(max * 0.7)} · Heavy up to ${T.formatWeight(max)}`
+      )
+    );
   }
 
   el.maxLoad.value = T.store.get(maxLoadKey, "") || "";
-  el.maxLoad.addEventListener("input", () => {
+  const onLoadInput = () => {
     T.store.set(maxLoadKey, el.maxLoad.value);
     renderLoad();
-  });
+  };
+  el.maxLoad.addEventListener("input", onLoadInput);
+  el.maxLoad.addEventListener("change", onLoadInput);
 
   owned.subscribe(renderPieces);
 

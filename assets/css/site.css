@@ -2598,9 +2598,31 @@ body.is-dragging .outfit-panel {
 .load-bar {
   height: 4px;
   margin-top: var(--s-3);
-  overflow: hidden;
   border-radius: 1px;
   background: var(--surface-3);
+}
+
+/* Thresholds at 30% and 70% of max load, drawn above the fill. */
+.load-bar {
+  position: relative;
+}
+
+.load-bar::before,
+.load-bar::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 1px;
+  background: var(--bg);
+}
+
+.load-bar::before {
+  left: 30%;
+}
+
+.load-bar::after {
+  left: 70%;
 }
 
 .load-bar span {
@@ -2615,9 +2637,40 @@ body.is-dragging .outfit-panel {
 }
 
 .load-roll {
-  margin-top: var(--s-2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-1) var(--s-3);
+  margin-top: var(--s-3);
   color: var(--muted);
   font-size: var(--t-sm);
+}
+
+.load-roll-name {
+  color: var(--text);
+  font-family: var(--caps);
+  font-size: var(--t-md);
+  font-weight: 600;
+  letter-spacing: var(--track-caps);
+}
+
+.load-roll-name[data-roll="overloaded"] {
+  color: var(--danger);
+}
+
+.load-roll-meta {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.load-budget {
+  flex-basis: 100%;
+  color: var(--faint);
+  font-size: var(--t-xs);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.load-input.is-invalid-quiet {
+  border-color: var(--danger);
 }
 
 .stat-line {
