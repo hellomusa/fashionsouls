@@ -4159,7 +4159,7 @@
     },
     {
         "name": "Dragonrider Greatshield",
-        "image": "Shields\\Greatshields/Dragonrider Greatshield.webp",
+        "image": "Shields/Greatshields/Dragonrider Greatshield.webp",
         "primaryColor": "#575653",
         "secondaryColors": [
             "#51555b",
@@ -4170,7 +4170,7 @@
     },
     {
         "name": "Drakekeeper's Greatshield",
-        "image": "Shields\\Greatshields/Drakekeeper's Greatshield.webp",
+        "image": "Shields/Greatshields/Drakekeeper's Greatshield.webp",
         "primaryColor": "#565f61",
         "secondaryColors": [
             "#51585a",
@@ -4181,7 +4181,7 @@
     },
     {
         "name": "Greatshield of Glory",
-        "image": "Shields\\Greatshields/Greatshield of Glory.webp",
+        "image": "Shields/Greatshields/Greatshield of Glory.webp",
         "primaryColor": "#5a5f60",
         "secondaryColors": [
             "#47484a",
@@ -4192,7 +4192,7 @@
     },
     {
         "name": "Gyrm Greatshield",
-        "image": "Shields\\Greatshields/Gyrm Greatshield.webp",
+        "image": "Shields/Greatshields/Gyrm Greatshield.webp",
         "primaryColor": "#a6aead",
         "secondaryColors": [
             "#9ba09c",
@@ -4203,7 +4203,7 @@
     },
     {
         "name": "Havel's Greatshield",
-        "image": "Shields\\Greatshields/Havel's Greatshield.webp",
+        "image": "Shields/Greatshields/Havel's Greatshield.webp",
         "primaryColor": "#8d8a88",
         "secondaryColors": [
             "#817c78",
@@ -4214,7 +4214,7 @@
     },
     {
         "name": "King's Mirror",
-        "image": "Shields\\Greatshields/King's Mirror.webp",
+        "image": "Shields/Greatshields/King's Mirror.webp",
         "primaryColor": "#cccece",
         "secondaryColors": [
             "#bec1c1",
@@ -4225,7 +4225,7 @@
     },
     {
         "name": "Mastodon Greatshield",
-        "image": "Shields\\Greatshields/Mastodon Greatshield.webp",
+        "image": "Shields/Greatshields/Mastodon Greatshield.webp",
         "primaryColor": "#a48f6b",
         "secondaryColors": [
             "#887454",
@@ -4236,7 +4236,7 @@
     },
     {
         "name": "Old Knight Greatshield",
-        "image": "Shields\\Greatshields/Old Knight Greatshield.webp",
+        "image": "Shields/Greatshields/Old Knight Greatshield.webp",
         "primaryColor": "#929998",
         "secondaryColors": [
             "#7a8483",
@@ -4247,7 +4247,7 @@
     },
     {
         "name": "Orma's Greatshield",
-        "image": "Shields\\Greatshields/Orma's Greatshield.webp",
+        "image": "Shields/Greatshields/Orma's Greatshield.webp",
         "primaryColor": "#939595",
         "secondaryColors": [
             "#616261",
@@ -4258,7 +4258,7 @@
     },
     {
         "name": "Pate's Shield",
-        "image": "Shields\\Greatshields/Pate's Shield.webp",
+        "image": "Shields/Greatshields/Pate's Shield.webp",
         "primaryColor": "#9a9a9b",
         "secondaryColors": [
             "#5c6165",
@@ -4269,7 +4269,7 @@
     },
     {
         "name": "Pursuer's Greatshield",
-        "image": "Shields\\Greatshields/Pursuer's Greatshield.webp",
+        "image": "Shields/Greatshields/Pursuer's Greatshield.webp",
         "primaryColor": "#90949c",
         "secondaryColors": [
             "#737987",
@@ -4280,7 +4280,7 @@
     },
     {
         "name": "Rebel's Greatshield",
-        "image": "Shields\\Greatshields/Rebel's Greatshield.webp",
+        "image": "Shields/Greatshields/Rebel's Greatshield.webp",
         "primaryColor": "#a79e95",
         "secondaryColors": [
             "#979593",
@@ -4291,7 +4291,7 @@
     },
     {
         "name": "Reeve's Greatshield",
-        "image": "Shields\\Greatshields/Reeve's Greatshield.webp",
+        "image": "Shields/Greatshields/Reeve's Greatshield.webp",
         "primaryColor": "#949494",
         "secondaryColors": [
             "#616363",
@@ -4302,7 +4302,7 @@
     },
     {
         "name": "Tower Shield",
-        "image": "Shields\\Greatshields/Tower Shield.webp",
+        "image": "Shields/Greatshields/Tower Shield.webp",
         "primaryColor": "#9a9b9c",
         "secondaryColors": [
             "#575957",
@@ -4313,7 +4313,7 @@
     },
     {
         "name": "Twin Dragon Shield",
-        "image": "Shields\\Greatshields/Twin Dragon Shield.webp",
+        "image": "Shields/Greatshields/Twin Dragon Shield.webp",
         "primaryColor": "#a29b94",
         "secondaryColors": [
             "#958776",
@@ -4324,7 +4324,7 @@
     },
     {
         "name": "Wicked Eye Greatshield",
-        "image": "Shields\\Greatshields/Wicked Eye Greatshield.webp",
+        "image": "Shields/Greatshields/Wicked Eye Greatshield.webp",
         "primaryColor": "#e0dbd6",
         "secondaryColors": [
             "#cdc3ba",
@@ -4335,7 +4335,7 @@
     },
     {
         "name": "Archdrake Shield",
-        "image": "Shields\\Shields/Archdrake Shield.webp",
+        "image": "Shields/Shields/Archdrake Shield.webp",
         "primaryColor": "#cfd0d0",
         "secondaryColors": [
             "#9b9d9c",
@@ -4346,7 +4346,7 @@
     },
     {
         "name": "Bell Keeper Shield",
-        "image": "Shields\\Shields/Bell Keeper Shield.webp",
+        "image": "Shields/Shields/Bell Keeper Shield.webp",
         "primaryColor": "#989393",
         "secondaryColors": [
             "#8e817d",
@@ -4357,7 +4357,7 @@
     },
     {
         "name": "Black Dragon Shield",
-        "image": "Shields\\Shields/Black Dragon Shield.webp",
+        "image": "Shields/Shields/Black Dragon Shield.webp",
         "primaryColor": "#606467",
         "secondaryColors": [
             "#605c53",
@@ -4368,7 +4368,7 @@
     },
     {
         "name": "Black Flamestone Parma",
-        "image": "Shields\\Shields/Black Flamestone Parma.webp",
+        "image": "Shields/Shields/Black Flamestone Parma.webp",
         "primaryColor": "#979c9b",
         "secondaryColors": [
             "#798487",
@@ -4379,7 +4379,7 @@
     },
     {
         "name": "Blossom Kite Shield",
-        "image": "Shields\\Shields/Blossom Kite Shield.webp",
+        "image": "Shields/Shields/Blossom Kite Shield.webp",
         "primaryColor": "#cda79a",
         "secondaryColors": [
             "#a79c94",
@@ -4390,7 +4390,7 @@
     },
     {
         "name": "Blue Wooden Shield",
-        "image": "Shields\\Shields/Blue Wooden Shield.webp",
+        "image": "Shields/Shields/Blue Wooden Shield.webp",
         "primaryColor": "#c8cbcd",
         "secondaryColors": [
             "#a6a8a8",
@@ -4401,7 +4401,7 @@
     },
     {
         "name": "Bone Shield",
-        "image": "Shields\\Shields/Bone Shield.webp",
+        "image": "Shields/Shields/Bone Shield.webp",
         "primaryColor": "#9c9ea2",
         "secondaryColors": [
             "#9a9b9e",
@@ -4412,7 +4412,7 @@
     },
     {
         "name": "Bound Wooden Shield",
-        "image": "Shields\\Shields/Bound Wooden Shield.webp",
+        "image": "Shields/Shields/Bound Wooden Shield.webp",
         "primaryColor": "#9c958f",
         "secondaryColors": [
             "#847a75",
@@ -4423,7 +4423,7 @@
     },
     {
         "name": "Chaos Shield",
-        "image": "Shields\\Shields/Chaos Shield.webp",
+        "image": "Shields/Shields/Chaos Shield.webp",
         "primaryColor": "#979797",
         "secondaryColors": [
             "#605957",
@@ -4434,7 +4434,7 @@
     },
     {
         "name": "Defender's Shield",
-        "image": "Shields\\Shields/Defender's Shield.webp",
+        "image": "Shields/Shields/Defender's Shield.webp",
         "primaryColor": "#8d8e89",
         "secondaryColors": [
             "#5e6869",
@@ -4445,7 +4445,7 @@
     },
     {
         "name": "Drakekeeper's Shield",
-        "image": "Shields\\Shields/Drakekeeper's Shield.webp",
+        "image": "Shields/Shields/Drakekeeper's Shield.webp",
         "primaryColor": "#94989b",
         "secondaryColors": [
             "#7c8187",
@@ -4456,7 +4456,7 @@
     },
     {
         "name": "Drangleic Shield",
-        "image": "Shields\\Shields/Drangleic Shield.webp",
+        "image": "Shields/Shields/Drangleic Shield.webp",
         "primaryColor": "#d9d8d8",
         "secondaryColors": [
             "#9d9d9a",
@@ -4467,7 +4467,7 @@
     },
     {
         "name": "Golden Wing Shield",
-        "image": "Shields\\Shields/Golden Wing Shield.webp",
+        "image": "Shields/Shields/Golden Wing Shield.webp",
         "primaryColor": "#9d8871",
         "secondaryColors": [
             "#897259",
@@ -4478,7 +4478,7 @@
     },
     {
         "name": "Grand Spirit Tree Shield",
-        "image": "Shields\\Shields/Grand Spirit Tree Shield.webp",
+        "image": "Shields/Shields/Grand Spirit Tree Shield.webp",
         "primaryColor": "#969ba2",
         "secondaryColors": [
             "#898b8d",
@@ -4489,7 +4489,7 @@
     },
     {
         "name": "Hollow Soldier Shield",
-        "image": "Shields\\Shields/Hollow Soldier Shield.webp",
+        "image": "Shields/Shields/Hollow Soldier Shield.webp",
         "primaryColor": "#ab9f92",
         "secondaryColors": [
             "#978774",
@@ -4500,7 +4500,7 @@
     },
     {
         "name": "Homunculus Wooden Shield",
-        "image": "Shields\\Shields/Homunculus Wooden Shield.webp",
+        "image": "Shields/Shields/Homunculus Wooden Shield.webp",
         "primaryColor": "#ac9f90",
         "secondaryColors": [
             "#a08b70",
@@ -4511,7 +4511,7 @@
     },
     {
         "name": "King's Shield",
-        "image": "Shields\\Shields/King's Shield.webp",
+        "image": "Shields/Shields/King's Shield.webp",
         "primaryColor": "#989794",
         "secondaryColors": [
             "#5f5f5c",
@@ -4522,7 +4522,7 @@
     },
     {
         "name": "Large Leather Shield",
-        "image": "Shields\\Shields/Large Leather Shield.webp",
+        "image": "Shields/Shields/Large Leather Shield.webp",
         "primaryColor": "#e7e4d6",
         "secondaryColors": [
             "#e7e4d6",
@@ -4533,7 +4533,7 @@
     },
     {
         "name": "Lion Clan Shield",
-        "image": "Shields\\Shields/Lion Clan Shield.webp",
+        "image": "Shields/Shields/Lion Clan Shield.webp",
         "primaryColor": "#68635e",
         "secondaryColors": [
             "#5f584d",
@@ -4544,7 +4544,7 @@
     },
     {
         "name": "Mirrah Shield",
-        "image": "Shields\\Shields/Mirrah Shield.webp",
+        "image": "Shields/Shields/Mirrah Shield.webp",
         "primaryColor": "#d2d2d0",
         "secondaryColors": [
             "#a09e9b",
@@ -4555,7 +4555,7 @@
     },
     {
         "name": "Moon Butterfly Shield",
-        "image": "Shields\\Shields/Moon Butterfly Shield.webp",
+        "image": "Shields/Shields/Moon Butterfly Shield.webp",
         "primaryColor": "#d39d55",
         "secondaryColors": [
             "#da9b27",
@@ -4566,7 +4566,7 @@
     },
     {
         "name": "Old Knight's Shield",
-        "image": "Shields\\Shields/Old Knight's Shield.webp",
+        "image": "Shields/Shields/Old Knight's Shield.webp",
         "primaryColor": "#929a98",
         "secondaryColors": [
             "#7a8584",
@@ -4577,7 +4577,7 @@
     },
     {
         "name": "Porcine Shield",
-        "image": "Shields\\Shields/Porcine Shield.webp",
+        "image": "Shields/Shields/Porcine Shield.webp",
         "primaryColor": "#aca194",
         "secondaryColors": [
             "#9e8d68",
@@ -4588,7 +4588,7 @@
     },
     {
         "name": "Red Rust Shield",
-        "image": "Shields\\Shields/Red Rust Shield.webp",
+        "image": "Shields/Shields/Red Rust Shield.webp",
         "primaryColor": "#939395",
         "secondaryColors": [
             "#585659",
@@ -4599,7 +4599,7 @@
     },
     {
         "name": "Royal Kite Shield",
-        "image": "Shields\\Shields/Royal Kite Shield.webp",
+        "image": "Shields/Shields/Royal Kite Shield.webp",
         "primaryColor": "#959392",
         "secondaryColors": [
             "#847b75",
@@ -4610,7 +4610,7 @@
     },
     {
         "name": "Shield of the Insolent",
-        "image": "Shields\\Shields/Shield of the Insolent.webp",
+        "image": "Shields/Shields/Shield of the Insolent.webp",
         "primaryColor": "#d4d4d5",
         "secondaryColors": [
             "#9a9c9d",
@@ -4621,7 +4621,7 @@
     },
     {
         "name": "Silver Eagle Kite Shield",
-        "image": "Shields\\Shields/Silver Eagle Kite Shield.webp",
+        "image": "Shields/Shields/Silver Eagle Kite Shield.webp",
         "primaryColor": "#d1d1d1",
         "secondaryColors": [
             "#9ca1aa",
@@ -4632,7 +4632,7 @@
     },
     {
         "name": "Silverblack Shield",
-        "image": "Shields\\Shields/Silverblack Shield.webp",
+        "image": "Shields/Shields/Silverblack Shield.webp",
         "primaryColor": "#8da1ac",
         "secondaryColors": [
             "#949da0",
@@ -4643,7 +4643,7 @@
     },
     {
         "name": "Slumbering Dragon Shield",
-        "image": "Shields\\Shields/Slumbering Dragon Shield.webp",
+        "image": "Shields/Shields/Slumbering Dragon Shield.webp",
         "primaryColor": "#8e9499",
         "secondaryColors": [
             "#717a85",
@@ -4654,7 +4654,7 @@
     },
     {
         "name": "Spirit Tree Shield",
-        "image": "Shields\\Shields/Spirit Tree Shield.webp",
+        "image": "Shields/Shields/Spirit Tree Shield.webp",
         "primaryColor": "#919295",
         "secondaryColors": [
             "#5a5d61",
@@ -4665,7 +4665,7 @@
     },
     {
         "name": "Stone Parma",
-        "image": "Shields\\Shields/Stone Parma.webp",
+        "image": "Shields/Shields/Stone Parma.webp",
         "primaryColor": "#585e65",
         "secondaryColors": [
             "#535556",
@@ -4676,7 +4676,7 @@
     },
     {
         "name": "Watchdragon Parma",
-        "image": "Shields\\Shields/Watchdragon Parma.webp",
+        "image": "Shields/Shields/Watchdragon Parma.webp",
         "primaryColor": "#dadcdb",
         "secondaryColors": [
             "#bac6c8",
@@ -4687,7 +4687,7 @@
     },
     {
         "name": "Wooden Shield",
-        "image": "Shields\\Shields/Wooden Shield.webp",
+        "image": "Shields/Shields/Wooden Shield.webp",
         "primaryColor": "#a6a196",
         "secondaryColors": [
             "#8f8679",
@@ -4698,7 +4698,7 @@
     },
     {
         "name": "Yellow Quartz Shield",
-        "image": "Shields\\Shields/Yellow Quartz Shield.webp",
+        "image": "Shields/Shields/Yellow Quartz Shield.webp",
         "primaryColor": "#c9b45b",
         "secondaryColors": [
             "#a99557",
@@ -4709,7 +4709,7 @@
     },
     {
         "name": "Benhart's Parma",
-        "image": "Shields\\Small Shields/Benhart's Parma.webp",
+        "image": "Shields/Small Shields/Benhart's Parma.webp",
         "primaryColor": "#9f9d96",
         "secondaryColors": [
             "#8c8577",
@@ -4720,7 +4720,7 @@
     },
     {
         "name": "Buckler",
-        "image": "Shields\\Small Shields/Buckler.webp",
+        "image": "Shields/Small Shields/Buckler.webp",
         "primaryColor": "#d1cfcc",
         "secondaryColors": [
             "#9a9998",
@@ -4731,7 +4731,7 @@
     },
     {
         "name": "Cleric's Parma",
-        "image": "Shields\\Small Shields/Cleric's Parma.webp",
+        "image": "Shields/Small Shields/Cleric's Parma.webp",
         "primaryColor": "#d8ccaf",
         "secondaryColors": [
             "#a08f6f",
@@ -4742,7 +4742,7 @@
     },
     {
         "name": "Cleric's Small Shield",
-        "image": "Shields\\Small Shields/Cleric's Small Shield.webp",
+        "image": "Shields/Small Shields/Cleric's Small Shield.webp",
         "primaryColor": "#d8ccad",
         "secondaryColors": [
             "#9f8e6c",
@@ -4753,7 +4753,7 @@
     },
     {
         "name": "Crimson Parma",
-        "image": "Shields\\Small Shields/Crimson Parma.webp",
+        "image": "Shields/Small Shields/Crimson Parma.webp",
         "primaryColor": "#dfe0e1",
         "secondaryColors": [
             "#93979b",
@@ -4764,7 +4764,7 @@
     },
     {
         "name": "Cursed Bone Shield",
-        "image": "Shields\\Small Shields/Cursed Bone Shield.webp",
+        "image": "Shields/Small Shields/Cursed Bone Shield.webp",
         "primaryColor": "#dadedf",
         "secondaryColors": [
             "#d4d7d8",
@@ -4775,7 +4775,7 @@
     },
     {
         "name": "Foot Soldier Shield",
-        "image": "Shields\\Small Shields/Foot Soldier Shield.webp",
+        "image": "Shields/Small Shields/Foot Soldier Shield.webp",
         "primaryColor": "#dddcda",
         "secondaryColors": [
             "#a4a39b",
@@ -4786,7 +4786,7 @@
     },
     {
         "name": "Golden Falcon Shield",
-        "image": "Shields\\Small Shields/Golden Falcon Shield.webp",
+        "image": "Shields/Small Shields/Golden Falcon Shield.webp",
         "primaryColor": "#b3a48d",
         "secondaryColors": [
             "#a08d70",
@@ -4797,7 +4797,7 @@
     },
     {
         "name": "Iron Parma",
-        "image": "Shields\\Small Shields/Iron Parma.webp",
+        "image": "Shields/Small Shields/Iron Parma.webp",
         "primaryColor": "#d3d3d3",
         "secondaryColors": [
             "#969897",
@@ -4808,7 +4808,7 @@
     },
     {
         "name": "Llewelyn Shield",
-        "image": "Shields\\Small Shields/Llewelyn Shield.webp",
+        "image": "Shields/Small Shields/Llewelyn Shield.webp",
         "primaryColor": "#cdcdce",
         "secondaryColors": [
             "#979a9b",
@@ -4819,7 +4819,7 @@
     },
     {
         "name": "Magic Shield",
-        "image": "Shields\\Small Shields/Magic Shield.webp",
+        "image": "Shields/Small Shields/Magic Shield.webp",
         "primaryColor": "#bdc0c4",
         "secondaryColors": [
             "#b6bac3",
@@ -4830,7 +4830,7 @@
     },
     {
         "name": "Manikin Shield",
-        "image": "Shields\\Small Shields/Manikin Shield.webp",
+        "image": "Shields/Small Shields/Manikin Shield.webp",
         "primaryColor": "#999b94",
         "secondaryColors": [
             "#8a8876",
@@ -4841,7 +4841,7 @@
     },
     {
         "name": "Phoenix Parma",
-        "image": "Shields\\Small Shields/Phoenix Parma.webp",
+        "image": "Shields/Small Shields/Phoenix Parma.webp",
         "primaryColor": "#dbdbda",
         "secondaryColors": [
             "#a1a09b",
@@ -4852,7 +4852,7 @@
     },
     {
         "name": "Small Leather Shield",
-        "image": "Shields\\Small Shields/Small Leather Shield.webp",
+        "image": "Shields/Small Shields/Small Leather Shield.webp",
         "primaryColor": "#d1c8b3",
         "secondaryColors": [
             "#a9a393",
@@ -4863,7 +4863,7 @@
     },
     {
         "name": "Sunlight Parma",
-        "image": "Shields\\Small Shields/Sunlight Parma.webp",
+        "image": "Shields/Small Shields/Sunlight Parma.webp",
         "primaryColor": "#a49751",
         "secondaryColors": [
             "#a7952e",
@@ -4874,7 +4874,7 @@
     },
     {
         "name": "Target Shield",
-        "image": "Shields\\Small Shields/Target Shield.webp",
+        "image": "Shields/Small Shields/Target Shield.webp",
         "primaryColor": "#a29d95",
         "secondaryColors": [
             "#968777",
@@ -4885,7 +4885,7 @@
     },
     {
         "name": "Transgressor's Leather Shield",
-        "image": "Shields\\Small Shields/Transgressor's Leather Shield.webp",
+        "image": "Shields/Small Shields/Transgressor's Leather Shield.webp",
         "primaryColor": "#9e9f98",
         "secondaryColors": [
             "#9a8e71",
@@ -4896,7 +4896,7 @@
     },
     {
         "name": "Varangian Shield",
-        "image": "Shields\\Small Shields/Varangian Shield.webp",
+        "image": "Shields/Small Shields/Varangian Shield.webp",
         "primaryColor": "#dfdede",
         "secondaryColors": [
             "#9e9c9c",
@@ -4907,7 +4907,7 @@
     },
     {
         "name": "Watcher's Shield",
-        "image": "Shields\\Small Shields/Watcher's Shield.webp",
+        "image": "Shields/Small Shields/Watcher's Shield.webp",
         "primaryColor": "#979896",
         "secondaryColors": [
             "#85847b",

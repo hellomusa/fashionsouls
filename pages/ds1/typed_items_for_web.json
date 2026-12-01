@@ -782,7 +782,7 @@
     {
         "name": "Bracelet of the Great Lord",
         "type": "hands",
-        "image": "Hands/Bracelet of the Great Lord.webp",
+        "image": "Hands/Bracelet Of The Great Lord.webp",
         "primaryColor": "#906f5b",
         "secondaryColors": [
             "#70594a",
@@ -922,7 +922,7 @@
     {
         "name": "Gauntlets of Artorias",
         "type": "hands",
-        "image": "Hands/Gauntlets of Artorias.webp",
+        "image": "Hands/Gauntlets Of Artorias.webp",
         "primaryColor": "#93908b",
         "secondaryColors": [
             "#595653",
@@ -932,7 +932,7 @@
     {
         "name": "Gauntlets of Favor",
         "type": "hands",
-        "image": "Hands/Gauntlets of Favor.webp",
+        "image": "Hands/Gauntlets Of Favor.webp",
         "primaryColor": "#f1df9d",
         "secondaryColors": [
             "#976629",
@@ -942,7 +942,7 @@
     {
         "name": "Gauntlets of the Channelers",
         "type": "hands",
-        "image": "Hands/Gauntlets of the Channelers.webp",
+        "image": "Hands/Gauntlets Of The Channelers.webp",
         "primaryColor": "#eeead7",
         "secondaryColors": [
             "#efdba5",
@@ -952,7 +952,7 @@
     {
         "name": "Gauntlets of the Vanquisher",
         "type": "hands",
-        "image": "Hands/Gauntlets of the Vanquisher.webp",
+        "image": "Hands/Gauntlets Of The Vanquisher.webp",
         "primaryColor": "#95675b",
         "secondaryColors": [
             "#6e504b",
@@ -962,7 +962,7 @@
     {
         "name": "Gauntlets of Thorns",
         "type": "hands",
-        "image": "Hands/Gauntlets of Thorns.webp",
+        "image": "Hands/Gauntlets Of Thorns.webp",
         "primaryColor": "#a19998",
         "secondaryColors": [
             "#5f5958",
@@ -1422,7 +1422,7 @@
     {
         "name": "Crown of Dusk",
         "type": "head",
-        "image": "Head/Crown of Dusk.webp",
+        "image": "Head/Crown Of Dusk.webp",
         "primaryColor": "#926f58",
         "secondaryColors": [
             "#695a4f",
@@ -1432,7 +1432,7 @@
     {
         "name": "Crown of the Dark Sun",
         "type": "head",
-        "image": "Head/Crown of the Dark Sun.webp",
+        "image": "Head/Crown Of The Dark Sun.webp",
         "primaryColor": "#979696",
         "secondaryColors": [
             "#535353",
@@ -1442,7 +1442,7 @@
     {
         "name": "Crown of the Great Lord",
         "type": "head",
-        "image": "Head/Crown of the Great Lord.webp",
+        "image": "Head/Crown Of The Great Lord.webp",
         "primaryColor": "#a49790",
         "secondaryColors": [
             "#635953",
@@ -1592,7 +1592,7 @@
     {
         "name": "Helm of Artorias",
         "type": "head",
-        "image": "Head/Helm of Artorias.webp",
+        "image": "Head/Helm Of Artorias.webp",
         "primaryColor": "#9d9c9a",
         "secondaryColors": [
             "#59595a",
@@ -1602,7 +1602,7 @@
     {
         "name": "Helm of Favor",
         "type": "head",
-        "image": "Head/Helm of Favor.webp",
+        "image": "Head/Helm Of Favor.webp",
         "primaryColor": "#df972c",
         "secondaryColors": [
             "#99611b",
@@ -1612,7 +1612,7 @@
     {
         "name": "Helm of the Wise",
         "type": "head",
-        "image": "Head/Helm of the Wise.webp",
+        "image": "Head/Helm Of The Wise.webp",
         "primaryColor": "#f4e098",
         "secondaryColors": [
             "#d2aa60",
@@ -1622,7 +1622,7 @@
     {
         "name": "Helm of Thorns",
         "type": "head",
-        "image": "Head/Helm of Thorns.webp",
+        "image": "Head/Helm Of Thorns.webp",
         "primaryColor": "#d5d2d1",
         "secondaryColors": [
             "#9d9997",
@@ -1702,7 +1702,7 @@
     {
         "name": "Mask of the Child",
         "type": "head",
-        "image": "Head/Mask of the Child.webp",
+        "image": "Head/Mask Of The Child.webp",
         "primaryColor": "#e3e2de",
         "secondaryColors": [
             "#9d9c98",
@@ -1712,7 +1712,7 @@
     {
         "name": "Mask of the Father",
         "type": "head",
-        "image": "Head/Mask of the Father.webp",
+        "image": "Head/Mask Of The Father.webp",
         "primaryColor": "#8e6c53",
         "secondaryColors": [
             "#745a45",
@@ -1722,7 +1722,7 @@
     {
         "name": "Mask of the Mother",
         "type": "head",
-        "image": "Head/Mask of the Mother.webp",
+        "image": "Head/Mask Of The Mother.webp",
         "primaryColor": "#a19e9f",
         "secondaryColors": [
             "#5e5958",
@@ -1732,7 +1732,7 @@
     {
         "name": "Mask of the Sealer",
         "type": "head",
-        "image": "Head/Mask of the Sealer.webp",
+        "image": "Head/Mask Of The Sealer.webp",
         "primaryColor": "#685a52",
         "secondaryColors": [
             "#51443a",
@@ -1742,7 +1742,7 @@
     {
         "name": "Mask of Velka",
         "type": "head",
-        "image": "Head/Mask of Velka.webp",
+        "image": "Head/Mask Of Velka.webp",
         "primaryColor": "#a38e71",
         "secondaryColors": [
             "#89735b",
@@ -1962,7 +1962,7 @@
     {
         "name": "Symbol of Avarice",
         "type": "head",
-        "image": "Head/Symbol of Avarice.webp",
+        "image": "Head/Symbol Of Avarice.webp",
         "primaryColor": "#956f5e",
         "secondaryColors": [
             "#685b50",
@@ -2022,7 +2022,7 @@
     {
         "name": "Anklet of the Great Lord",
         "type": "legs",
-        "image": "Legs/Anklet of the Great Lord.webp",
+        "image": "Legs/Anklet Of The Great Lord.webp",
         "primaryColor": "#8c7162",
         "secondaryColors": [
             "#6b574c",
@@ -2112,7 +2112,7 @@
     {
         "name": "Boots of the Explorer",
         "type": "legs",
-        "image": "Legs/Boots of the Explorer.webp",
+        "image": "Legs/Boots Of The Explorer.webp",
         "primaryColor": "#986859",
         "secondaryColors": [
             "#5d5e4f",
@@ -2412,7 +2412,7 @@
     {
         "name": "Leggings of Artorias",
         "type": "legs",
-        "image": "Legs/Leggings of Artorias.webp",
+        "image": "Legs/Leggings Of Artorias.webp",
         "primaryColor": "#d7d7d5",
         "secondaryColors": [
             "#9e9d9c",
@@ -2422,7 +2422,7 @@
     {
         "name": "Leggings of Favor",
         "type": "legs",
-        "image": "Legs/Leggings of Favor.webp",
+        "image": "Legs/Leggings Of Favor.webp",
         "primaryColor": "#aa8d67",
         "secondaryColors": [
             "#8e6c53",
@@ -2432,7 +2432,7 @@
     {
         "name": "Leggings of Thorns",
         "type": "legs",
-        "image": "Legs/Leggings of Thorns.webp",
+        "image": "Legs/Leggings Of Thorns.webp",
         "primaryColor": "#9f9a97",
         "secondaryColors": [
             "#857972",
@@ -2582,7 +2582,7 @@
     {
         "name": "Waistcloth of the Channelers",
         "type": "legs",
-        "image": "Legs/Waistcloth of the Channelers.webp",
+        "image": "Legs/Waistcloth Of The Channelers.webp",
         "primaryColor": "#9c978e",
         "secondaryColors": [
             "#998e72",
@@ -2822,7 +2822,7 @@
     {
         "name": "Greatshield of Artorias",
         "type": "shields",
-        "image": "Shields/Greatshield of Artorias.webp",
+        "image": "Shields/Greatshield Of Artorias.webp",
         "primaryColor": "#d6d6d6",
         "secondaryColors": [
             "#9a9b9a",
@@ -2922,7 +2922,7 @@
     {
         "name": "Red and White Round Shield",
         "type": "shields",
-        "image": "Shields/Red and White Round Shield.webp",
+        "image": "Shields/Red And White Round Shield.webp",
         "primaryColor": "#ad9b90",
         "secondaryColors": [
             "#926d5e",
@@ -3142,7 +3142,7 @@
     {
         "name": "Black Bow of Pharis",
         "type": "weapons",
-        "image": "Weapons/Black Bow of Pharis.webp",
+        "image": "Weapons/Black Bow Of Pharis.webp",
         "primaryColor": "#636362",
         "secondaryColors": [
             "#62615e",
@@ -3562,7 +3562,7 @@
     {
         "name": "Four-pronged Plow",
         "type": "weapons",
-        "image": "Weapons/Four-pronged Plow.webp",
+        "image": "Weapons/Four-Pronged Plow.webp",
         "primaryColor": "#9b9792",
         "secondaryColors": [
             "#655d56",
@@ -3702,7 +3702,7 @@
     {
         "name": "Greatsword of Artorias",
         "type": "weapons",
-        "image": "Weapons/Greatsword of Artorias.webp",
+        "image": "Weapons/Greatsword Of Artorias.webp",
         "primaryColor": "#dcddde",
         "secondaryColors": [
             "#9e9d9f",
@@ -3742,7 +3742,7 @@
     {
         "name": "Hammer of Vamos",
         "type": "weapons",
-        "image": "Weapons/Hammer of Vamos.webp",
+        "image": "Weapons/Hammer Of Vamos.webp",
         "primaryColor": "#dddcdc",
         "secondaryColors": [
             "#a19e98",

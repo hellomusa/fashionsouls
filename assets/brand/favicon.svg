@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>.m{color:#1d1a16}@media (prefers-color-scheme:dark){.m{color:#ece6dc}}</style>
+  <g class="m">
+    <clipPath id="c"><path d="M16 3.2 27 6.9v8.3c0 6.9-4.6 11.6-11 13.9C9.6 26.8 5 22.1 5 15.2V6.9z"/></clipPath>
+    <path d="M2 2 30 30 30 2Z" clip-path="url(#c)" fill="currentColor"/>
+    <path d="M16 3.2 27 6.9v8.3c0 6.9-4.6 11.6-11 13.9C9.6 26.8 5 22.1 5 15.2V6.9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+  </g>
+</svg>

@@ -1,1 +1,2 @@
-Sitemap: https://souls.fashion/sitemap.xml
+User-agent: *
+Allow: /
