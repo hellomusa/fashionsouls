@@ -10,7 +10,7 @@ import json
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ASSET_VERSION = "3.1.0"
+ASSET_VERSION = "3.2.0"
 
 BRAND = "Tincture"
 TAGLINE = "Colour-matched fashion for FromSoftware games"
@@ -372,6 +372,7 @@ def build_studio(g):
         </div>
         <div class="studio-actions">
           <button class="btn" type="button" id="savePreset">Save</button>
+          <button class="btn" type="button" id="shareLook">Share</button>
           <button class="btn btn--primary" type="button" id="exportPng">Export</button>
         </div>
       </div>
@@ -388,6 +389,11 @@ def build_studio(g):
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.1" fill="currentColor"/><circle cx="15" cy="15" r="1.1" fill="currentColor"/><circle cx="15" cy="9" r="1.1" fill="currentColor"/><circle cx="9" cy="15" r="1.1" fill="currentColor"/></svg>
             <span>Shuffle</span>
           </button>
+          <label class="own-toggle tool-switch" title="Complete and Shuffle only use pieces you've marked as owned">
+            <input type="checkbox" id="ownedOnly">
+            <span class="own-box" aria-hidden="true"></span>
+            <span>Owned only</span>
+          </label>
           <span class="tool-spacer"></span>
           <button class="tool tool--icon" type="button" id="toolUndo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4.5 9.5 9 5"/><path d="M4.5 9.5H14a5.5 5.5 0 010 11h-3"/></svg>
@@ -449,10 +455,13 @@ def build_about():
       <ul>
         <li>Click a swatch under any piece to search by that colour.</li>
         <li>Press <kbd>+</kbd> to try a piece on, or click it for its palette, what pairs with it, and its wiki page.</li>
-        <li><strong>Surprise me</strong> builds a whole outfit around one random piece. <strong>Complete the look</strong> fills the gaps in yours. <strong>Shuffle</strong> re-rolls whatever you haven't locked.</li>
+        <li><strong>Surprise me</strong> builds a whole outfit around one random piece. <strong>Complete the look</strong> fills the gaps in yours. <strong>Shuffle</strong> re-rolls whatever you haven't locked. With <strong>Owned only</strong> on, or the wardrobe's Owned filter, they only use pieces you have.</li>
         <li>Every piece links to <strong>where to find</strong> it on the game's wiki. Mark the ones you have; <strong>Owned</strong> filters to them, and the outfit page lists what's left to gather.</li>
         <li><kbd>/</kbd> searches, <kbd>S</kbd> shuffles, <kbd>Ctrl</kbd> <kbd>Z</kbd> undoes.</li>
       </ul>
+
+      <h2>Sharing</h2>
+      <p><strong>Share</strong> on the outfit page copies a link to the look (on phones it opens the share sheet). Whoever opens it sees the same pieces and name, and their own outfit can be restored with Undo.</p>
 
       <h2>The figure</h2>
       <p>The outfit page sets the icons on a single figure. Each one is cut from its rendered shadow, measured (where a sleeve ends, where the collar sits, which way a gauntlet points) and placed on a body about 1.8 m tall. Every icon was drawn from its own angle, so expect the odd piece not to line up.</p>

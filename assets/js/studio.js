@@ -16,6 +16,8 @@
   const el = {
     stage: document.getElementById("stage"),
     complete: document.getElementById("toolComplete"),
+    share: document.getElementById("shareLook"),
+    ownedOnly: document.getElementById("ownedOnly"),
     shuffle: document.getElementById("toolShuffle"),
     undo: document.getElementById("toolUndo"),
     tip: document.getElementById("stageTip"),
@@ -115,6 +117,7 @@
     );
 
     el.export.disabled = outfit.count() === 0;
+    el.share.disabled = outfit.count() === 0;
     el.empty.hidden = outfit.count() > 0;
     const suggestion = T.suggestName(current, state.byKey, gameKey);
     el.name.placeholder = suggestion || "Untitled outfit";
@@ -181,9 +184,21 @@
     toastNode.append(" ", button);
   }
 
+  /* Owned only: the stylist picks from pieces you've marked as owned. */
+  const ownedPrefKey = `${gameKey}:stylist-owned`;
+  el.ownedOnly.checked = Boolean(T.store.get(ownedPrefKey, false));
+  el.ownedOnly.addEventListener("change", () => {
+    T.store.set(ownedPrefKey, el.ownedOnly.checked);
+    if (el.ownedOnly.checked && !owned.count()) T.toast("Mark pieces as owned first");
+  });
+
+  function stylistPool() {
+    return el.ownedOnly.checked ? state.items.filter((item) => owned.has(item)) : state.items;
+  }
+
   el.complete.addEventListener("click", () => {
     const before = outfit.count();
-    const next = T.Stylist.complete(state.items, outfit.get(), state.byKey);
+    const next = T.Stylist.complete(stylistPool(), outfit.get(), state.byKey);
     if (!next) return;
     outfit.replace(next);
     const added = outfit.count() - before;
@@ -192,7 +207,12 @@
 
   function shuffle() {
     const empty = outfit.count() === 0;
-    outfit.replace(T.Stylist.shuffle(state.items, outfit.get(), state.byKey, outfit.isLocked));
+    const pool = stylistPool();
+    if (!pool.length) {
+      T.toast("No owned pieces yet");
+      return;
+    }
+    outfit.replace(T.Stylist.shuffle(pool, outfit.get(), state.byKey, outfit.isLocked));
     withUndo(empty ? "A new look" : "Shuffled");
   }
   el.shuffle.addEventListener("click", shuffle);
@@ -672,6 +692,16 @@
   }
 
   el.export.addEventListener("click", exportImage);
+
+  el.share.addEventListener("click", async () => {
+    if (!outfit.count()) {
+      T.toast("Equip something first");
+      return;
+    }
+    const name = el.name.value.trim() || T.suggestName(outfit.get(), state.byKey, gameKey);
+    const result = await T.shareLink(T.shareUrl(gameKey, outfit.get(), name), name);
+    if (result === "copied") T.toast("Link copied");
+  });
   window.__studio = { renderCard, figure };
 
   /* ---------------- Boot ---------------- */
@@ -680,6 +710,21 @@
     .then((items) => {
       state.items = items;
       items.forEach((item) => state.byKey.set(keyOf(item), item));
+      const shared = T.readSharedLook(items);
+      if (shared) {
+        history.replaceState(null, "", location.pathname);
+        if (Object.keys(shared.outfit).length) {
+          const hadOwn = outfit.count() > 0;
+          outfit.replace(shared.outfit);
+          outfit.setName(shared.name);
+          el.name.value = shared.name;
+          const note = shared.missing ? ` (${shared.missing} not found)` : "";
+          if (hadOwn) withUndo(`Shared look${note}`);
+          else T.toast(`Shared look${note}`);
+        } else {
+          T.toast("Couldn't read that look");
+        }
+      }
       renderPieces();
       renderPresets();
       outfit.subscribe(() => {

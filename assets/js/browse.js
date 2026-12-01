@@ -630,7 +630,7 @@
     }
     if (event.target.closest("[data-action='complete']")) {
       const before = outfit.count();
-      const next = T.Stylist.complete(state.items, outfit.get(), state.byKey);
+      const next = T.Stylist.complete(stylistPool(), outfit.get(), state.byKey);
       if (next) {
         outfit.replace(next);
         const added = outfit.count() - before;
@@ -641,7 +641,12 @@
     }
     if (event.target.closest("[data-action='shuffle']")) {
       const empty = outfit.count() === 0;
-      outfit.replace(T.Stylist.shuffle(state.items, outfit.get(), state.byKey, outfit.isLocked));
+      const pool = stylistPool();
+      if (!pool.length) {
+        T.toast("No owned pieces yet");
+        return;
+      }
+      outfit.replace(T.Stylist.shuffle(pool, outfit.get(), state.byKey, outfit.isLocked));
       T.toast(empty ? "A new look" : "Shuffled");
       undoable(() => outfit.undo());
       return;
@@ -673,6 +678,11 @@
       showOnly([slot.accepts[0]]);
     }
   });
+
+  /** With the Owned filter on, the stylist only uses owned pieces too. */
+  function stylistPool() {
+    return state.ownedOnly ? state.items.filter((item) => owned.has(item)) : state.items;
+  }
 
   function undoable(undo) {
     const toastNode = document.querySelector(".toast");

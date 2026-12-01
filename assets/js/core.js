@@ -460,6 +460,61 @@
     };
   }
 
+  /* ---------- Share links ----------
+     A look travels in the URL as readable names, one parameter per slot:
+     ds3-outfit.html?head=Alva+Helm&chest=Alva+Armor&name=Wandering+Alva
+     Names survive data changes better than indexes, and the link stays
+     legible when pasted. */
+
+  const SHARE_KEYS = { head: "head", chest: "chest", hands: "hands", legs: "legs", main: "main", off: "off" };
+
+  function shareUrl(gameKey, outfit, name) {
+    const params = new URLSearchParams();
+    SLOTS.forEach((slot) => {
+      if (outfit[slot.id]) params.set(SHARE_KEYS[slot.id], outfit[slot.id].name);
+    });
+    if (name) params.set("name", name);
+    const base = location.href.replace(/[^/]*([?#].*)?$/, "");
+    return `${base}${gameKey}-outfit.html?${params.toString()}`;
+  }
+
+  /** Read a shared look from the current URL; null if there isn't one. */
+  function readSharedLook(items) {
+    const params = new URLSearchParams(location.search);
+    if (!SLOTS.some((slot) => params.has(SHARE_KEYS[slot.id]))) return null;
+    const outfit = {};
+    let missing = 0;
+    SLOTS.forEach((slot) => {
+      const wanted = params.get(SHARE_KEYS[slot.id]);
+      if (!wanted) return;
+      const item =
+        items.find((i) => i.name === wanted && slot.accepts.includes(i.type)) ||
+        items.find((i) => i.name.toLowerCase() === wanted.toLowerCase() && slot.accepts.includes(i.type));
+      if (item) outfit[slot.id] = { name: item.name, image: item.image, type: item.type };
+      else missing++;
+    });
+    return { outfit, name: (params.get("name") || "").slice(0, 60), missing };
+  }
+
+  /** Share via the system sheet where there is one, else copy to the clipboard. */
+  async function shareLink(url, title) {
+    if (navigator.share && matchMedia("(hover: none)").matches) {
+      try {
+        await navigator.share({ title, url });
+        return "shared";
+      } catch (error) {
+        if (error && error.name === "AbortError") return "cancelled";
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      return "copied";
+    } catch (error) {
+      window.prompt("Copy this link", url);
+      return "prompted";
+    }
+  }
+
   /* ---------- Outfit names ---------- */
 
   function colourWords(hex) {
@@ -656,6 +711,9 @@
     wikiName,
     Stylist,
     suggestName,
+    shareUrl,
+    readSharedLook,
+    shareLink,
     sanitizeOutfit,
     h,
     icon,

@@ -18,8 +18,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Cormorant+SC:wght@500;600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap">
-  <link rel="stylesheet" href="assets/css/site.css?v=3.1.0">
-  <script src="assets/js/theme.js?v=3.1.0"></script>
+  <link rel="stylesheet" href="assets/css/site.css?v=3.2.0">
+  <script src="assets/js/theme.js?v=3.2.0"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -59,6 +59,7 @@
         </div>
         <div class="studio-actions">
           <button class="btn" type="button" id="savePreset">Save</button>
+          <button class="btn" type="button" id="shareLook">Share</button>
           <button class="btn btn--primary" type="button" id="exportPng">Export</button>
         </div>
       </div>
@@ -75,6 +76,11 @@
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.1" fill="currentColor"/><circle cx="15" cy="15" r="1.1" fill="currentColor"/><circle cx="15" cy="9" r="1.1" fill="currentColor"/><circle cx="9" cy="15" r="1.1" fill="currentColor"/></svg>
             <span>Shuffle</span>
           </button>
+          <label class="own-toggle tool-switch" title="Complete and Shuffle only use pieces you've marked as owned">
+            <input type="checkbox" id="ownedOnly">
+            <span class="own-box" aria-hidden="true"></span>
+            <span>Owned only</span>
+          </label>
           <span class="tool-spacer"></span>
           <button class="tool tool--icon" type="button" id="toolUndo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4.5 9.5 9 5"/><path d="M4.5 9.5H14a5.5 5.5 0 010 11h-3"/></svg>
@@ -116,8 +122,8 @@
     </div>
   </footer>
 
-  <script src="assets/js/core.js?v=3.1.0" defer></script>
-  <script src="assets/js/figure.js?v=3.1.0" defer></script>
-  <script src="assets/js/studio.js?v=3.1.0" defer></script>
+  <script src="assets/js/core.js?v=3.2.0" defer></script>
+  <script src="assets/js/figure.js?v=3.2.0" defer></script>
+  <script src="assets/js/studio.js?v=3.2.0" defer></script>
 </body>
 </html>

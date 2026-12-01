@@ -2525,6 +2525,35 @@ body.is-dragging .outfit-panel {
   margin-inline: var(--s-2);
 }
 
+/* "Owned only" switch in the stage toolbar. */
+.tool-switch {
+  height: var(--h-sm);
+  padding: 0 var(--s-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  gap: var(--s-2);
+  color: var(--muted);
+  font-family: var(--caps);
+  font-size: var(--t-sm);
+  font-weight: 600;
+  letter-spacing: var(--track-caps);
+  white-space: nowrap;
+}
+
+.tool-switch .own-box {
+  width: 9px;
+  height: 9px;
+  margin: 0 2px;
+}
+
+.tool-switch:has(input:checked) {
+  border-color: rgba(var(--ember), 0.45);
+  color: var(--text);
+}
+
 /* Outfit page: second line of a filled equipment row. */
 .slot-extra {
   display: flex;
