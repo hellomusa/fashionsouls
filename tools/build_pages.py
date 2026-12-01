@@ -10,7 +10,7 @@ import json
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ASSET_VERSION = "2.0.0"
+ASSET_VERSION = "2.1.0"
 
 BRAND = "Tincture"
 TAGLINE = "Colour-matched fashion for FromSoftware games"
@@ -312,6 +312,7 @@ def build_studio(g):
           <input class="outfit-name" id="outfitName" type="text" maxlength="60" placeholder="Untitled outfit" aria-label="Outfit name" autocomplete="off">
         </div>
         <div class="studio-actions">
+          <a class="btn" href="{g["key"]}-3d.html">View in 3D</a>
           <button class="btn" type="button" id="savePreset">Save preset</button>
           <button class="btn btn--primary" type="button" id="exportPng">Export image</button>
         </div>
@@ -339,6 +340,50 @@ def build_studio(g):
           head(f'{g["title"]} outfit — {BRAND}',
                f'Build, save and export a {g["title"]} outfit with {BRAND}.')
           + header("", g) + body + footer() + scripts("core", "studio") + "\n</body>\n</html>\n")
+
+
+# ---------------------------------------------------------------- 3D fitting room (one per game)
+
+def build_fitting(g):
+    body = f"""
+  <main id="main" class="fitting" data-game="{g["key"]}">
+    <div class="viewport" id="viewport" aria-label="3D view of the outfit. Drag to rotate, scroll or pinch to zoom."></div>
+    <div class="fit-tip" id="fitTip" hidden></div>
+
+    <div class="fit-overlay fit-overlay--top">
+      <a class="back-link" href="{g["key"]}-outfit.html">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+        Back to outfit
+      </a>
+      <p class="eyebrow">{e(g["title"])} · Fitting room</p>
+      <h1 class="fit-title" id="fitName">Outfit</h1>
+      <ul class="fit-legend" id="fitLegend"></ul>
+    </div>
+
+    <p class="fit-status" id="fitStatus">Preparing the fitting room…</p>
+
+    <div class="fit-controls" role="toolbar" aria-label="View controls">
+      <button class="fit-btn" type="button" id="fitRotate" aria-pressed="true" title="Turntable">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 01-14.3 4.9M4 12a8 8 0 0114.3-4.9"/><path d="M18.5 3v4.3h-4.3M5.5 21v-4.3h4.3"/></svg>
+        <span>Turntable</span>
+      </button>
+      <button class="fit-btn" type="button" id="fitReset" title="Reset view">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 2.8L3 8"/><path d="M3 3v5h5"/></svg>
+        <span>Reset</span>
+      </button>
+      <button class="fit-btn" type="button" id="fitShot" title="Save snapshot">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+        <span>Snapshot</span>
+      </button>
+    </div>
+
+    <p class="fit-note">Shapes are reconstructed from each item's icon, so the overall form is approximate.</p>
+  </main>
+"""
+    write(f'{g["key"]}-3d.html',
+          head(f'{g["title"]} fitting room — {BRAND}', f'See your {g["title"]} outfit in 3D on a mannequin.')
+          + header("", g) + body + scripts("core")
+          + f'\n  <script type="module" src="assets/js/fitting.js?v={ASSET_VERSION}"></script>' + "\n</body>\n</html>\n")
 
 
 # ---------------------------------------------------------------- About
@@ -399,3 +444,4 @@ if __name__ == "__main__":
     for game in GAMES:
         build_browse(game)
         build_studio(game)
+        build_fitting(game)

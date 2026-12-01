@@ -538,6 +538,7 @@
         "div",
         { class: "panel-actions" },
         h("a", { class: `btn btn--primary btn--block${count ? "" : " is-disabled"}`, href: `${gameKey}-outfit.html`, "aria-disabled": count ? null : "true" }, "Open outfit"),
+        count ? h("a", { class: "btn btn--quiet btn--block", href: `${gameKey}-3d.html` }, "View in 3D") : null,
         count ? h("button", { class: "btn btn--text", type: "button", dataset: { action: "clear" } }, "Clear all") : null
       )
     );
