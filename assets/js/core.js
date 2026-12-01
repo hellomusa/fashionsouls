@@ -8,12 +8,12 @@
   };
 
   const GAMES = [
-    { key: "eldenring", title: "Elden Ring", cover: "elden-ring" },
+    { key: "eldenring", title: "Elden Ring", cover: "elden-ring", stats: true },
     { key: "bloodborne", title: "Bloodborne", cover: "bloodborne", offhand: "Firearms" },
     { key: "demonssouls", title: "Demon's Souls", cover: "demons-souls", wiki: "https://demonssouls.wiki.fextralife.com/" },
     { key: "ds1", title: "Dark Souls Remastered", short: "Dark Souls", cover: "dark-souls", wiki: "https://darksouls.wiki.fextralife.com/" },
     { key: "ds2", title: "Dark Souls II", cover: "dark-souls-2" },
-    { key: "ds3", title: "Dark Souls III", cover: "dark-souls-3" },
+    { key: "ds3", title: "Dark Souls III", cover: "dark-souls-3", stats: true },
   ];
 
   // Item types as stored in the data files.
@@ -209,6 +209,37 @@
       );
     catalogs.set(gameKey, promise);
     return promise;
+  }
+
+  /* ---------- Stats (weight, requirements) ----------
+     Optional per game: pages/<game>/stats.json, built by tools/fetch_stats.py. */
+
+  const statsCache = new Map();
+
+  function loadStats(gameKey) {
+    if (!getGame(gameKey)?.stats) return Promise.resolve(null);
+    if (!statsCache.has(gameKey)) {
+      statsCache.set(
+        gameKey,
+        fetch(`pages/${gameKey}/stats.json`)
+          .then((response) => (response.ok ? response.json() : null))
+          .then((data) => (data && data.stats ? data : null))
+          .catch(() => null)
+      );
+    }
+    return statsCache.get(gameKey);
+  }
+
+  /** Elden Ring's equip-load rolls, by share of max equip load. */
+  function equipRoll(weight, maxLoad) {
+    if (!(maxLoad > 0)) return null;
+    const ratio = weight / maxLoad;
+    const name = ratio < 0.3 ? "Light" : ratio < 0.7 ? "Medium" : ratio <= 1 ? "Heavy" : "Overloaded";
+    return { name, ratio };
+  }
+
+  function formatWeight(value) {
+    return value.toFixed(1);
   }
 
   /* ---------- Outfit ---------- */
@@ -713,6 +744,9 @@
     suggestName,
     shareUrl,
     readSharedLook,
+    loadStats,
+    equipRoll,
+    formatWeight,
     shareLink,
     sanitizeOutfit,
     h,

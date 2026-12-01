@@ -751,6 +751,22 @@
     return T.TYPES.filter((type) => best.has(type)).map((type) => best.get(type).item);
   }
 
+  let stats = null;
+  T.loadStats(gameKey).then((data) => (stats = data));
+
+  /** "Weight 6.5 · Str 12 · Dex 18 · Int 23", when the game has stats. */
+  function statLine(item) {
+    const stat = stats && stats.stats[item.name];
+    if (!stat) return null;
+    const parts = [h("span", null, h("span", { class: "stat-key" }, "Weight"), "\u2002", T.formatWeight(stat.w))];
+    // Requirements in the game's order.
+    const order = ["Str", "Dex", "Int", "Fai", "Arc"];
+    Object.entries(stat.req || {})
+      .sort(([a], [b]) => order.indexOf(a) - order.indexOf(b))
+      .forEach(([key, value]) => parts.push(h("span", null, h("span", { class: "stat-key" }, key), "\u2002", value)));
+    return h("p", { class: "stat-line" }, parts);
+  }
+
   function openItem(item, fromSlot) {
     const equipped = outfit.has(item);
     const colours = [item.primaryColor, ...item.secondaryColors].slice(0, 3);
@@ -824,6 +840,7 @@
           h("span", { class: "own-box", "aria-hidden": "true" }),
           h("span", null, "I have this")
         ),
+        statLine(item),
         item.link ? h("p", { class: "where-note" }, `Locations, drops and prices are on ${T.wikiName(item.link)}.`) : null,
         pairs.length
           ? h(

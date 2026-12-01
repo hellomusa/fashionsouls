@@ -18,8 +18,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Cormorant+SC:wght@500;600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap">
-  <link rel="stylesheet" href="assets/css/site.css?v=3.2.0">
-  <script src="assets/js/theme.js?v=3.2.0"></script>
+  <link rel="stylesheet" href="assets/css/site.css?v=3.3.0">
+  <script src="assets/js/theme.js?v=3.3.0"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -100,6 +100,18 @@
             <span class="panel-meta" id="ownedCount"></span>
           </div>
           <ul class="slot-list" id="pieceList"></ul>
+          <div class="load" id="loadPanel" hidden>
+            <div class="load-row">
+              <span class="label">Weight</span>
+              <span class="load-total" id="loadTotal"></span>
+            </div>
+            <div class="load-row">
+              <label class="label" for="maxLoad">Max equip load</label>
+              <input class="field load-input" id="maxLoad" type="number" inputmode="decimal" min="1" max="999" step="0.1" placeholder="e.g. 72.5">
+            </div>
+            <div class="load-bar" id="loadBar" hidden><span></span></div>
+            <p class="load-roll" id="loadRoll"></p>
+          </div>
         </section>
         <section class="side-panel presets" aria-labelledby="presets-title">
           <div class="presets-head">
@@ -122,8 +134,8 @@
     </div>
   </footer>
 
-  <script src="assets/js/core.js?v=3.2.0" defer></script>
-  <script src="assets/js/figure.js?v=3.2.0" defer></script>
-  <script src="assets/js/studio.js?v=3.2.0" defer></script>
+  <script src="assets/js/core.js?v=3.3.0" defer></script>
+  <script src="assets/js/figure.js?v=3.3.0" defer></script>
+  <script src="assets/js/studio.js?v=3.3.0" defer></script>
 </body>
 </html>

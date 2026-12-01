@@ -39,6 +39,17 @@ python3 tools/build_pages.py
 
 Bump `ASSET_VERSION` in that script whenever you change CSS or JS, so browsers pick up the new files.
 
+## Equipment stats
+
+`tools/fetch_stats.py` writes `pages/<game>/stats.json` (item name → weight, plus weapon requirements) from open data only:
+
+| Game | Source | Coverage |
+|---|---|---|
+| Elden Ring | [Elden Ring API](https://eldenring.fanapis.com) | armour 547/708, weapons 302/396, shields 69/77 (no DLC) |
+| Dark Souls III | [DS3 Armor Calc](https://github.com/oureuphoriant/DS3_Armor_Calc) (MIT) | armour 256/360; 257 of 258 pieces agree with a second source |
+
+Fill gaps in `pages/<game>/stats-manual.json` (same shape; it overrides fetched values). Games without a `stats.json` simply don't show weight.
+
 ## High-res icons
 
 `tools/build_hd_icons.py` builds `pages/<game>/hd/`:

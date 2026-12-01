@@ -10,7 +10,7 @@ import json
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ASSET_VERSION = "3.2.0"
+ASSET_VERSION = "3.3.0"
 
 BRAND = "Tincture"
 TAGLINE = "Colour-matched fashion for FromSoftware games"
@@ -413,6 +413,18 @@ def build_studio(g):
             <span class="panel-meta" id="ownedCount"></span>
           </div>
           <ul class="slot-list" id="pieceList"></ul>
+          <div class="load" id="loadPanel" hidden>
+            <div class="load-row">
+              <span class="label">Weight</span>
+              <span class="load-total" id="loadTotal"></span>
+            </div>
+            <div class="load-row">
+              <label class="label" for="maxLoad">Max equip load</label>
+              <input class="field load-input" id="maxLoad" type="number" inputmode="decimal" min="1" max="999" step="0.1" placeholder="e.g. 72.5">
+            </div>
+            <div class="load-bar" id="loadBar" hidden><span></span></div>
+            <p class="load-roll" id="loadRoll"></p>
+          </div>
         </section>
         <section class="side-panel presets" aria-labelledby="presets-title">
           <div class="presets-head">
@@ -466,6 +478,10 @@ def build_about():
       <h2>The figure</h2>
       <p>The outfit page sets the icons on a single figure. Each one is cut from its rendered shadow, measured (where a sleeve ends, where the collar sits, which way a gauntlet points) and placed on a body about 1.8 m tall. Every icon was drawn from its own angle, so expect the odd piece not to line up.</p>
       <p>The figure uses high-resolution art: original renders for Elden Ring and Dark Souls III, and Real-ESRGAN upscales for the rest.</p>
+
+      <h2>Weight</h2>
+      <p>For Elden Ring and Dark Souls III the outfit page totals your equipment's weight. Enter your max equip load to see your roll: light under 30%, medium under 70%, heavy up to 100%. Pieces without data are counted as unknown rather than guessed. Weapon requirements appear in a weapon's details in Elden Ring.</p>
+      <p>Weights come from open community data: the <a href="https://eldenring.fanapis.com" rel="noopener">Elden Ring API</a> (base game only, so Shadow of the Erdtree pieces are unknown) and <a href="https://github.com/oureuphoriant/DS3_Armor_Calc" rel="noopener">DS3 Armor Calc</a> (MIT). The other games have no open dataset yet.</p>
 
       <h2>Your looks</h2>
       <p>Outfits and saved looks live in your browser, one set per game. Nothing is sent anywhere.</p>

@@ -25,6 +25,11 @@
     pieces: document.getElementById("pieceList"),
     pieceCount: document.getElementById("pieceCount"),
     ownedCount: document.getElementById("ownedCount"),
+    loadPanel: document.getElementById("loadPanel"),
+    loadTotal: document.getElementById("loadTotal"),
+    maxLoad: document.getElementById("maxLoad"),
+    loadBar: document.getElementById("loadBar"),
+    loadRoll: document.getElementById("loadRoll"),
     palette: document.getElementById("boardPalette"),
     name: document.getElementById("outfitName"),
     save: document.getElementById("savePreset"),
@@ -34,7 +39,8 @@
     picker: document.getElementById("pickerDialog"),
   };
 
-  const state = { items: [], byKey: new Map() };
+  const state = { items: [], byKey: new Map(), stats: null };
+  const statOf = (entry) => (state.stats && entry ? state.stats.stats[entry.name] : null);
   const keyOf = (entry) => `${entry.name}|${entry.image}`;
   const fullItem = (entry) => (entry ? state.byKey.get(keyOf(entry)) || null : null);
   const slotLabel = (slot) => slot.label;
@@ -143,9 +149,44 @@
       ),
       item.link
         ? h("a", { class: "slot-link", href: item.link, target: "_blank", rel: "noopener noreferrer", title: `Where to find it, on ${T.wikiName(item.link)}` }, "Where to find", icon("external", 12))
-        : null
+        : null,
+      state.stats ? h("span", { class: "slot-weight", title: "Weight" }, statOf(item) ? T.formatWeight(statOf(item).w) : "–") : null
     );
   }
+
+  /* ---------------- Weight and equip load ---------------- */
+
+  const maxLoadKey = `${gameKey}:max-load`;
+
+  function renderLoad() {
+    if (!state.stats) return;
+    el.loadPanel.hidden = false;
+    const worn = Object.values(outfit.get());
+    let total = 0;
+    let unknown = 0;
+    worn.forEach((entry) => {
+      const stat = statOf(entry);
+      if (stat) total += stat.w;
+      else unknown++;
+    });
+    el.loadTotal.textContent = worn.length ? `${T.formatWeight(total)}${unknown ? ` + ${unknown} unknown` : ""}` : "0.0";
+    const max = Number(el.maxLoad.value);
+    const roll = T.equipRoll(total, max);
+    el.loadBar.hidden = !roll;
+    if (roll) {
+      el.loadBar.firstElementChild.style.width = `${Math.min(100, roll.ratio * 100)}%`;
+      el.loadBar.dataset.roll = roll.name.toLowerCase();
+      el.loadRoll.textContent = `${roll.name} roll · ${Math.round(roll.ratio * 100)}%${unknown ? " (excluding unknown pieces)" : ""}`;
+    } else {
+      el.loadRoll.textContent = "Enter your max equip load to see your roll.";
+    }
+  }
+
+  el.maxLoad.value = T.store.get(maxLoadKey, "") || "";
+  el.maxLoad.addEventListener("input", () => {
+    T.store.set(maxLoadKey, el.maxLoad.value);
+    renderLoad();
+  });
 
   owned.subscribe(renderPieces);
 
@@ -730,6 +771,12 @@
       outfit.subscribe(() => {
         renderPieces();
         renderPresets();
+        renderLoad();
+      });
+      T.loadStats(gameKey).then((stats) => {
+        state.stats = stats;
+        renderPieces();
+        renderLoad();
       });
     })
     .catch((error) => {

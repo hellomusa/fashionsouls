@@ -2554,6 +2554,88 @@ body.is-dragging .outfit-panel {
   color: var(--text);
 }
 
+/* Weight and equip load (games with stats). */
+.slot-weight {
+  margin-left: auto;
+  color: var(--faint);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.load {
+  margin-top: var(--s-3);
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--line);
+}
+
+.load[hidden],
+.load-bar[hidden] {
+  display: none;
+}
+
+.load-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-height: var(--h-sm);
+}
+
+.load-row + .load-row {
+  margin-top: var(--s-2);
+}
+
+.load-total {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.load-input {
+  width: 96px;
+  height: var(--h-sm);
+  text-align: right;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.load-bar {
+  height: 4px;
+  margin-top: var(--s-3);
+  overflow: hidden;
+  border-radius: 1px;
+  background: var(--surface-3);
+}
+
+.load-bar span {
+  display: block;
+  height: 100%;
+  background: rgba(var(--ember), 0.85);
+  transition: width 0.3s var(--ease);
+}
+
+.load-bar[data-roll="overloaded"] span {
+  background: var(--danger);
+}
+
+.load-roll {
+  margin-top: var(--s-2);
+  color: var(--muted);
+  font-size: var(--t-sm);
+}
+
+.stat-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-4);
+  margin-top: var(--s-4);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.stat-key {
+  color: var(--muted);
+  font-family: var(--caps);
+  font-size: var(--t-sm);
+  font-weight: 600;
+  letter-spacing: var(--track-caps);
+}
+
 /* Outfit page: second line of a filled equipment row. */
 .slot-extra {
   display: flex;
