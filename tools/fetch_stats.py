@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Fetch equipment stats (weight, weapon requirements) into pages/<game>/stats.json.
 
-Sources (open data only; wiki tables are not scraped):
+Sources (this script never scrapes wikis; it takes bare numbers only):
   Elden Ring      eldenring.fanapis.com, armour/weapon/shield weights and weapon
-                  requirements. Base game only, and some base-game armour is missing.
+                  requirements. Base game only, and some base-game armour is
+                  missing. NOT licensed: the repo (deliton/eldenring-api) has no
+                  licence and says its data is scraped. Used for facts only;
+                  swap for a licensed source if one appears.
   Dark Souls III  oureuphoriant/DS3_Armor_Calc (MIT), armour weights. Cross-checked
                   against xor50/ds3-armor: 257 of 258 shared pieces agree exactly.
 Pieces without data stay unknown until filled in by hand.

@@ -481,7 +481,7 @@ def build_about():
 
       <h2>Weight</h2>
       <p>For Elden Ring and Dark Souls III the outfit page totals your equipment's weight. Enter your max equip load to see your roll: light under 30%, medium under 70%, heavy up to 100%. Pieces without data are counted as unknown rather than guessed. Weapon requirements appear in a weapon's details in Elden Ring.</p>
-      <p>Weights come from open community data: the <a href="https://eldenring.fanapis.com" rel="noopener">Elden Ring API</a> (base game only, so Shadow of the Erdtree pieces are unknown) and <a href="https://github.com/oureuphoriant/DS3_Armor_Calc" rel="noopener">DS3 Armor Calc</a> (MIT). The other games have no open dataset yet.</p>
+      <p>Weights come from community data: for Elden Ring, the fan-run <a href="https://eldenring.fanapis.com" rel="noopener">Elden Ring API</a> (base game only, so Shadow of the Erdtree pieces are unknown); for Dark Souls III, <a href="https://github.com/oureuphoriant/DS3_Armor_Calc" rel="noopener">DS3 Armor Calc</a> (MIT). Only the numbers are used. The other games have no usable dataset yet.</p>
 
       <h2>Your looks</h2>
       <p>Outfits and saved looks live in your browser, one set per game. Nothing is sent anywhere.</p>

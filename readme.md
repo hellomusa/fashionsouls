@@ -41,11 +41,11 @@ Bump `ASSET_VERSION` in that script whenever you change CSS or JS, so browsers p
 
 ## Equipment stats
 
-`tools/fetch_stats.py` writes `pages/<game>/stats.json` (item name → weight, plus weapon requirements) from open data only:
+`tools/fetch_stats.py` writes `pages/<game>/stats.json` (item name → weight, plus weapon requirements). Only bare numbers are taken; wiki pages are never scraped by this project.
 
 | Game | Source | Coverage |
 |---|---|---|
-| Elden Ring | [Elden Ring API](https://eldenring.fanapis.com) | armour 547/708, weapons 302/396, shields 69/77 (no DLC) |
+| Elden Ring | [Elden Ring API](https://eldenring.fanapis.com): **no licence**, and its own README says its data is scraped. Kept because weights and requirements are game facts, credited; replace it if a licensed source appears | armour 547/708, weapons 302/396, shields 69/77 (no DLC) |
 | Dark Souls III | [DS3 Armor Calc](https://github.com/oureuphoriant/DS3_Armor_Calc) (MIT) | armour 256/360; 257 of 258 pieces agree with a second source |
 
 Fill gaps in `pages/<game>/stats-manual.json` (same shape; it overrides fetched values). Games without a `stats.json` simply don't show weight.
