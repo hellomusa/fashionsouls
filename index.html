@@ -17,9 +17,9 @@
   <link rel="manifest" href="site.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="assets/css/site.css?v=2.3.0">
-  <script src="assets/js/theme.js?v=2.3.0"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Cormorant+SC:wght@500;600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+  <link rel="stylesheet" href="assets/css/site.css?v=2.4.0">
+  <script src="assets/js/theme.js?v=2.4.0"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -42,12 +42,12 @@
   <main id="main" class="home">
     <section class="hero container">
       <div class="hero-copy">
-        <p class="eyebrow">Colour-matched fashion for FromSoftware games</p>
-        <h1 class="display hero-title">Find the colours that belong together.</h1>
-        <p class="lede">Search 3,317 armour pieces and weapons by colour, dress a figure one piece at a time, and export the look as an image.</p>
+        <p class="eyebrow">Fashion is the true endgame</p>
+        <h1 class="display hero-title">Find your colours.</h1>
+        <p class="lede">Every armour piece and weapon from six FromSoftware games, 3,317 in all, sorted by colour. Pick a hue, try things on, keep what fits.</p>
 
         <div class="hero-start">
-          <p class="hero-start-label" id="startLabel">Start from a colour</p>
+          <p class="hero-start-label" id="startLabel">Begin with a colour</p>
           <div class="hero-swatches" id="heroSwatches" role="group" aria-labelledby="startLabel"></div>
         </div>
 
@@ -61,7 +61,7 @@
       </div>
 
       <figure class="showcase" id="showcase" aria-label="Example outfits">
-        <div class="showcase-stage" id="showcaseStage"></div>
+        <div class="showcase-stage" id="showcaseStage" data-embers="14"></div>
         <figcaption class="showcase-caption">
           <div class="showcase-text">
             <span class="showcase-game" id="showcaseGame"></span>
@@ -71,7 +71,7 @@
         </figcaption>
         <div class="showcase-controls">
           <div class="showcase-dots" id="showcaseDots" role="tablist" aria-label="Choose an example"></div>
-          <a class="btn btn--quiet showcase-try" id="showcaseTry" href="#">Try this look</a>
+          <a class="btn btn--quiet showcase-try" id="showcaseTry" href="#">Wear this</a>
         </div>
       </figure>
     </section>
@@ -142,9 +142,9 @@
     <section class="container steps" aria-labelledby="how-title">
       <h2 id="how-title" class="section-title">How it works</h2>
       <ol class="step-list">
-        <li><span class="step-num">I</span><h3>Pick a colour</h3><p>Choose any colour, or click a swatch under an item you like. Every piece is ranked by how close its palette is.</p></li>
-        <li><span class="step-num">II</span><h3>Dress the figure</h3><p>Press <kbd>+</kbd> on a card, or let <em>Complete the look</em> fill the gaps. Shuffle to explore, and lock the pieces you love.</p></li>
-        <li><span class="step-num">III</span><h3>Share it</h3><p>Name the look, save it as a preset, and export a lookbook card ready to post.</p></li>
+        <li><span class="step-num">I</span><h3>Pick a colour</h3><p>Choose a hue, or take one from any piece you like. Everything is ranked by how close it comes.</p></li>
+        <li><span class="step-num">II</span><h3>Try it on</h3><p>Add pieces one by one, or let the rest fall into place. Shuffle whatever you haven't locked.</p></li>
+        <li><span class="step-num">III</span><h3>Keep it</h3><p>Name the look, save it, and export a card to share.</p></li>
       </ol>
     </section>
   </main>
@@ -152,13 +152,14 @@
   <footer class="site-footer">
     <div class="footer-inner">
       <a class="brand brand--small" href="index.html"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><defs><clipPath id="m2"><path d="M16 3.2 27 6.9v8.3c0 6.9-4.6 11.6-11 13.9C9.6 26.8 5 22.1 5 15.2V6.9z"/></clipPath></defs><path d="M2 2 30 30 30 2Z" clip-path="url(#m2)" fill="currentColor"/><path d="M16 3.2 27 6.9v8.3c0 6.9-4.6 11.6-11 13.9C9.6 26.8 5 22.1 5 15.2V6.9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span class="brand-name">Tincture</span></a>
-      <p class="footer-note">An unofficial fan project, not affiliated with FromSoftware, Bandai Namco or Sony Interactive Entertainment. Game names, artwork and item icons belong to their respective owners.</p>
+      <p class="footer-note">An unofficial fan project, not affiliated with FromSoftware, Bandai Namco or Sony Interactive Entertainment. Names, art and icons belong to their owners.</p>
       <nav class="footer-nav" aria-label="Footer"><a href="index.html">Games</a><a href="about.html">About</a></nav>
     </div>
   </footer>
 
-  <script src="assets/js/core.js?v=2.3.0" defer></script>
-  <script src="assets/js/figure.js?v=2.3.0" defer></script>
-  <script src="assets/js/home.js?v=2.3.0" defer></script>
+  <script src="assets/js/core.js?v=2.4.0" defer></script>
+  <script src="assets/js/figure.js?v=2.4.0" defer></script>
+  <script src="assets/js/home.js?v=2.4.0" defer></script>
+  <script src="assets/js/embers.js?v=2.4.0" defer></script>
 </body>
 </html>

@@ -589,7 +589,9 @@
       mannequinEdge: light ? "rgba(60, 48, 36, 0.16)" : "rgba(236, 228, 216, 0.12)",
       shadow: light ? "rgba(40, 30, 20, 0.28)" : "rgba(0, 0, 0, 0.6)",
       contact: light ? "rgba(40, 30, 20, 0.22)" : "rgba(0, 0, 0, 0.55)",
-      glow: light ? [255, 255, 255, 0.7] : [236, 228, 216, 0.05],
+      glow: light ? [255, 252, 244, 0.65] : [236, 228, 216, 0.04],
+      // Firelight pooling on the floor around the feet (background only).
+      floor: light ? [200, 110, 40, 0.1] : [255, 140, 60, 0.16],
     };
   }
 
@@ -700,7 +702,7 @@
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
 
-    if (options.background !== false) {
+    if (options.background !== false && options.glow !== false) {
       // Soft pool of light behind the figure.
       // Fade to a transparent version of the same colour (fading to transparent
       // black turns the halo grey), and stay inside the view so there are no edges.
@@ -713,6 +715,27 @@
       glow.addColorStop(1, `rgba(${r},${g},${b},0)`);
       ctx.fillStyle = glow;
       ctx.fillRect(view.x, view.y, view.width, view.height);
+    }
+
+    if (options.background !== false) {
+      // Firelight on the floor: a low, wide ellipse lit from in front.
+      const [fr, fg, fb, fa] = colours.floor;
+      const floorRx = Math.min(view.width / 2, 1.1 * ppm);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(view.x, view.y, view.width, view.height);
+      ctx.clip();
+      ctx.translate(view.x + view.width / 2, originY);
+      // Never taller than the space below the feet, so the light is never clipped.
+      const below = view.y + view.height - originY;
+      ctx.scale(1, Math.max(0.04, Math.min(0.28, (below * 0.9) / floorRx)));
+      const pool = ctx.createRadialGradient(0, 0, 0, 0, 0, floorRx);
+      pool.addColorStop(0, `rgba(${fr},${fg},${fb},${fa})`);
+      pool.addColorStop(0.5, `rgba(${fr},${fg},${fb},${fa * 0.45})`);
+      pool.addColorStop(1, `rgba(${fr},${fg},${fb},0)`);
+      ctx.fillStyle = pool;
+      ctx.fillRect(-floorRx, -floorRx, floorRx * 2, floorRx * 2);
+      ctx.restore();
     }
 
     // Contact shadows on the floor.

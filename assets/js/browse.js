@@ -160,17 +160,17 @@
             setPref("tolerance", Math.min(30, prefs.tolerance + 6));
             render();
           },
-        }, "Loosen tolerance")
+        }, "Widen the search")
       );
     }
     actions.push(h("button", { class: "btn btn--text", type: "button", onclick: resetFilters }, "Clear filters"));
     return h(
       "div",
       { class: "empty" },
-      h("p", { class: "empty-title" }, "Nothing matches"),
+      h("p", { class: "empty-title" }, "Only ash here."),
       h("p", { class: "muted" }, state.colour
-        ? "No items fall within the current colour tolerance."
-        : "Try a different name or slot."),
+        ? "Nothing burns close to this colour."
+        : "Try another name or slot."),
       h("div", { class: "empty-actions" }, actions)
     );
   }
@@ -245,12 +245,12 @@
     const existing = entries.find(([, entry]) => entry.name === item.name && entry.image === item.image);
     if (existing) {
       outfit.remove(existing[0]);
-      T.toast(`Removed ${item.name}`);
+      T.toast(`Removed: ${item.name}`);
       return;
     }
     const slotId = outfit.equip(item);
     const slot = T.SLOTS.find((entry) => entry.id === slotId);
-    T.toast(`${item.name} → ${slot ? slot.label : "outfit"}`);
+    T.toast(item.name);
   }
 
   el.grid.addEventListener("click", (event) => {
@@ -558,7 +558,7 @@
               })
             )
           )
-        : h("p", { class: "panel-hint" }, isTouch() ? "Tap + on an item to add it." : "Drag items here, or press + on a card."),
+        : h("p", { class: "panel-hint" }, isTouch() ? "Tap + on a piece to try it on." : "Press + on a piece, or drag it here."),
       h(
         "div",
         { class: "panel-tools" },
@@ -609,7 +609,7 @@
       if (next) {
         outfit.replace(next);
         const added = outfit.count() - before;
-        T.toast(`Added ${added} matching ${added === 1 ? "piece" : "pieces"}`);
+        T.toast(added ? `${added} ${added === 1 ? "piece" : "pieces"} added` : "Nothing to add");
         undoable(() => outfit.undo());
       }
       return;
@@ -617,14 +617,14 @@
     if (event.target.closest("[data-action='shuffle']")) {
       const empty = outfit.count() === 0;
       outfit.replace(T.Stylist.shuffle(state.items, outfit.get(), state.byKey, outfit.isLocked));
-      T.toast(empty ? "Here's an idea" : "Shuffled");
+      T.toast(empty ? "A new look" : "Shuffled");
       undoable(() => outfit.undo());
       return;
     }
     if (event.target.closest("[data-action='clear']")) {
       const previous = { ...outfit.get() };
       outfit.clear();
-      T.toast("Outfit cleared");
+      T.toast("Unequipped");
       undoable(() => outfit.undo());
       return;
     }
@@ -769,7 +769,7 @@
               }
               toggleEquip(item);
             },
-          }, equipped ? "Remove from outfit" : "Add to outfit"),
+          }, equipped ? "Take off" : "Try on"),
           item.link
             ? h("a", { class: "btn btn--quiet", href: item.link, target: "_blank", rel: "noopener noreferrer" }, "Wiki", icon("external", 15))
             : null
@@ -778,7 +778,7 @@
           ? h(
               "div",
               { class: "pairs" },
-              h("p", { class: "pairs-title" }, "Pairs well with"),
+              h("p", { class: "pairs-title" }, "Goes well with"),
               h(
                 "div",
                 { class: "pairs-grid" },
@@ -857,8 +857,8 @@
       console.error(error);
       el.grid.replaceChildren(
         h("div", { class: "empty" },
-          h("p", { class: "empty-title" }, "Couldn't load items"),
-          h("p", { class: "muted" }, "Check your connection and refresh the page."))
+          h("p", { class: "empty-title" }, "The fire went out"),
+          h("p", { class: "muted" }, "Couldn't load the items. Check your connection and refresh."))
       );
     });
 })();

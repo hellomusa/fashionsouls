@@ -81,9 +81,13 @@
     slide.canvas.height = Math.max(1, Math.round(rect.height * dpr));
     const ctx = slide.canvas.getContext("2d");
     ctx.clearRect(0, 0, slide.canvas.width, slide.canvas.height);
+    // No room glow here (the page is the room); keep the floor light, with space
+    // below the feet so it fades out instead of meeting the canvas edge.
+    const frame = T.Figure.contentFrame(slide.scene, 0.06);
+    frame.bottom -= 0.22;
     T.Figure.paint(ctx, slide.scene, { x: 0, y: 0, width: slide.canvas.width, height: slide.canvas.height }, {
-      frame: T.Figure.contentFrame(slide.scene, 0.06),
-      background: false,
+      frame,
+      glow: false,
     });
   }
 

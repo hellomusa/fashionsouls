@@ -10,7 +10,7 @@ import json
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ASSET_VERSION = "2.3.0"
+ASSET_VERSION = "2.4.0"
 
 BRAND = "Tincture"
 TAGLINE = "Colour-matched fashion for FromSoftware games"
@@ -76,7 +76,7 @@ def head(title, description, extra=""):
   <link rel="manifest" href="site.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Cormorant+SC:wght@500;600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap">
   <link rel="stylesheet" href="assets/css/site.css?v={ASSET_VERSION}">
   <script src="assets/js/theme.js?v={ASSET_VERSION}"></script>{extra}
 </head>
@@ -131,7 +131,7 @@ FOOTER = f"""
   <footer class="site-footer">
     <div class="footer-inner">
       <a class="brand brand--small" href="index.html">{{mark}}<span class="brand-name">{BRAND}</span></a>
-      <p class="footer-note">An unofficial fan project, not affiliated with FromSoftware, Bandai Namco or Sony Interactive Entertainment. Game names, artwork and item icons belong to their respective owners.</p>
+      <p class="footer-note">An unofficial fan project, not affiliated with FromSoftware, Bandai Namco or Sony Interactive Entertainment. Names, art and icons belong to their owners.</p>
       <nav class="footer-nav" aria-label="Footer"><a href="index.html">Games</a><a href="about.html">About</a></nav>
     </div>
   </footer>
@@ -174,12 +174,12 @@ def build_home():
   <main id="main" class="home">
     <section class="hero container">
       <div class="hero-copy">
-        <p class="eyebrow">{e(TAGLINE)}</p>
-        <h1 class="display hero-title">Find the colours that belong together.</h1>
-        <p class="lede">Search {total:,} armour pieces and weapons by colour, dress a figure one piece at a time, and export the look as an image.</p>
+        <p class="eyebrow">Fashion is the true endgame</p>
+        <h1 class="display hero-title">Find your colours.</h1>
+        <p class="lede">Every armour piece and weapon from six FromSoftware games, {total:,} in all, sorted by colour. Pick a hue, try things on, keep what fits.</p>
 
         <div class="hero-start">
-          <p class="hero-start-label" id="startLabel">Start from a colour</p>
+          <p class="hero-start-label" id="startLabel">Begin with a colour</p>
           <div class="hero-swatches" id="heroSwatches" role="group" aria-labelledby="startLabel"></div>
         </div>
 
@@ -193,7 +193,7 @@ def build_home():
       </div>
 
       <figure class="showcase" id="showcase" aria-label="Example outfits">
-        <div class="showcase-stage" id="showcaseStage"></div>
+        <div class="showcase-stage" id="showcaseStage" data-embers="14"></div>
         <figcaption class="showcase-caption">
           <div class="showcase-text">
             <span class="showcase-game" id="showcaseGame"></span>
@@ -203,7 +203,7 @@ def build_home():
         </figcaption>
         <div class="showcase-controls">
           <div class="showcase-dots" id="showcaseDots" role="tablist" aria-label="Choose an example"></div>
-          <a class="btn btn--quiet showcase-try" id="showcaseTry" href="#">Try this look</a>
+          <a class="btn btn--quiet showcase-try" id="showcaseTry" href="#">Wear this</a>
         </div>
       </figure>
     </section>
@@ -220,9 +220,9 @@ def build_home():
     <section class="container steps" aria-labelledby="how-title">
       <h2 id="how-title" class="section-title">How it works</h2>
       <ol class="step-list">
-        <li><span class="step-num">I</span><h3>Pick a colour</h3><p>Choose any colour, or click a swatch under an item you like. Every piece is ranked by how close its palette is.</p></li>
-        <li><span class="step-num">II</span><h3>Dress the figure</h3><p>Press <kbd>+</kbd> on a card, or let <em>Complete the look</em> fill the gaps. Shuffle to explore, and lock the pieces you love.</p></li>
-        <li><span class="step-num">III</span><h3>Share it</h3><p>Name the look, save it as a preset, and export a lookbook card ready to post.</p></li>
+        <li><span class="step-num">I</span><h3>Pick a colour</h3><p>Choose a hue, or take one from any piece you like. Everything is ranked by how close it comes.</p></li>
+        <li><span class="step-num">II</span><h3>Try it on</h3><p>Add pieces one by one, or let the rest fall into place. Shuffle whatever you haven't locked.</p></li>
+        <li><span class="step-num">III</span><h3>Keep it</h3><p>Name the look, save it, and export a card to share.</p></li>
       </ol>
     </section>
   </main>
@@ -230,7 +230,7 @@ def build_home():
     write("index.html",
           head(f"{BRAND} — {TAGLINE}",
                f"Search armour and weapons from Elden Ring, Bloodborne, Demon's Souls and Dark Souls I–III by colour, then build and export a matching outfit.")
-          + header("home") + body + footer() + scripts("core", "figure", "home") + "\n</body>\n</html>\n")
+          + header("home") + body + footer() + scripts("core", "figure", "home", "embers") + "\n</body>\n</html>\n")
 
 
 # ---------------------------------------------------------------- Browse (one per game)
@@ -279,7 +279,7 @@ TUNE_POPOVER = """
                 <div class="range-head"><label for="sizeRange">Card size</label><output id="sizeOut"></output></div>
                 <input type="range" id="sizeRange" min="110" max="240" step="10">
               </div>
-              <button class="btn btn--text" type="button" id="resetTune">Reset to defaults</button>
+              <button class="btn btn--text" type="button" id="resetTune">Reset</button>
             </div>
           </details>"""
 
@@ -300,9 +300,9 @@ def build_browse(g):
 
         <aside class="intro" id="intro" hidden aria-label="How to use the wardrobe">
           <ol class="intro-steps">
-            <li><span class="intro-num">1</span><span><strong>Pick a colour</strong> above, or click a swatch under any item.</span></li>
-            <li><span class="intro-num">2</span><span><strong>Press +</strong> to add pieces, or let <em>Surprise me</em> start one for you.</span></li>
-            <li><span class="intro-num">3</span><span><strong>Open your outfit</strong> to see it put together, then export it.</span></li>
+            <li><span class="intro-num">1</span><span><strong>Pick a colour</strong>, or take one from any piece.</span></li>
+            <li><span class="intro-num">2</span><span><strong>Press +</strong> to try a piece on.</span></li>
+            <li><span class="intro-num">3</span><span><strong>Open your outfit</strong> to see it whole.</span></li>
           </ol>
           <button class="icon-btn icon-btn--sm" type="button" id="introClose" aria-label="Dismiss tips">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -312,7 +312,7 @@ def build_browse(g):
         <div class="toolbar" role="search">
           <div class="search-field">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
-            <input type="search" id="searchInput" placeholder="Search {count:,} items" autocomplete="off" spellcheck="false" aria-label="Search items by name">
+            <input type="search" id="searchInput" placeholder="Search {count:,} pieces" autocomplete="off" spellcheck="false" aria-label="Search items by name">
             <kbd class="hide-sm" aria-hidden="true">/</kbd>
           </div>{COLOUR_POPOVER}{TUNE_POPOVER}
         </div>
@@ -320,7 +320,7 @@ def build_browse(g):
         <div class="chip-row" id="typeChips" role="group" aria-label="Filter by slot"></div>
 
         <div class="item-grid" id="grid">
-          <p class="grid-status">Loading items…</p>
+          <p class="grid-status">Kindling…</p>
         </div>
       </section>
 
@@ -346,17 +346,17 @@ def build_studio(g):
     <div class="studio-head">
       <a class="back-link" href="{g["key"]}.html">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
-        Back to {e(g.get("short", g["title"]))} wardrobe
+        Wardrobe
       </a>
       <div class="studio-title-row">
         <div class="studio-title">
           <p class="eyebrow">{e(g["title"])} · Outfit</p>
           <input class="outfit-name" id="outfitName" type="text" maxlength="60" placeholder="Untitled outfit" aria-label="Outfit name" autocomplete="off">
-          <p class="name-hint" id="nameHint" hidden>Suggested from the outfit's colours. Type to rename.</p>
+          <p class="name-hint" id="nameHint" hidden>Named for its colours. Type to rename.</p>
         </div>
         <div class="studio-actions">
-          <button class="btn" type="button" id="savePreset">Save preset</button>
-          <button class="btn btn--primary" type="button" id="exportPng">Export image</button>
+          <button class="btn" type="button" id="savePreset">Save</button>
+          <button class="btn btn--primary" type="button" id="exportPng">Export</button>
         </div>
       </div>
     </div>
@@ -378,7 +378,7 @@ def build_studio(g):
           </button>
         </div>
         <div class="stage" id="stage">
-          <p class="stage-empty" id="stageEmpty">Add pieces to dress the figure. Click any part of it, or a slot on the right, to choose an item.</p>
+          <p class="stage-empty" id="stageEmpty">Nothing equipped. Click the figure to begin.</p>
           <div class="stage-tip" id="stageTip" hidden></div>
         </div>
         <div class="board-palette" id="boardPalette"></div>
@@ -386,14 +386,14 @@ def build_studio(g):
       <aside class="studio-side">
         <section class="side-panel" aria-labelledby="pieces-title">
           <div class="presets-head">
-            <h2 id="pieces-title" class="panel-title">Pieces</h2>
+            <h2 id="pieces-title" class="panel-title">Equipment</h2>
             <span class="muted" id="pieceCount"></span>
           </div>
           <ul class="slot-list" id="pieceList"></ul>
         </section>
         <section class="side-panel presets" aria-labelledby="presets-title">
           <div class="presets-head">
-            <h2 id="presets-title" class="panel-title">Presets</h2>
+            <h2 id="presets-title" class="panel-title">Saved looks</h2>
             <span class="muted" id="presetCount"></span>
           </div>
           <div class="preset-list" id="presetList"></div>
@@ -417,43 +417,34 @@ def build_about():
   <main id="main" class="prose-page container container--narrow">
     <p class="eyebrow">About</p>
     <h1 class="display display--md">A wardrobe sorted by colour.</h1>
-    <p class="lede">FromSoftware games have thousands of armour pieces and weapons, and the in-game menus don't help you match them. {BRAND} lets you search every piece by colour, so you can build a coherent look in a few minutes.</p>
+    <p class="lede">The games have thousands of armour pieces and weapons, and no way to match them. {BRAND} sorts every one by colour, so a coherent look takes minutes instead of an evening.</p>
 
     <div class="prose">
       <h2>How matching works</h2>
-      <p>Each item's icon was analysed in advance to find one main colour and two accent colours. When you pick a colour, every item is scored by how close those colours are in <em>CIELAB</em>, a colour space designed around human perception. Brightness is deliberately weighted down, so a pale crimson still matches a deep one.</p>
+      <p>Each item's icon was read in advance for one main colour and two accents. When you pick a colour, every item is scored by how close those colours sit in <em>CIELAB</em>, a space built around how people see colour. Brightness counts for less, so a pale crimson still finds a deep one.</p>
       <ul>
-        <li><strong>Accent influence</strong> sets how much the two accent colours count against the main one. Turn it up to find items with just a trim in your colour.</li>
-        <li><strong>Match tolerance</strong> sets how far a colour can drift before an item is hidden.</li>
+        <li><strong>Accent influence</strong>: how much the accents count against the main colour. Raise it to find pieces with just a trim in your colour.</li>
+        <li><strong>Match tolerance</strong>: how far a colour may drift before a piece is hidden.</li>
       </ul>
-      <p>The icons are pre-rendered and often darker than the item looks in game, so treat the results as a shortlist rather than a final answer.</p>
+      <p>Icons are often darker than the item in game. Treat results as a shortlist.</p>
 
-      <h2>Using the wardrobe</h2>
+      <h2>Trying things on</h2>
       <ul>
-        <li>Click a swatch under any item to search by that colour. In colour mode each card shows how close a match it is.</li>
-        <li>Click an item to see its palette, what pairs well with it, and a link to its wiki page. Press <kbd>+</kbd> on a card to add it to your outfit, or drag cards onto a slot.</li>
-        <li>Click an empty slot in your outfit to show only items for that slot.</li>
-        <li>Press <kbd>/</kbd> to jump to the search box, and <kbd>Ctrl</kbd> <kbd>Z</kbd> to undo outfit changes.</li>
-      </ul>
-
-      <h2>Styling tools</h2>
-      <ul>
-        <li><strong>Surprise me</strong> picks a random anchor piece and builds a whole outfit around its colours.</li>
-        <li><strong>Complete the look</strong> fills your empty slots with the closest colour matches to what you're already wearing.</li>
-        <li><strong>Shuffle</strong> re-rolls everything you haven't locked, staying within the outfit's palette. Lock the pieces you love with the padlock next to each slot. Press <kbd>S</kbd> on the outfit page to shuffle.</li>
-        <li>Unnamed outfits get a suggested name from their colours. Type your own any time.</li>
+        <li>Click a swatch under any piece to search by that colour.</li>
+        <li>Press <kbd>+</kbd> to try a piece on, or click it for its palette, what pairs with it, and its wiki page.</li>
+        <li><strong>Surprise me</strong> builds a whole outfit around one random piece. <strong>Complete the look</strong> fills the gaps in yours. <strong>Shuffle</strong> re-rolls whatever you haven't locked.</li>
+        <li><kbd>/</kbd> searches, <kbd>S</kbd> shuffles, <kbd>Ctrl</kbd> <kbd>Z</kbd> undoes.</li>
       </ul>
 
-      <h2>The outfit figure</h2>
-      <p>The outfit page pieces the item icons together into a single dressed figure. Each icon is cut out of its rendered shadow, measured (where sleeves end, where the collar is, which way a gauntlet's fingers point, the long axis of a weapon) and placed on a figure about 1.8 m tall, with proportions tuned for each game. Click any part of the figure to swap that piece.</p>
-      <p>Each icon was rendered on its own from its own angle, so proportions are approximate and the occasional piece won't line up perfectly.</p>
-      <p>The figure uses high-resolution art: the original 1024 px and 512 px renders for Elden Ring and Dark Souls III, and AI-upscaled versions (Real-ESRGAN) of the other games' icons and newer Elden Ring items.</p>
+      <h2>The figure</h2>
+      <p>The outfit page sets the icons on a single figure. Each one is cut from its rendered shadow, measured (where a sleeve ends, where the collar sits, which way a gauntlet points) and placed on a body about 1.8 m tall. Every icon was drawn from its own angle, so expect the odd piece not to line up.</p>
+      <p>The figure uses high-resolution art: original renders for Elden Ring and Dark Souls III, and Real-ESRGAN upscales for the rest.</p>
 
-      <h2>Outfits and presets</h2>
-      <p>Each game keeps its own outfit and presets, saved in your browser. Nothing is sent to a server. Save a look as a preset to come back to it, or export it as a lookbook image ready to share.</p>
+      <h2>Your looks</h2>
+      <p>Outfits and saved looks live in your browser, one set per game. Nothing is sent anywhere.</p>
 
       <h2>Credits</h2>
-      <p class="credits">{BRAND} is based on the open-source <a href="https://github.com/jadepilled/souls-fashion" rel="noopener">souls.fashion</a> project by psyopgirl, which provided the original item data and colour extraction, licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="noopener license">CC BY-NC 4.0</a>. This version has been modified and redesigned, and it is shared under the same license for non-commercial use.</p>
+      <p class="credits">{BRAND} is based on the open-source <a href="https://github.com/jadepilled/souls-fashion" rel="noopener">souls.fashion</a> by psyopgirl, which provided the original item data and colour extraction, under <a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="noopener license">CC BY-NC 4.0</a>. This version has been changed and redesigned, and is shared under the same licence for non-commercial use.</p>
     </div>
   </main>
 """
@@ -464,14 +455,13 @@ def build_about():
 
 def build_404():
     body = f"""
-  <main id="main" class="prose-page container container--narrow empty-page">
-    <p class="eyebrow">404</p>
-    <h1 class="display display--md">This path leads nowhere.</h1>
-    <p class="lede">The page you were looking for doesn't exist or has moved.</p>
-    <p><a class="btn btn--primary" href="index.html">Back to the games</a></p>
+  <main id="main" class="prose-page container container--narrow empty-page" data-embers="18">
+    <h1 class="display display--md">You have strayed.</h1>
+    <p class="lede">Nothing lies down this path.</p>
+    <p><a class="btn btn--primary" href="index.html">Return to the bonfire</a></p>
   </main>
 """
-    write("404.html", head(f"Not found — {BRAND}", "Page not found.") + header() + body + footer() + scripts("core") + "\n</body>\n</html>\n")
+    write("404.html", head(f"You have strayed — {BRAND}", "Page not found.") + header() + body + footer() + scripts("core", "embers") + "\n</body>\n</html>\n")
 
 
 if __name__ == "__main__":

@@ -129,7 +129,7 @@
     }
     if (event.target.closest(".slot-lock")) {
       const locked = outfit.toggleLock(node.dataset.slot);
-      T.toast(locked ? "Locked: this piece stays when you shuffle" : "Unlocked");
+      T.toast(locked ? "Locked" : "Unlocked");
       return;
     }
     openPicker(node.dataset.slot);
@@ -161,13 +161,13 @@
     if (!next) return;
     outfit.replace(next);
     const added = outfit.count() - before;
-    withUndo(added ? `Added ${added} matching ${added === 1 ? "piece" : "pieces"}` : "Nothing to add");
+    withUndo(added ? `${added} ${added === 1 ? "piece" : "pieces"} added` : "Nothing to add");
   });
 
   function shuffle() {
     const empty = outfit.count() === 0;
     outfit.replace(T.Stylist.shuffle(state.items, outfit.get(), state.byKey, outfit.isLocked));
-    withUndo(empty ? "Here's an idea" : "Shuffled");
+    withUndo(empty ? "A new look" : "Shuffled");
   }
   el.shuffle.addEventListener("click", shuffle);
   el.undo.addEventListener("click", () => outfit.undo());
@@ -210,7 +210,7 @@
     const search = h("input", {
       class: "field",
       type: "search",
-      placeholder: `Search ${pool.length} items`,
+      placeholder: `Search ${pool.length} pieces`,
       "aria-label": "Search items",
       autocomplete: "off",
     });
@@ -362,8 +362,8 @@
     if (!all.length) {
       el.list.replaceChildren(
         h("div", { class: "preset-empty" },
-          h("p", null, "No presets yet."),
-          h("p", { class: "muted" }, "Save the current outfit to keep it and come back to it later."))
+          h("p", null, "Nothing saved yet."),
+          h("p", { class: "muted" }, "Save a look to come back to it."))
       );
       return;
     }
@@ -410,16 +410,16 @@
       outfit.setName(preset.name);
       el.name.value = preset.name;
       syncNameHint();
-      T.toast(`Loaded “${preset.name}”`);
+      T.toast(preset.name);
     } else if (button.dataset.action === "update") {
       presets.update(preset.id, { outfit: outfit.get(), name: el.name.value.trim() || preset.name });
-      T.toast(`Updated “${preset.name}”`);
+      T.toast(`Saved: ${preset.name}`);
       renderPresets();
     } else if (button.dataset.action === "delete") {
       const snapshot = { ...preset };
       presets.remove(preset.id);
       renderPresets();
-      T.toast(`Deleted “${preset.name}”`);
+      T.toast(`Forgotten: ${preset.name}`);
       const toastNode = document.querySelector(".toast");
       const undo = h("button", { class: "toast-action", type: "button" }, "Undo");
       undo.addEventListener("click", () => {
@@ -434,14 +434,14 @@
 
   el.save.addEventListener("click", () => {
     if (!outfit.count()) {
-      T.toast("Add some pieces first");
+      T.toast("Equip something first");
       return;
     }
     const name = el.name.value.trim() || T.suggestName(outfit.get(), state.byKey, gameKey);
     const existing = name && presets.all().find((preset) => preset.name.toLowerCase() === name.toLowerCase());
     if (existing) {
       presets.update(existing.id, { outfit: outfit.get() });
-      T.toast(`Updated “${existing.name}”`);
+      T.toast(`Saved: ${existing.name}`);
     } else {
       const preset = presets.add(name, outfit.get());
       if (!el.name.value.trim()) {
@@ -449,7 +449,7 @@
         outfit.setName(preset.name);
         syncNameHint();
       }
-      T.toast(`Saved “${preset.name}”`);
+      T.toast(`Saved: ${preset.name}`);
     }
     renderPresets();
   });
@@ -507,11 +507,12 @@
   async function renderCard() {
     const colours = T.Figure.themeColours();
     const serif = '"Cormorant Garamond", Georgia, serif';
-    const sans = 'Inter, "Helvetica Neue", Arial, sans-serif';
+    const sans = '"EB Garamond", Georgia, serif';
+    const caps = '"Cormorant SC", Georgia, serif';
     await Promise.all([
       document.fonts.load(`600 72px ${serif}`),
       document.fonts.load(`500 20px ${sans}`),
-      document.fonts.load(`600 14px ${sans}`),
+      document.fonts.load(`600 16px ${caps}`),
     ]).catch(() => {});
 
     const current = outfit.get();
@@ -533,18 +534,23 @@
     // Title
     ctx.textBaseline = "alphabetic";
     ctx.fillStyle = colours.muted;
-    ctx.font = `600 14px ${sans}`;
-    tracked(ctx, game.title.toUpperCase(), pad, pad + 14, 3);
+    ctx.font = `600 19px ${caps}`;
+    tracked(ctx, game.title, pad, pad + 14, 1.2);
     ctx.fillStyle = colours.text;
-    ctx.font = `600 68px ${serif}`;
+    ctx.font = `500 70px ${serif}`;
     const title = el.name.value.trim() || T.suggestName(current, state.byKey, gameKey) || "Untitled outfit";
     ctx.fillText(wrapText(ctx, title, W - pad * 2, 1)[0], pad - 2, pad + 88);
 
     // Figure: the hero of the card, framed tightly around what's worn.
-    T.Figure.paint(ctx, scene, { x: pad, y: 150, width: W - pad * 2, height: 860 }, {
+    // The card is the room: no boxed glow, just firelight on the floor, with space
+    // below the feet so it fades out before the piece list.
+    const frame = T.Figure.contentFrame(scene);
+    frame.bottom -= 0.16;
+    T.Figure.paint(ctx, scene, { x: 0, y: 150, width: W, height: 880 }, {
       colours,
       mannequin: true,
-      frame: T.Figure.contentFrame(scene),
+      glow: false,
+      frame,
     });
 
     // Pieces: three columns, two rows.
@@ -554,9 +560,9 @@
       const y = 1048 + Math.floor(index / 3) * 74;
       const entry = current[slot.id];
       ctx.fillStyle = colours.muted;
-      ctx.font = `600 10.5px ${sans}`;
-      tracked(ctx, slot.label.toUpperCase(), x, y, 2);
-      ctx.font = `500 16px ${sans}`;
+      ctx.font = `600 15px ${caps}`;
+      tracked(ctx, slot.label, x, y, 0.8);
+      ctx.font = `400 18px ${sans}`;
       ctx.fillStyle = entry ? colours.text : colours.muted;
       ctx.fillText(wrapText(ctx, entry ? entry.name : "—", colW - 24, 1)[0], x, y + 23);
       const item = fullItem(entry);
@@ -564,7 +570,7 @@
         const swatches = [item.primaryColor, ...item.secondaryColors].slice(0, 3);
         const barW = 96;
         ctx.save();
-        roundRect(ctx, x, y + 35, barW, 5, 2.5);
+        roundRect(ctx, x, y + 35, barW, 5, 1);
         ctx.clip();
         let sx = x;
         swatches.forEach((hex, i) => {
@@ -584,7 +590,7 @@
       const chipW = Math.min(132, (W - pad * 2 - (palette.length - 1) * 10) / palette.length);
       palette.forEach((hex, i) => {
         const cx = pad + i * (chipW + 10);
-        roundRect(ctx, cx, paletteY, chipW, 34, 9);
+        roundRect(ctx, cx, paletteY, chipW, 34, 2);
         ctx.fillStyle = hex;
         ctx.fill();
         if (chipW >= 70) {
@@ -610,13 +616,8 @@
     ctx.stroke(MARK_OUTLINE);
     ctx.restore();
     ctx.fillStyle = colours.text;
-    ctx.font = `600 23px ${serif}`;
+    ctx.font = `500 24px ${serif}`;
     ctx.fillText(T.BRAND.name, pad + 30, footerY);
-    ctx.fillStyle = colours.muted;
-    ctx.font = `400 13px ${sans}`;
-    ctx.textAlign = "right";
-    ctx.fillText(T.BRAND.tagline, W - pad, footerY - 2);
-    ctx.textAlign = "left";
 
     return { canvas, title };
   }
@@ -625,7 +626,7 @@
     if (!outfit.count()) return;
     el.export.disabled = true;
     const label = el.export.textContent;
-    el.export.textContent = "Rendering…";
+    el.export.textContent = "Kindling…";
     try {
       const { canvas, title } = await renderCard();
       const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
@@ -636,10 +637,10 @@
       link.click();
       link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 4000);
-      T.toast("Image downloaded");
+      T.toast("Image saved");
     } catch (error) {
       console.error(error);
-      T.toast("Export failed — try again");
+      T.toast("Export failed. Try again.");
     } finally {
       el.export.textContent = label;
       el.export.disabled = outfit.count() === 0;
