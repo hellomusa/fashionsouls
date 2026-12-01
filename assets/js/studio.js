@@ -14,6 +14,9 @@
 
   const el = {
     stage: document.getElementById("stage"),
+    complete: document.getElementById("toolComplete"),
+    shuffle: document.getElementById("toolShuffle"),
+    undo: document.getElementById("toolUndo"),
     tip: document.getElementById("stageTip"),
     empty: document.getElementById("stageEmpty"),
     pieces: document.getElementById("pieceList"),
@@ -75,7 +78,20 @@
             ),
             item ? h("span", { class: "slot-dot", style: { "--c": item.primaryColor } }) : null
           ),
-          entry ? h("button", { class: "slot-remove", type: "button", "aria-label": `Remove ${entry.name}`, title: "Remove" }, icon("close", 14)) : null
+          entry
+            ? h(
+                "span",
+                { class: "slot-actions" },
+                h("button", {
+                  class: `slot-lock${outfit.isLocked(slot.id) ? " is-locked" : ""}`,
+                  type: "button",
+                  "aria-pressed": String(outfit.isLocked(slot.id)),
+                  "aria-label": outfit.isLocked(slot.id) ? `Unlock ${slot.label.toLowerCase()}` : `Lock ${slot.label.toLowerCase()} when shuffling`,
+                  title: outfit.isLocked(slot.id) ? "Locked: kept when shuffling" : "Lock: keep this piece when shuffling",
+                }, icon(outfit.isLocked(slot.id) ? "lock" : "unlock", 15)),
+                h("button", { class: "slot-remove", type: "button", "aria-label": `Remove ${entry.name}`, title: "Remove" }, icon("close", 14))
+              )
+            : null
         );
       })
     );
@@ -95,6 +111,13 @@
 
     el.export.disabled = outfit.count() === 0;
     el.empty.hidden = outfit.count() > 0;
+    const suggestion = T.suggestName(current, state.byKey, gameKey);
+    el.name.placeholder = suggestion || "Untitled outfit";
+    syncNameHint();
+    el.undo.disabled = !outfit.canUndo();
+    const count = outfit.count();
+    el.complete.disabled = count === 0 || count === T.SLOTS.length;
+    el.shuffle.querySelector("span").textContent = count ? "Shuffle" : "Surprise me";
   }
 
   el.pieces.addEventListener("click", (event) => {
@@ -102,6 +125,11 @@
     if (!node) return;
     if (event.target.closest(".slot-remove")) {
       outfit.remove(node.dataset.slot);
+      return;
+    }
+    if (event.target.closest(".slot-lock")) {
+      const locked = outfit.toggleLock(node.dataset.slot);
+      T.toast(locked ? "Locked: this piece stays when you shuffle" : "Unlocked");
       return;
     }
     openPicker(node.dataset.slot);
@@ -114,24 +142,67 @@
   });
   el.pieces.addEventListener("pointerleave", () => figure.setHighlight(null));
 
+  /* ---------------- Styling tools ---------------- */
+
+  function withUndo(message) {
+    T.toast(message);
+    const toastNode = document.querySelector(".toast");
+    const button = h("button", { class: "toast-action", type: "button" }, "Undo");
+    button.addEventListener("click", () => {
+      outfit.undo();
+      toastNode.classList.remove("is-visible");
+    }, { once: true });
+    toastNode.append(" ", button);
+  }
+
+  el.complete.addEventListener("click", () => {
+    const before = outfit.count();
+    const next = T.Stylist.complete(state.items, outfit.get(), state.byKey);
+    if (!next) return;
+    outfit.replace(next);
+    const added = outfit.count() - before;
+    withUndo(added ? `Added ${added} matching ${added === 1 ? "piece" : "pieces"}` : "Nothing to add");
+  });
+
+  function shuffle() {
+    const empty = outfit.count() === 0;
+    outfit.replace(T.Stylist.shuffle(state.items, outfit.get(), state.byKey, outfit.isLocked));
+    withUndo(empty ? "Here's an idea" : "Shuffled");
+  }
+  el.shuffle.addEventListener("click", shuffle);
+  el.undo.addEventListener("click", () => outfit.undo());
+
+  document.addEventListener("keydown", (event) => {
+    const typing = ["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName) || el.picker.open;
+    if (typing) return;
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "z") {
+      if (outfit.undo()) event.preventDefault();
+    } else if (!event.metaKey && !event.ctrlKey && event.key.toLowerCase() === "s") {
+      event.preventDefault();
+      shuffle();
+    }
+  });
+
   /* ---------------- Picker ---------------- */
 
-  function referenceColour(slotId) {
+  /** Colours to match a slot against: the rest of the outfit, else the piece itself. */
+  function referenceColours(slotId) {
     const current = outfit.get();
+    const others = Object.entries(current)
+      .filter(([id]) => id !== slotId)
+      .map(([, entry]) => fullItem(entry))
+      .filter(Boolean)
+      .map((item) => item.primaryColor);
+    if (others.length) return others;
     const own = fullItem(current[slotId]);
-    if (own) return own.primaryColor;
-    const order = ["chest", "legs", "head", "hands", "main", "off"];
-    for (const id of order) {
-      const item = fullItem(current[id]);
-      if (item) return item.primaryColor;
-    }
-    return null;
+    return own ? [own.primaryColor] : [];
   }
 
   function openPicker(slotId) {
     const slot = T.SLOTS.find((entry) => entry.id === slotId);
     const entry = outfit.get()[slotId];
-    const reference = referenceColour(slotId);
+    const references = referenceColours(slotId);
+    const reference = references[0] || null;
     const pool = state.items.filter((item) => slot.accepts.includes(item.type));
     let mode = reference ? "colour" : "all";
     let query = "";
@@ -148,7 +219,9 @@
       "div",
       { class: "segmented", role: "tablist" },
       reference
-        ? h("button", { type: "button", role: "tab", dataset: { mode: "colour" } }, h("span", { class: "colour-dot", style: { "--c": reference } }), "Closest colour")
+        ? h("button", { type: "button", role: "tab", dataset: { mode: "colour" } },
+            h("span", { class: "tab-dots" }, references.slice(0, 4).map((hex) => h("span", { class: "colour-dot", style: { "--c": hex } }))),
+            references.length > 1 || outfit.get()[slotId] === undefined ? "Matches outfit" : "Closest colour")
         : null,
       h("button", { type: "button", role: "tab", dataset: { mode: "all" } }, "A–Z")
     );
@@ -157,9 +230,9 @@
       const q = query.trim().toLowerCase();
       let items = pool.filter((item) => !q || item.name.toLowerCase().includes(q));
       if (mode === "colour" && reference) {
-        const lab = T.hexToLab(reference);
+        const labs = references.map((hex) => T.hexToLab(hex));
         items = items
-          .map((item) => ({ item, distance: T.itemDistance(lab, item, 0.35) }))
+          .map((item) => ({ item, distance: Math.min(...labs.map((lab) => T.itemDistance(lab, item, 0.35))) }))
           .sort((a, b) => a.distance - b.distance)
           .map((e) => e.item);
       } else {
@@ -250,7 +323,14 @@
   /* ---------------- Name ---------------- */
 
   el.name.value = outfit.getName();
-  el.name.addEventListener("input", () => outfit.setName(el.name.value));
+  function syncNameHint() {
+    const hint = document.getElementById("nameHint");
+    if (hint) hint.hidden = Boolean(el.name.value.trim()) || el.name.placeholder === "Untitled outfit";
+  }
+  el.name.addEventListener("input", () => {
+    outfit.setName(el.name.value);
+    syncNameHint();
+  });
   el.name.addEventListener("keydown", (event) => {
     if (event.key === "Enter") el.name.blur();
   });
@@ -329,6 +409,7 @@
       outfit.replace(preset.outfit);
       outfit.setName(preset.name);
       el.name.value = preset.name;
+      syncNameHint();
       T.toast(`Loaded “${preset.name}”`);
     } else if (button.dataset.action === "update") {
       presets.update(preset.id, { outfit: outfit.get(), name: el.name.value.trim() || preset.name });
@@ -356,16 +437,17 @@
       T.toast("Add some pieces first");
       return;
     }
-    const name = el.name.value.trim();
+    const name = el.name.value.trim() || T.suggestName(outfit.get(), state.byKey, gameKey);
     const existing = name && presets.all().find((preset) => preset.name.toLowerCase() === name.toLowerCase());
     if (existing) {
       presets.update(existing.id, { outfit: outfit.get() });
       T.toast(`Updated “${existing.name}”`);
     } else {
       const preset = presets.add(name, outfit.get());
-      if (!name) {
+      if (!el.name.value.trim()) {
         el.name.value = preset.name;
         outfit.setName(preset.name);
+        syncNameHint();
       }
       T.toast(`Saved “${preset.name}”`);
     }
@@ -455,7 +537,7 @@
     tracked(ctx, game.title.toUpperCase(), pad, pad + 14, 3);
     ctx.fillStyle = colours.text;
     ctx.font = `600 68px ${serif}`;
-    const title = el.name.value.trim() || "Untitled outfit";
+    const title = el.name.value.trim() || T.suggestName(current, state.byKey, gameKey) || "Untitled outfit";
     ctx.fillText(wrapText(ctx, title, W - pad * 2, 1)[0], pad - 2, pad + 88);
 
     // Figure: the hero of the card, framed tightly around what's worn.

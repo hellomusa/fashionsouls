@@ -154,8 +154,20 @@
 
   const catalogs = new Map();
 
-  function iconUrl(gameKey, item) {
-    return `pages/${gameKey}/icons/${item.image.split("/").map(encodeURIComponent).join("/")}`;
+  /** Icon URL. `hd` gives the 400 px version used by the figure and detail views. */
+  function iconUrl(gameKey, item, options = {}) {
+    const folder = options.hd ? "hd" : "icons";
+    return `pages/${gameKey}/${folder}/${item.image.split("/").map(encodeURIComponent).join("/")}`;
+  }
+
+  /** <img> that tries the HD icon first and quietly falls back to the standard one. */
+  function hdImage(gameKey, item, attrs = {}) {
+    const img = h("img", { ...attrs, src: iconUrl(gameKey, item, { hd: true }) });
+    img.addEventListener("error", () => {
+      const fallback = iconUrl(gameKey, item);
+      if (!img.src.endsWith(fallback)) img.src = fallback;
+    }, { once: true });
+    return img;
   }
 
   async function loadCatalog(gameKey) {
@@ -199,10 +211,17 @@
   function createOutfitStore(gameKey) {
     const key = `${gameKey}:outfit`;
     const nameKey = `${gameKey}:outfit-name`;
+    const lockKey = `${gameKey}:locks`;
     const listeners = new Set();
     let outfit = sanitizeOutfit(store.get(key, emptyOutfit()));
+    let locks = new Set((store.get(lockKey, []) || []).filter((id) => SLOTS.some((slot) => slot.id === id)));
+    const history = [];
 
-    function emit() {
+    function commit(next) {
+      if (JSON.stringify(next) === JSON.stringify(outfit)) return;
+      history.push(outfit);
+      if (history.length > 60) history.shift();
+      outfit = next;
       store.set(key, outfit);
       listeners.forEach((fn) => fn(outfit));
     }
@@ -226,32 +245,134 @@
       equip(item, slotId) {
         const target = slotId || this.slotFor(item);
         if (!target) return null;
-        outfit = { ...outfit, [target]: { name: item.name, image: item.image, type: item.type } };
-        emit();
+        commit({ ...outfit, [target]: { name: item.name, image: item.image, type: item.type } });
         return target;
       },
       remove(slotId) {
         if (!outfit[slotId]) return;
         const next = { ...outfit };
         delete next[slotId];
-        outfit = next;
-        emit();
+        commit(next);
       },
       clear() {
-        outfit = emptyOutfit();
-        emit();
+        commit(emptyOutfit());
       },
       replace(next) {
-        outfit = sanitizeOutfit(next);
-        emit();
+        commit(sanitizeOutfit(next));
       },
       has(item) {
         return Object.values(outfit).some((entry) => entry.name === item.name && entry.image === item.image);
+      },
+      canUndo: () => history.length > 0,
+      undo() {
+        if (!history.length) return false;
+        outfit = history.pop();
+        store.set(key, outfit);
+        listeners.forEach((fn) => fn(outfit));
+        return true;
+      },
+      isLocked: (slotId) => locks.has(slotId),
+      toggleLock(slotId) {
+        if (locks.has(slotId)) locks.delete(slotId);
+        else locks.add(slotId);
+        store.set(lockKey, [...locks]);
+        listeners.forEach((fn) => fn(outfit));
+        return locks.has(slotId);
       },
       getName: () => store.get(nameKey, ""),
       setName: (value) => store.set(nameKey, String(value || "").slice(0, 60)),
     };
   }
+
+  /* ---------- Stylist: colour-led suggestions ---------- */
+
+  const toEntry = (item) => ({ name: item.name, image: item.image, type: item.type });
+
+  /** Items that fit a slot, scored against reference colours (lower is closer). */
+  function rankForSlot(items, slotId, references, exclude = new Set()) {
+    const slot = SLOTS.find((entry) => entry.id === slotId);
+    // Hands prefer their natural type: weapons in the main hand, shields in the off hand.
+    const primaryType = slot.accepts[0];
+    const pool = items.filter((item) => item.type === primaryType && !exclude.has(`${item.name}|${item.image}`));
+    if (!references.length) return pool.map((item) => ({ item, score: 0 }));
+    const labs = references.map((hex) => hexToLab(hex));
+    return pool
+      .map((item) => ({
+        item,
+        score: Math.min(...labs.map((lab) => itemDistance(lab, item, 0.35))),
+      }))
+      .sort((a, b) => a.score - b.score);
+  }
+
+  function outfitColours(outfit, byKey, slots = null) {
+    return Object.entries(outfit)
+      .filter(([slotId]) => !slots || slots.includes(slotId))
+      .map(([, entry]) => byKey.get(`${entry.name}|${entry.image}`))
+      .filter(Boolean)
+      .map((item) => item.primaryColor);
+  }
+
+  const pickRandom = (list) => list[Math.floor(Math.random() * list.length)];
+
+  const Stylist = {
+    /** Fill empty slots with the closest colour matches to what's already worn. */
+    complete(items, outfit, byKey) {
+      const references = outfitColours(outfit, byKey);
+      if (!references.length) return null;
+      const next = { ...outfit };
+      const used = new Set(Object.values(outfit).map((entry) => `${entry.name}|${entry.image}`));
+      SLOTS.forEach((slot) => {
+        if (next[slot.id]) return;
+        const best = rankForSlot(items, slot.id, references, used)[0];
+        if (best) {
+          next[slot.id] = toEntry(best.item);
+          used.add(`${best.item.name}|${best.item.image}`);
+        }
+      });
+      return next;
+    },
+
+    /**
+     * Re-roll every unlocked slot with a random pick from the closest matches.
+     * The palette comes from locked pieces; with nothing locked, a random anchor
+     * piece sets it, so every roll still holds together.
+     */
+    shuffle(items, outfit, byKey, isLocked = () => false) {
+      const next = {};
+      SLOTS.forEach((slot) => {
+        if (isLocked(slot.id) && outfit[slot.id]) next[slot.id] = outfit[slot.id];
+      });
+      let references = outfitColours(next, byKey);
+      const used = new Set(Object.values(next).map((entry) => `${entry.name}|${entry.image}`));
+      const order = ["chest", "legs", "head", "hands", "main", "off"].filter((id) => !next[id]);
+      if (!references.length) {
+        const anchorSlot = order.includes("chest") ? "chest" : order[0];
+        if (!anchorSlot) return next;
+        const anchor = pickRandom(rankForSlot(items, anchorSlot, []));
+        if (!anchor) return next;
+        next[anchorSlot] = toEntry(anchor.item);
+        used.add(`${anchor.item.name}|${anchor.item.image}`);
+        references = [anchor.item.primaryColor];
+      }
+      order.forEach((slotId) => {
+        if (next[slotId]) return;
+        const ranked = rankForSlot(items, slotId, references, used).slice(0, 8);
+        const pick = pickRandom(ranked);
+        if (pick) {
+          next[slotId] = toEntry(pick.item);
+          used.add(`${pick.item.name}|${pick.item.image}`);
+        }
+      });
+      return next;
+    },
+
+    /** Alternatives for one slot, closest to the rest of the outfit first. */
+    alternatives(items, outfit, byKey, slotId, limit = 12) {
+      const others = Object.keys(outfit).filter((id) => id !== slotId);
+      const references = outfitColours(outfit, byKey, others);
+      return rankForSlot(items, slotId, references).slice(0, limit).map((entry) => entry.item);
+    },
+  };
 
   function createPresetStore(gameKey) {
     const key = `${gameKey}:presets`;
@@ -294,6 +415,58 @@
     };
   }
 
+  /* ---------- Outfit names ---------- */
+
+  function colourWords(hex) {
+    const [L, A, B] = hexToLab(hex);
+    const chroma = Math.hypot(A, B);
+    if (chroma < 11) {
+      if (L < 28) return ["Obsidian", "Shadow", "Sable", "Ashen"];
+      if (L < 62) return ["Iron", "Slate", "Grey", "Pewter"];
+      return ["Pale", "Ivory", "Silver", "Bone"];
+    }
+    const hue = (Math.atan2(B, A) * 180) / Math.PI;
+    const deg = (hue + 360) % 360;
+    if (deg < 35 || deg >= 345) return L < 40 ? ["Blood", "Wine", "Sanguine"] : ["Crimson", "Scarlet", "Ember"];
+    if (deg < 70) return L < 50 ? ["Umber", "Rust", "Bronze"] : ["Amber", "Copper", "Sunset"];
+    if (deg < 105) return L < 45 ? ["Ochre", "Tarnished-gold", "Olive"] : ["Gilded", "Golden", "Honeyed"];
+    if (deg < 190) return L < 45 ? ["Moss", "Fen", "Verdant"] : ["Jade", "Verdant", "Sage"];
+    if (deg < 290) return L < 38 ? ["Midnight", "Cobalt", "Abyssal"] : L > 68 ? ["Frost", "Glacial", "Azure"] : ["Azure", "Cobalt", "Starlit"];
+    return L < 40 ? ["Dusk", "Violet", "Plum"] : ["Amethyst", "Violet", "Rose"];
+  }
+
+  const NOUNS = ["Wanderer", "Knight", "Pilgrim", "Sentinel", "Herald", "Duelist", "Warden", "Exile", "Vagrant", "Champion", "Penitent", "Sellsword"];
+  const GAME_NOUNS = {
+    eldenring: ["Tarnished", "Knight", "Sorcerer"],
+    bloodborne: ["Hunter", "Hunter", "Vileblood"],
+    ds3: ["Ashen One", "Unkindled"],
+    ds1: ["Undead", "Chosen Undead"],
+    ds2: ["Bearer", "Drangleic Knight"],
+    demonssouls: ["Slayer", "Boletarian"],
+  };
+
+  function hashString(text) {
+    let hash = 2166136261;
+    for (let i = 0; i < text.length; i++) {
+      hash ^= text.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    return hash >>> 0;
+  }
+
+  /** A stable, palette-based name such as "The Gilded Wanderer". */
+  function suggestName(outfit, byKey, gameKey) {
+    const order = ["chest", "legs", "head", "hands", "main", "off"];
+    const lead = order.map((id) => outfit[id] && byKey.get(`${outfit[id].name}|${outfit[id].image}`)).find(Boolean);
+    if (!lead) return "";
+    const seed = hashString(Object.values(outfit).map((entry) => entry.name).sort().join("|"));
+    const adjectives = colourWords(lead.primaryColor);
+    const nouns = seed % 3 === 0 && GAME_NOUNS[gameKey] ? GAME_NOUNS[gameKey] : NOUNS;
+    const adjective = adjectives[seed % adjectives.length].replace("-", " ");
+    const noun = nouns[(seed >>> 8) % nouns.length];
+    return `The ${adjective} ${noun}`;
+  }
+
   /* ---------- DOM helpers ---------- */
 
   function h(tag, attrs, ...children) {
@@ -331,6 +504,11 @@
     arrowLeft: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
     shirt: '<path d="M9 4l-5 3 2 4 2-1v10h8V10l2 1 2-4-5-3c-.5 1.5-1.7 2.3-3 2.3S9.5 5.5 9 4z"/>',
     save: '<path d="M5 5h11l3 3v11H5z"/><path d="M8 5v5h7V5M8 19v-5h8v5"/>',
+    sparkle: '<path d="M12 3.5l1.6 4.4 4.4 1.6-4.4 1.6L12 15.5l-1.6-4.4L6 9.5l4.4-1.6z"/><path d="M18.5 15l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>',
+    dice: '<rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.1" fill="currentColor"/><circle cx="15" cy="15" r="1.1" fill="currentColor"/><circle cx="15" cy="9" r="1.1" fill="currentColor"/><circle cx="9" cy="15" r="1.1" fill="currentColor"/>',
+    undo: '<path d="M9 14L4.5 9.5 9 5"/><path d="M4.5 9.5H14a5.5 5.5 0 010 11h-3"/>',
+    lock: '<rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5"/>',
+    unlock: '<rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 016.8-1.2"/>',
     shuffle: '<path d="M4 7h3c4 0 6 10 10 10h3M4 17h3c1.5 0 2.7-1.4 3.7-3M14 9.3C15 8 16 7 17 7h3M18 4l2 3-2 3M18 14l2 3-2 3"/>',
   };
 
@@ -424,9 +602,12 @@
     normalizeHex,
     inkFor,
     iconUrl,
+    hdImage,
     loadCatalog,
     createOutfitStore,
     createPresetStore,
+    Stylist,
+    suggestName,
     sanitizeOutfit,
     h,
     icon,

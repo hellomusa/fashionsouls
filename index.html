@@ -18,8 +18,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="assets/css/site.css?v=2.1.0">
-  <script src="assets/js/theme.js?v=2.1.0"></script>
+  <link rel="stylesheet" href="assets/css/site.css?v=2.2.0">
+  <script src="assets/js/theme.js?v=2.2.0"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -41,14 +41,45 @@
 
   <main id="main" class="home">
     <section class="hero container">
-      <p class="eyebrow">Colour-matched fashion for FromSoftware games</p>
-      <h1 class="display">Find the colours<br>that belong together.</h1>
-      <p class="lede">Search 3,317 armour pieces and weapons by colour, build an outfit one piece at a time, and export it as an image.</p>
+      <div class="hero-copy">
+        <p class="eyebrow">Colour-matched fashion for FromSoftware games</p>
+        <h1 class="display hero-title">Find the colours that belong together.</h1>
+        <p class="lede">Search 3,318 armour pieces and weapons by colour, dress a figure one piece at a time, and export the look as an image.</p>
+
+        <div class="hero-start">
+          <p class="hero-start-label" id="startLabel">Start from a colour</p>
+          <div class="hero-swatches" id="heroSwatches" role="group" aria-labelledby="startLabel"></div>
+        </div>
+
+        <div class="hero-actions">
+          <a class="btn btn--primary" href="#games">Choose a game</a>
+          <button class="btn" type="button" id="heroSurprise">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.1" fill="currentColor"/><circle cx="15" cy="15" r="1.1" fill="currentColor"/><circle cx="15" cy="9" r="1.1" fill="currentColor"/><circle cx="9" cy="15" r="1.1" fill="currentColor"/></svg>
+            Surprise me
+          </button>
+        </div>
+      </div>
+
+      <figure class="showcase" id="showcase" aria-label="Example outfits">
+        <div class="showcase-stage" id="showcaseStage"></div>
+        <figcaption class="showcase-caption">
+          <div class="showcase-text">
+            <span class="showcase-game" id="showcaseGame"></span>
+            <span class="showcase-name" id="showcaseName"></span>
+          </div>
+          <div class="showcase-palette" id="showcasePalette"></div>
+        </figcaption>
+        <div class="showcase-controls">
+          <div class="showcase-dots" id="showcaseDots" role="tablist" aria-label="Choose an example"></div>
+          <a class="btn btn--quiet showcase-try" id="showcaseTry" href="#">Try this look</a>
+        </div>
+      </figure>
     </section>
 
-    <section class="container" aria-labelledby="games-title">
+    <section class="container" id="games" aria-labelledby="games-title">
       <div class="section-head">
         <h2 id="games-title" class="section-title">Choose a game</h2>
+        <p class="section-note" id="gamesNote" hidden></p>
       </div>
       <div class="game-grid">
         <a class="game-card" href="eldenring.html" style="--i:0">
@@ -57,7 +88,7 @@
           </div>
           <div class="game-meta">
             <h3>Elden Ring</h3>
-            <span>1,181 items</span>
+            <span>1,181 pieces</span>
           </div>
         </a>
         <a class="game-card" href="bloodborne.html" style="--i:1">
@@ -66,7 +97,7 @@
           </div>
           <div class="game-meta">
             <h3>Bloodborne</h3>
-            <span>180 items</span>
+            <span>180 pieces</span>
           </div>
         </a>
         <a class="game-card" href="demonssouls.html" style="--i:2">
@@ -75,7 +106,7 @@
           </div>
           <div class="game-meta">
             <h3>Demon&#x27;s Souls</h3>
-            <span>211 items</span>
+            <span>211 pieces</span>
           </div>
         </a>
         <a class="game-card" href="ds1.html" style="--i:3">
@@ -83,8 +114,8 @@
             <img src="resources/grid-images/dark-souls-grid_placeholder.webp" data-animated="resources/grid-images/dark-souls-grid.webp" alt="" width="250" height="375" loading="lazy" decoding="async">
           </div>
           <div class="game-meta">
-            <h3>Dark Souls Remastered</h3>
-            <span>443 items</span>
+            <h3>Dark Souls</h3>
+            <span>444 pieces</span>
           </div>
         </a>
         <a class="game-card" href="ds2.html" style="--i:4">
@@ -93,7 +124,7 @@
           </div>
           <div class="game-meta">
             <h3>Dark Souls II</h3>
-            <span>662 items</span>
+            <span>662 pieces</span>
           </div>
         </a>
         <a class="game-card" href="ds3.html" style="--i:5">
@@ -102,7 +133,7 @@
           </div>
           <div class="game-meta">
             <h3>Dark Souls III</h3>
-            <span>640 items</span>
+            <span>640 pieces</span>
           </div>
         </a>
       </div>
@@ -111,9 +142,9 @@
     <section class="container steps" aria-labelledby="how-title">
       <h2 id="how-title" class="section-title">How it works</h2>
       <ol class="step-list">
-        <li><span class="step-num">I</span><h3>Pick a colour</h3><p>Choose any colour, or click a swatch on an item you like. Items are ranked by how close their palette is.</p></li>
-        <li><span class="step-num">II</span><h3>Build the outfit</h3><p>Drag pieces onto your outfit, or press <kbd>+</kbd> on a card. Weapons and shields fill either hand.</p></li>
-        <li><span class="step-num">III</span><h3>Export it</h3><p>Name the look, save it as a preset, and download a clean image to share.</p></li>
+        <li><span class="step-num">I</span><h3>Pick a colour</h3><p>Choose any colour, or click a swatch under an item you like. Every piece is ranked by how close its palette is.</p></li>
+        <li><span class="step-num">II</span><h3>Dress the figure</h3><p>Press <kbd>+</kbd> on a card, or let <em>Complete the look</em> fill the gaps. Shuffle to explore, and lock the pieces you love.</p></li>
+        <li><span class="step-num">III</span><h3>Share it</h3><p>Name the look, save it as a preset, and export a lookbook card ready to post.</p></li>
       </ol>
     </section>
   </main>
@@ -126,7 +157,8 @@
     </div>
   </footer>
 
-  <script src="assets/js/core.js?v=2.1.0" defer></script>
-  <script src="assets/js/home.js?v=2.1.0" defer></script>
+  <script src="assets/js/core.js?v=2.2.0" defer></script>
+  <script src="assets/js/figure.js?v=2.2.0" defer></script>
+  <script src="assets/js/home.js?v=2.2.0" defer></script>
 </body>
 </html>

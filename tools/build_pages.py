@@ -10,7 +10,7 @@ import json
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ASSET_VERSION = "2.1.0"
+ASSET_VERSION = "2.2.0"
 
 BRAND = "Tincture"
 TAGLINE = "Colour-matched fashion for FromSoftware games"
@@ -165,22 +165,53 @@ def build_home():
             <img src="{cover}_placeholder.webp" data-animated="{cover}.webp" alt="" width="250" height="375" loading="{"eager" if i < 3 else "lazy"}" decoding="async">
           </div>
           <div class="game-meta">
-            <h3>{e(g["title"])}</h3>
-            <span>{item_count(g["key"]):,} items</span>
+            <h3>{e(g.get("short", g["title"]))}</h3>
+            <span>{item_count(g["key"]):,} pieces</span>
           </div>
         </a>""")
 
     body = f"""
   <main id="main" class="home">
     <section class="hero container">
-      <p class="eyebrow">{e(TAGLINE)}</p>
-      <h1 class="display">Find the colours<br>that belong together.</h1>
-      <p class="lede">Search {total:,} armour pieces and weapons by colour, build an outfit one piece at a time, and export it as an image.</p>
+      <div class="hero-copy">
+        <p class="eyebrow">{e(TAGLINE)}</p>
+        <h1 class="display hero-title">Find the colours that belong together.</h1>
+        <p class="lede">Search {total:,} armour pieces and weapons by colour, dress a figure one piece at a time, and export the look as an image.</p>
+
+        <div class="hero-start">
+          <p class="hero-start-label" id="startLabel">Start from a colour</p>
+          <div class="hero-swatches" id="heroSwatches" role="group" aria-labelledby="startLabel"></div>
+        </div>
+
+        <div class="hero-actions">
+          <a class="btn btn--primary" href="#games">Choose a game</a>
+          <button class="btn" type="button" id="heroSurprise">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.1" fill="currentColor"/><circle cx="15" cy="15" r="1.1" fill="currentColor"/><circle cx="15" cy="9" r="1.1" fill="currentColor"/><circle cx="9" cy="15" r="1.1" fill="currentColor"/></svg>
+            Surprise me
+          </button>
+        </div>
+      </div>
+
+      <figure class="showcase" id="showcase" aria-label="Example outfits">
+        <div class="showcase-stage" id="showcaseStage"></div>
+        <figcaption class="showcase-caption">
+          <div class="showcase-text">
+            <span class="showcase-game" id="showcaseGame"></span>
+            <span class="showcase-name" id="showcaseName"></span>
+          </div>
+          <div class="showcase-palette" id="showcasePalette"></div>
+        </figcaption>
+        <div class="showcase-controls">
+          <div class="showcase-dots" id="showcaseDots" role="tablist" aria-label="Choose an example"></div>
+          <a class="btn btn--quiet showcase-try" id="showcaseTry" href="#">Try this look</a>
+        </div>
+      </figure>
     </section>
 
-    <section class="container" aria-labelledby="games-title">
+    <section class="container" id="games" aria-labelledby="games-title">
       <div class="section-head">
         <h2 id="games-title" class="section-title">Choose a game</h2>
+        <p class="section-note" id="gamesNote" hidden></p>
       </div>
       <div class="game-grid">{"".join(cards)}
       </div>
@@ -189,9 +220,9 @@ def build_home():
     <section class="container steps" aria-labelledby="how-title">
       <h2 id="how-title" class="section-title">How it works</h2>
       <ol class="step-list">
-        <li><span class="step-num">I</span><h3>Pick a colour</h3><p>Choose any colour, or click a swatch on an item you like. Items are ranked by how close their palette is.</p></li>
-        <li><span class="step-num">II</span><h3>Build the outfit</h3><p>Drag pieces onto your outfit, or press <kbd>+</kbd> on a card. Weapons and shields fill either hand.</p></li>
-        <li><span class="step-num">III</span><h3>Export it</h3><p>Name the look, save it as a preset, and download a clean image to share.</p></li>
+        <li><span class="step-num">I</span><h3>Pick a colour</h3><p>Choose any colour, or click a swatch under an item you like. Every piece is ranked by how close its palette is.</p></li>
+        <li><span class="step-num">II</span><h3>Dress the figure</h3><p>Press <kbd>+</kbd> on a card, or let <em>Complete the look</em> fill the gaps. Shuffle to explore, and lock the pieces you love.</p></li>
+        <li><span class="step-num">III</span><h3>Share it</h3><p>Name the look, save it as a preset, and export a lookbook card ready to post.</p></li>
       </ol>
     </section>
   </main>
@@ -199,7 +230,7 @@ def build_home():
     write("index.html",
           head(f"{BRAND} — {TAGLINE}",
                f"Search armour and weapons from Elden Ring, Bloodborne, Demon's Souls and Dark Souls I–III by colour, then build and export a matching outfit.")
-          + header("home") + body + footer() + scripts("core", "home") + "\n</body>\n</html>\n")
+          + header("home") + body + footer() + scripts("core", "figure", "home") + "\n</body>\n</html>\n")
 
 
 # ---------------------------------------------------------------- Browse (one per game)
@@ -267,6 +298,17 @@ def build_browse(g):
           <p class="result-count" id="resultCount" aria-live="polite">{count:,} items</p>
         </div>
 
+        <aside class="intro" id="intro" hidden aria-label="How to use the wardrobe">
+          <ol class="intro-steps">
+            <li><span class="intro-num">1</span><span><strong>Pick a colour</strong> above, or click a swatch under any item.</span></li>
+            <li><span class="intro-num">2</span><span><strong>Press +</strong> to add pieces, or let <em>Surprise me</em> start one for you.</span></li>
+            <li><span class="intro-num">3</span><span><strong>Open your outfit</strong> to see it put together, then export it.</span></li>
+          </ol>
+          <button class="icon-btn icon-btn--sm" type="button" id="introClose" aria-label="Dismiss tips">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </aside>
+
         <div class="toolbar" role="search">
           <div class="search-field">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
@@ -310,6 +352,7 @@ def build_studio(g):
         <div class="studio-title">
           <p class="eyebrow">{e(g["title"])} · Outfit</p>
           <input class="outfit-name" id="outfitName" type="text" maxlength="60" placeholder="Untitled outfit" aria-label="Outfit name" autocomplete="off">
+          <p class="name-hint" id="nameHint" hidden>Suggested from the outfit's colours. Type to rename.</p>
         </div>
         <div class="studio-actions">
           <button class="btn" type="button" id="savePreset">Save preset</button>
@@ -320,6 +363,20 @@ def build_studio(g):
 
     <div class="studio-layout">
       <section class="stage-card" aria-label="Outfit preview">
+        <div class="stage-toolbar" role="toolbar" aria-label="Styling tools">
+          <button class="tool" type="button" id="toolComplete" title="Fill empty slots with the closest colour matches">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l1.6 4.4 4.4 1.6-4.4 1.6L12 15.5l-1.6-4.4L6 9.5l4.4-1.6z"/><path d="M18.5 15l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg>
+            <span>Complete the look</span>
+          </button>
+          <button class="tool" type="button" id="toolShuffle" title="Re-roll unlocked pieces in matching colours (S)">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.1" fill="currentColor"/><circle cx="15" cy="15" r="1.1" fill="currentColor"/><circle cx="15" cy="9" r="1.1" fill="currentColor"/><circle cx="9" cy="15" r="1.1" fill="currentColor"/></svg>
+            <span>Shuffle</span>
+          </button>
+          <span class="tool-spacer"></span>
+          <button class="tool tool--icon" type="button" id="toolUndo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4.5 9.5 9 5"/><path d="M4.5 9.5H14a5.5 5.5 0 010 11h-3"/></svg>
+          </button>
+        </div>
         <div class="stage" id="stage">
           <p class="stage-empty" id="stageEmpty">Add pieces to dress the figure. Click any part of it, or a slot on the right, to choose an item.</p>
           <div class="stage-tip" id="stageTip" hidden></div>
@@ -373,15 +430,27 @@ def build_about():
 
       <h2>Using the wardrobe</h2>
       <ul>
-        <li>Click a swatch under any item to search by that colour.</li>
-        <li>Click an item to see its palette and add it to your outfit, or press <kbd>+</kbd> on the card. On desktop you can also drag cards onto a slot.</li>
+        <li>Click a swatch under any item to search by that colour. In colour mode each card shows how close a match it is.</li>
+        <li>Click an item to see its palette, what pairs well with it, and a link to its wiki page. Press <kbd>+</kbd> on a card to add it to your outfit, or drag cards onto a slot.</li>
         <li>Click an empty slot in your outfit to show only items for that slot.</li>
-        <li>Press <kbd>/</kbd> to jump to the search box.</li>
+        <li>Press <kbd>/</kbd> to jump to the search box, and <kbd>Ctrl</kbd> <kbd>Z</kbd> to undo outfit changes.</li>
       </ul>
 
+      <h2>Styling tools</h2>
+      <ul>
+        <li><strong>Surprise me</strong> picks a random anchor piece and builds a whole outfit around its colours.</li>
+        <li><strong>Complete the look</strong> fills your empty slots with the closest colour matches to what you're already wearing.</li>
+        <li><strong>Shuffle</strong> re-rolls everything you haven't locked, staying within the outfit's palette. Lock the pieces you love with the padlock next to each slot. Press <kbd>S</kbd> on the outfit page to shuffle.</li>
+        <li>Unnamed outfits get a suggested name from their colours. Type your own any time.</li>
+      </ul>
+
+      <h2>The outfit figure</h2>
+      <p>The outfit page pieces the item icons together into a single dressed figure. Each icon is cut out of its rendered shadow, measured (where sleeves end, where the collar is, which way a gauntlet's fingers point, the long axis of a weapon) and placed on a figure about 1.8 m tall, with proportions tuned for each game. Click any part of the figure to swap that piece.</p>
+      <p>Each icon was rendered on its own from its own angle, so proportions are approximate and the occasional piece won't line up perfectly.</p>
+      <p>The figure uses high-resolution art: the original 1024 px and 512 px renders for Elden Ring and Dark Souls III, and AI-upscaled versions (Real-ESRGAN) of the other games' icons and newer Elden Ring items.</p>
+
       <h2>Outfits and presets</h2>
-      <p>Each game keeps its own outfit and presets, saved in your browser. Nothing is sent to a server. The outfit page pieces the item icons together into a single dressed figure. Click any part of it to swap that piece for a close colour match, then save presets or export the look as an image.</p>
-      <p>The figure is assembled from separate icons, each rendered from its own angle, so proportions are approximate and the occasional piece won't line up perfectly.</p>
+      <p>Each game keeps its own outfit and presets, saved in your browser. Nothing is sent to a server. Save a look as a preset to come back to it, or export it as a lookbook image ready to share.</p>
 
       <h2>Credits</h2>
       <p class="credits">{BRAND} is based on the open-source <a href="https://github.com/jadepilled/souls-fashion" rel="noopener">souls.fashion</a> project by psyopgirl, which provided the original item data and colour extraction, licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="noopener license">CC BY-NC 4.0</a>. This version has been modified and redesigned, and it is shared under the same license for non-commercial use.</p>

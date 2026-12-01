@@ -10153,15 +10153,15 @@
         "link": "https://eldenring.wiki.fextralife.com/Great+Stars"
     },
     {
-        "name": "Great \u00c9p\u00e9e",
-        "image": "Weapons/Great \u00c9p\u00e9e.webp",
+        "name": "Great Épée",
+        "image": "Weapons/Great Épée.webp",
         "primaryColor": "#5e5958",
         "secondaryColors": [
             "#50525b",
             "#505055"
         ],
         "type": "weapons",
-        "link": "https://eldenring.wiki.fextralife.com/Great+\u00c9p\u00e9e"
+        "link": "https://eldenring.wiki.fextralife.com/Great+Épée"
     },
     {
         "name": "Greataxe",
@@ -10780,15 +10780,15 @@
         "link": "https://eldenring.wiki.fextralife.com/Misbegotten+Shortbow"
     },
     {
-        "name": "Mis\u00e9ricorde",
-        "image": "Weapons/Mis\u00e9ricorde.webp",
+        "name": "Miséricorde",
+        "image": "Weapons/Miséricorde.webp",
         "primaryColor": "#677189",
         "secondaryColors": [
             "#5c5d64",
             "#515a6a"
         ],
         "type": "weapons",
-        "link": "https://eldenring.wiki.fextralife.com/Mis\u00e9ricorde"
+        "link": "https://eldenring.wiki.fextralife.com/Miséricorde"
     },
     {
         "name": "Mohgwyn's Sacred Spear",
@@ -11187,8 +11187,8 @@
         "link": "https://eldenring.wiki.fextralife.com/Rogier%27s+Rapier"
     },
     {
-        "name": "Rosus_ Axe",
-        "image": "Weapons/Rosus_ Axe.webp",
+        "name": "Rosus' Axe",
+        "image": "Weapons/Rosus' Axe.webp",
         "primaryColor": "#9d9b9b",
         "secondaryColors": [
             "#5c5a57",
@@ -11803,15 +11803,15 @@
         "link": "https://eldenring.wiki.fextralife.com/Urumi"
     },
     {
-        "name": "Varr\u00e9's Bouquet",
-        "image": "Weapons/Varr\u00e9's Bouquet.webp",
+        "name": "Varré's Bouquet",
+        "image": "Weapons/Varré's Bouquet.webp",
         "primaryColor": "#979ea5",
         "secondaryColors": [
             "#4a2117",
             "#6a5c5c"
         ],
         "type": "weapons",
-        "link": "https://eldenring.wiki.fextralife.com/Varr\u00e9%27s+Bouquet"
+        "link": "https://eldenring.wiki.fextralife.com/Varré%27s+Bouquet"
     },
     {
         "name": "Venomous Fang",

@@ -189,7 +189,9 @@
     const key = `${gameKey}|${entry.image}|${upright ? 1 : 0}`;
     if (cache.has(key)) return cache.get(key);
 
-    const promise = loadImage(T.iconUrl(gameKey, entry)).then((image) => {
+    const promise = loadImage(T.iconUrl(gameKey, entry, { hd: true }))
+      .catch(() => loadImage(T.iconUrl(gameKey, entry)))
+      .then((image) => {
       const W = image.naturalWidth;
       const H = image.naturalHeight;
       let source = makeCanvas(W, H);

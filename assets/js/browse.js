@@ -103,13 +103,18 @@
         (!query || item.name.toLowerCase().includes(query))
     );
 
+    state.match = new Map();
     if (state.colour) {
       const lab = T.hexToLab(state.colour);
       list = list
         .map((item) => ({ item, distance: T.itemDistance(lab, item, prefs.weight) }))
         .filter((entry) => entry.distance <= prefs.tolerance)
         .sort((a, b) => a.distance - b.distance)
-        .map((entry) => entry.item);
+        .map((entry) => {
+          // Friendly closeness score: 0 distance → 100%, 30 → 0%.
+          state.match.set(entry.item.id, Math.max(1, Math.round(100 - (entry.distance / 30) * 100)));
+          return entry.item;
+        });
     }
     return list;
   }
@@ -121,7 +126,15 @@
     if (!list.length) {
       el.grid.replaceChildren(emptyState());
     } else {
-      el.grid.replaceChildren(...list.map(cardFor));
+      el.grid.replaceChildren(
+        ...list.map((item) => {
+          const card = cardFor(item);
+          const score = state.match.get(item.id);
+          if (score) card.dataset.match = `${score}%`;
+          else delete card.dataset.match;
+          return card;
+        })
+      );
     }
 
     const total = state.items.length;
@@ -347,6 +360,13 @@
   });
 
   document.addEventListener("keydown", (event) => {
+    const tag = document.activeElement?.tagName;
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "z" && tag !== "INPUT" && !el.dialog.open) {
+      if (outfit.undo()) event.preventDefault();
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
     if (event.key !== "/" || event.metaKey || event.ctrlKey) return;
     const tag = document.activeElement?.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA" || el.dialog.open) return;
@@ -541,6 +561,14 @@
         : h("p", { class: "panel-hint" }, isTouch() ? "Tap + on an item to add it." : "Drag items here, or press + on a card."),
       h(
         "div",
+        { class: "panel-tools" },
+        count > 0 && count < T.SLOTS.length
+          ? h("button", { class: "tool", type: "button", dataset: { action: "complete" }, title: "Fill empty slots with the closest colour matches" }, icon("sparkle", 16), "Complete")
+          : null,
+        h("button", { class: "tool", type: "button", dataset: { action: "shuffle" }, title: count ? "Re-roll the outfit in matching colours" : "Build a random outfit that holds together" }, icon("dice", 16), count ? "Shuffle" : "Surprise me")
+      ),
+      h(
+        "div",
         { class: "panel-actions" },
         h("a", { class: `btn btn--primary btn--block${count ? "" : " is-disabled"}`, href: `${gameKey}-outfit.html`, "aria-disabled": count ? null : "true" }, "Open outfit"),
         count ? h("button", { class: "btn btn--text", type: "button", dataset: { action: "clear" } }, "Clear all") : null
@@ -575,11 +603,29 @@
       scrollToTop();
       return;
     }
+    if (event.target.closest("[data-action='complete']")) {
+      const before = outfit.count();
+      const next = T.Stylist.complete(state.items, outfit.get(), state.byKey);
+      if (next) {
+        outfit.replace(next);
+        const added = outfit.count() - before;
+        T.toast(`Added ${added} matching ${added === 1 ? "piece" : "pieces"}`);
+        undoable(() => outfit.undo());
+      }
+      return;
+    }
+    if (event.target.closest("[data-action='shuffle']")) {
+      const empty = outfit.count() === 0;
+      outfit.replace(T.Stylist.shuffle(state.items, outfit.get(), state.byKey, outfit.isLocked));
+      T.toast(empty ? "Here's an idea" : "Shuffled");
+      undoable(() => outfit.undo());
+      return;
+    }
     if (event.target.closest("[data-action='clear']")) {
       const previous = { ...outfit.get() };
       outfit.clear();
       T.toast("Outfit cleared");
-      undoable(() => outfit.replace(previous));
+      undoable(() => outfit.undo());
       return;
     }
     if (event.target.closest(".is-disabled")) {
@@ -679,7 +725,7 @@
       "div",
       { class: "item-dialog-inner" },
       h("button", { class: "icon-btn dialog-close", type: "button", "aria-label": "Close", onclick: () => el.dialog.close() }, icon("close")),
-      h("div", { class: "item-dialog-media" }, h("img", { src: T.iconUrl(gameKey, item), alt: item.name })),
+      h("div", { class: "item-dialog-media" }, T.hdImage(gameKey, item, { alt: item.name })),
       h(
         "div",
         { class: "item-dialog-body" },
@@ -769,6 +815,18 @@
   function scrollToTop() {
     const top = main.getBoundingClientRect().top + window.scrollY - 8;
     if (window.scrollY > top) window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+  }
+
+  /* ---------------- First-visit tips ---------------- */
+
+  const intro = document.getElementById("intro");
+  if (intro && !T.store.get("intro-dismissed", false)) {
+    intro.hidden = false;
+    document.getElementById("introClose").addEventListener("click", () => {
+      intro.classList.add("is-leaving");
+      T.store.set("intro-dismissed", true);
+      setTimeout(() => (intro.hidden = true), 220);
+    });
   }
 
   /* ---------------- Boot ---------------- */

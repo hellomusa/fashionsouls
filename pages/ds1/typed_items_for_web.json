@@ -2170,9 +2170,9 @@
         ]
     },
     {
-        "name": "Chester's Trousers",
+        "name": "Icon11_r3_c9",
         "type": "chest",
-        "image": "Legs/Chester's Trousers.webp",
+        "image": "Legs/Icon11_r3_c9.webp",
         "primaryColor": "#8a745d",
         "secondaryColors": [
             "#645a50",
@@ -4427,6 +4427,16 @@
         "secondaryColors": [
             "#a5a099",
             "#a39e98"
+        ]
+    },
+    {
+        "name": "Chester's Trousers",
+        "type": "legs",
+        "image": "Legs/Chester's Trousers.webp",
+        "primaryColor": "#322720",
+        "secondaryColors": [
+            "#5a4e42",
+            "#9f8d75"
         ]
     }
 ]

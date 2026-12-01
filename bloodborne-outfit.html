@@ -18,8 +18,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="assets/css/site.css?v=2.1.0">
-  <script src="assets/js/theme.js?v=2.1.0"></script>
+  <link rel="stylesheet" href="assets/css/site.css?v=2.2.0">
+  <script src="assets/js/theme.js?v=2.2.0"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -30,7 +30,7 @@
         <summary><span class="game-switch-label">Bloodborne</span>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </summary>
-        <div class="menu" role="menu"><a href="eldenring.html"><span>Elden Ring</span><span class="menu-meta">1,181</span></a><a href="bloodborne.html" aria-current="page"><span>Bloodborne</span><span class="menu-meta">180</span></a><a href="demonssouls.html"><span>Demon&#x27;s Souls</span><span class="menu-meta">211</span></a><a href="ds1.html"><span>Dark Souls Remastered</span><span class="menu-meta">443</span></a><a href="ds2.html"><span>Dark Souls II</span><span class="menu-meta">662</span></a><a href="ds3.html"><span>Dark Souls III</span><span class="menu-meta">640</span></a></div>
+        <div class="menu" role="menu"><a href="eldenring.html"><span>Elden Ring</span><span class="menu-meta">1,181</span></a><a href="bloodborne.html" aria-current="page"><span>Bloodborne</span><span class="menu-meta">180</span></a><a href="demonssouls.html"><span>Demon&#x27;s Souls</span><span class="menu-meta">211</span></a><a href="ds1.html"><span>Dark Souls Remastered</span><span class="menu-meta">444</span></a><a href="ds2.html"><span>Dark Souls II</span><span class="menu-meta">662</span></a><a href="ds3.html"><span>Dark Souls III</span><span class="menu-meta">640</span></a></div>
       </details>
       <nav class="site-nav" aria-label="Primary">
         <a href="index.html">Games</a>
@@ -55,6 +55,7 @@
         <div class="studio-title">
           <p class="eyebrow">Bloodborne · Outfit</p>
           <input class="outfit-name" id="outfitName" type="text" maxlength="60" placeholder="Untitled outfit" aria-label="Outfit name" autocomplete="off">
+          <p class="name-hint" id="nameHint" hidden>Suggested from the outfit's colours. Type to rename.</p>
         </div>
         <div class="studio-actions">
           <button class="btn" type="button" id="savePreset">Save preset</button>
@@ -65,6 +66,20 @@
 
     <div class="studio-layout">
       <section class="stage-card" aria-label="Outfit preview">
+        <div class="stage-toolbar" role="toolbar" aria-label="Styling tools">
+          <button class="tool" type="button" id="toolComplete" title="Fill empty slots with the closest colour matches">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l1.6 4.4 4.4 1.6-4.4 1.6L12 15.5l-1.6-4.4L6 9.5l4.4-1.6z"/><path d="M18.5 15l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg>
+            <span>Complete the look</span>
+          </button>
+          <button class="tool" type="button" id="toolShuffle" title="Re-roll unlocked pieces in matching colours (S)">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.1" fill="currentColor"/><circle cx="15" cy="15" r="1.1" fill="currentColor"/><circle cx="15" cy="9" r="1.1" fill="currentColor"/><circle cx="9" cy="15" r="1.1" fill="currentColor"/></svg>
+            <span>Shuffle</span>
+          </button>
+          <span class="tool-spacer"></span>
+          <button class="tool tool--icon" type="button" id="toolUndo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4.5 9.5 9 5"/><path d="M4.5 9.5H14a5.5 5.5 0 010 11h-3"/></svg>
+          </button>
+        </div>
         <div class="stage" id="stage">
           <p class="stage-empty" id="stageEmpty">Add pieces to dress the figure. Click any part of it, or a slot on the right, to choose an item.</p>
           <div class="stage-tip" id="stageTip" hidden></div>
@@ -100,8 +115,8 @@
     </div>
   </footer>
 
-  <script src="assets/js/core.js?v=2.1.0" defer></script>
-  <script src="assets/js/figure.js?v=2.1.0" defer></script>
-  <script src="assets/js/studio.js?v=2.1.0" defer></script>
+  <script src="assets/js/core.js?v=2.2.0" defer></script>
+  <script src="assets/js/figure.js?v=2.2.0" defer></script>
+  <script src="assets/js/studio.js?v=2.2.0" defer></script>
 </body>
 </html>

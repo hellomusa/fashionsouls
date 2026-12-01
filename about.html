@@ -18,8 +18,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="assets/css/site.css?v=2.1.0">
-  <script src="assets/js/theme.js?v=2.1.0"></script>
+  <link rel="stylesheet" href="assets/css/site.css?v=2.2.0">
+  <script src="assets/js/theme.js?v=2.2.0"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -55,15 +55,27 @@
 
       <h2>Using the wardrobe</h2>
       <ul>
-        <li>Click a swatch under any item to search by that colour.</li>
-        <li>Click an item to see its palette and add it to your outfit, or press <kbd>+</kbd> on the card. On desktop you can also drag cards onto a slot.</li>
+        <li>Click a swatch under any item to search by that colour. In colour mode each card shows how close a match it is.</li>
+        <li>Click an item to see its palette, what pairs well with it, and a link to its wiki page. Press <kbd>+</kbd> on a card to add it to your outfit, or drag cards onto a slot.</li>
         <li>Click an empty slot in your outfit to show only items for that slot.</li>
-        <li>Press <kbd>/</kbd> to jump to the search box.</li>
+        <li>Press <kbd>/</kbd> to jump to the search box, and <kbd>Ctrl</kbd> <kbd>Z</kbd> to undo outfit changes.</li>
       </ul>
 
+      <h2>Styling tools</h2>
+      <ul>
+        <li><strong>Surprise me</strong> picks a random anchor piece and builds a whole outfit around its colours.</li>
+        <li><strong>Complete the look</strong> fills your empty slots with the closest colour matches to what you're already wearing.</li>
+        <li><strong>Shuffle</strong> re-rolls everything you haven't locked, staying within the outfit's palette. Lock the pieces you love with the padlock next to each slot. Press <kbd>S</kbd> on the outfit page to shuffle.</li>
+        <li>Unnamed outfits get a suggested name from their colours. Type your own any time.</li>
+      </ul>
+
+      <h2>The outfit figure</h2>
+      <p>The outfit page pieces the item icons together into a single dressed figure. Each icon is cut out of its rendered shadow, measured (where sleeves end, where the collar is, which way a gauntlet's fingers point, the long axis of a weapon) and placed on a figure about 1.8 m tall, with proportions tuned for each game. Click any part of the figure to swap that piece.</p>
+      <p>Each icon was rendered on its own from its own angle, so proportions are approximate and the occasional piece won't line up perfectly.</p>
+      <p>The figure uses high-resolution art: the original 1024 px and 512 px renders for Elden Ring and Dark Souls III, and AI-upscaled versions (Real-ESRGAN) of the other games' icons and newer Elden Ring items.</p>
+
       <h2>Outfits and presets</h2>
-      <p>Each game keeps its own outfit and presets, saved in your browser. Nothing is sent to a server. The outfit page pieces the item icons together into a single dressed figure. Click any part of it to swap that piece for a close colour match, then save presets or export the look as an image.</p>
-      <p>The figure is assembled from separate icons, each rendered from its own angle, so proportions are approximate and the occasional piece won't line up perfectly.</p>
+      <p>Each game keeps its own outfit and presets, saved in your browser. Nothing is sent to a server. Save a look as a preset to come back to it, or export it as a lookbook image ready to share.</p>
 
       <h2>Credits</h2>
       <p class="credits">Tincture is based on the open-source <a href="https://github.com/jadepilled/souls-fashion" rel="noopener">souls.fashion</a> project by psyopgirl, which provided the original item data and colour extraction, licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="noopener license">CC BY-NC 4.0</a>. This version has been modified and redesigned, and it is shared under the same license for non-commercial use.</p>
@@ -78,6 +90,6 @@
     </div>
   </footer>
 
-  <script src="assets/js/core.js?v=2.1.0" defer></script>
+  <script src="assets/js/core.js?v=2.2.0" defer></script>
 </body>
 </html>
