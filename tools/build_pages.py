@@ -10,7 +10,7 @@ import json
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ASSET_VERSION = "2.5.0"
+ASSET_VERSION = "3.0.0"
 
 BRAND = "Tincture"
 TAGLINE = "Colour-matched fashion for FromSoftware games"
@@ -165,64 +165,87 @@ def build_home():
             <img src="{cover}_placeholder.webp" data-animated="{cover}.webp" alt="" width="250" height="375" loading="{"eager" if i < 3 else "lazy"}" decoding="async">
           </div>
           <div class="game-meta">
-            <h3>{e(g.get("short", g["title"]))}</h3>
-            <span>{item_count(g["key"]):,} pieces</span>
+            <h3 class="game-name">{e(g.get("short", g["title"]))}</h3>
+            <span class="game-count">{item_count(g["key"]):,} pieces</span>
           </div>
         </a>""")
 
     body = f"""
   <main id="main" class="home">
-    <section class="hero container">
+    <section class="hero container" aria-labelledby="hero-title">
       <div class="hero-copy">
         <p class="eyebrow">Fashion is the true endgame</p>
-        <h1 class="display hero-title">Find your colours.</h1>
-        <p class="lede">Every armour piece and weapon from six FromSoftware games, {total:,} in all, sorted by colour. Pick a hue, try things on, keep what fits.</p>
-
-        <div class="hero-start">
-          <p class="hero-start-label" id="startLabel">Begin with a colour</p>
-          <div class="hero-swatches" id="heroSwatches" role="group" aria-labelledby="startLabel"></div>
-        </div>
-
+        <h1 id="hero-title" class="display">Find your colours.</h1>
+        <p class="lede">Every armour piece and weapon from six FromSoftware games, sorted by colour.</p>
         <div class="hero-actions">
-          <a class="btn btn--primary" href="#games">Choose a game</a>
-          <button class="btn" type="button" id="heroSurprise">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.1" fill="currentColor"/><circle cx="15" cy="15" r="1.1" fill="currentColor"/><circle cx="15" cy="9" r="1.1" fill="currentColor"/><circle cx="9" cy="15" r="1.1" fill="currentColor"/></svg>
-            Surprise me
-          </button>
+          <a class="btn btn--primary btn--lg" href="#games">Choose a game</a>
+          <button class="btn btn--lg" type="button" id="heroSurprise">Surprise me</button>
         </div>
+        <ul class="hero-facts" aria-label="At a glance">
+          <li>{total:,} pieces</li>
+          <li>6 games</li>
+          <li>No account</li>
+        </ul>
       </div>
 
       <figure class="showcase" id="showcase" aria-label="Example outfits">
         <div class="showcase-stage" id="showcaseStage" data-embers="14"></div>
         <figcaption class="showcase-caption">
           <div class="showcase-text">
-            <span class="showcase-game" id="showcaseGame"></span>
+            <span class="label" id="showcaseGame"></span>
             <span class="showcase-name" id="showcaseName"></span>
           </div>
-          <div class="showcase-palette" id="showcasePalette"></div>
+          <div class="showcase-nav">
+            <button class="icon-btn" type="button" id="showcasePrev" aria-label="Previous look">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+            </button>
+            <span class="showcase-count" id="showcaseCount" aria-live="polite"></span>
+            <button class="icon-btn" type="button" id="showcaseNext" aria-label="Next look">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
         </figcaption>
-        <div class="showcase-controls">
-          <div class="showcase-dots" id="showcaseDots" role="tablist" aria-label="Choose an example"></div>
-          <a class="btn btn--quiet showcase-try" id="showcaseTry" href="#">Wear this</a>
+        <div class="showcase-foot">
+          <div class="showcase-palette" id="showcasePalette" aria-label="Palette"></div>
+          <a class="text-link" id="showcaseTry" href="#">Wear this look</a>
         </div>
       </figure>
     </section>
 
-    <section class="container" id="games" aria-labelledby="games-title">
-      <div class="section-head">
-        <h2 id="games-title" class="section-title">Choose a game</h2>
-        <p class="section-note" id="gamesNote" hidden></p>
-      </div>
+    <section class="section container" id="colours" aria-labelledby="colours-title">
+      <header class="section-head">
+        <div>
+          <p class="eyebrow">Sorted by colour</p>
+          <h2 id="colours-title" class="section-title">Pick a colour. See what matches.</h2>
+        </div>
+        <div class="tincture-tabs" id="tinctureTabs" role="tablist" aria-label="Colours"></div>
+      </header>
+      <div class="match-grid" id="matchGrid" aria-live="polite"></div>
+    </section>
+
+    <section class="section container" id="games" aria-labelledby="games-title">
+      <header class="section-head">
+        <div>
+          <p class="eyebrow">Six games</p>
+          <h2 id="games-title" class="section-title">Choose a game</h2>
+        </div>
+        <p class="section-aside" id="gamesNote">{total:,} pieces in all</p>
+      </header>
       <div class="game-grid">{"".join(cards)}
       </div>
     </section>
 
-    <section class="container steps" aria-labelledby="how-title">
-      <h2 id="how-title" class="section-title">How it works</h2>
-      <ol class="step-list">
+    <section class="section container" aria-labelledby="how-title">
+      <header class="section-head">
+        <div>
+          <p class="eyebrow">How it works</p>
+          <h2 id="how-title" class="section-title">Three steps to a look</h2>
+        </div>
+      </header>
+      <ol class="steps">
         <li><span class="step-num">I</span><h3>Pick a colour</h3><p>Choose a hue, or take one from any piece you like. Everything is ranked by how close it comes.</p></li>
         <li><span class="step-num">II</span><h3>Try it on</h3><p>Add pieces one by one, or let the rest fall into place. Shuffle whatever you haven't locked.</p></li>
-        <li><span class="step-num">III</span><h3>Keep it</h3><p>Name the look, save it, and export a card to share.</p></li>
+        <li><span class="step-num">III</span><h3>Keep it</h3><p>Name the look, save it, export a card to share, and see where to find each piece.</p></li>
       </ol>
     </section>
   </main>

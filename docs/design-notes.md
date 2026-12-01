@@ -36,11 +36,40 @@ Dark is the default and the intended experience. Light ("ash") is parchment by d
 
 | Role | Font | Notes |
 |---|---|---|
-| Display, titles, item names in dialogs | Cormorant Garamond 500 | large, light weight, slightly tight tracking |
-| Labels, nav, buttons, tabs, slots, notifications | Cormorant SC 600 | true small caps with 0.04–0.07em tracking; **never** `text-transform: uppercase` |
-| Body, inputs, card names, numbers | EB Garamond 400/500 | 16.5px base; `lining-nums` (plus `tabular-nums` for counts and hex codes) |
+| Display, titles, item names in dialogs | Cormorant Garamond 500 | large, slightly tight tracking |
+| Labels, nav, buttons, tabs, slots, notifications | Cormorant SC 600 | true small caps, `--track-caps`; **never** `text-transform: uppercase` |
+| Body, inputs, card names, numbers | EB Garamond 400/500 | `lining-nums`, plus `tabular-nums` for counts and hex codes |
 
-Small caps carry most of the "menu" feeling, so use them for anything that names a thing, and body text for anything that describes it.
+Small caps carry most of the "menu" feeling: use them for anything that *names* a thing, and body text for anything that *describes* it.
+
+### Scale
+
+Eight sizes, no others. Pick by role, not by eye.
+
+| Token | Size | Role |
+|---|---|---|
+| `--t-xs` | 13 | fine print, counts, game names under matches |
+| `--t-sm` | 15 | labels, captions, secondary text, card names |
+| `--t-base` | 17 | body, controls, nav |
+| `--t-md` | 20 | lede, notifications |
+| `--t-lg` | 24 | small headings (steps, showcase name, brand) |
+| `--t-xl` | 32 | section, dialog and prose headings |
+| `--t-2xl` | 36–48 (fluid) | page titles, outfit name |
+| `--t-3xl` | 44–76 (fluid) | the one display line on a page |
+
+Line heights: `--lh-tight` 1.04 (display), `--lh-heading` 1.2, `--lh-ui` 1.3 (names in cards and lists), `--lh-text` 1.5 (short secondary text), `--lh-body` 1.6. Tracking: `--track-caps`, `--track-display`, `--track-code` (hex codes). Running text is capped at `--measure` (34em, about 65 characters).
+
+## Layout
+
+- **Spacing** is a 4-point base on an 8-point rhythm: `--s-1` 4 to `--s-10` 128. Use the tokens; raw pixels are only allowed for hairline offsets (1–3 px).
+- **Grid:** pages sit in a 1200 px container (1440 wide, 720 narrow) with a fluid gutter of 20–48 px. The home hero is a 12-column grid: copy over columns 1–5, showcase over 7–12.
+- **Sections** share one header pattern: small-caps eyebrow, a `--t-xl` title, an optional aside on the right, then a fading hairline. Sections are separated by `--s-10`.
+- **Controls** come in three heights only: `--h-sm` 32 (tools, segmented, small icon buttons), `--h-md` 40 (buttons, fields, tabs), `--h-lg` 48 (hero actions, mobile outfit bar). Everything in a toolbar shares one height.
+- **Radii:** `--r-sm` 2 px for controls, `--r-md` 4 px for panels, cards and dialogs. Lozenges use 1 px.
+
+### Audit
+
+Before the rebuild the stylesheet had 28 font sizes, 8 letter-spacings, 13 line heights, 21 radii and 30 ad-hoc spacing values. After: 9 sizes (the scale plus `0` for an icon-only label), 4 tracking values, 5 line heights, 5 radii and 10 spacing tokens. Keep it that way: before adding a value, use a token or add one here.
 
 ## Motifs
 
@@ -70,6 +99,7 @@ Plain and short, with the occasional in-world word where it lands naturally. Nev
 |---|---|
 | Home eyebrow | Fashion is the true endgame |
 | Home headline | Find your colours. |
+| Home sections | Pick a colour. See what matches. · Choose a game · Three steps to a look |
 | Loading | Kindling… |
 | No results | Only ash here. / Nothing burns close to this colour. |
 | Item actions | Try on · Take off · Wiki |
@@ -95,4 +125,4 @@ Guidelines:
 
 ## Checking changes
 
-Screenshot both themes, desktop and mobile, on all four page types (home, wardrobe, outfit, about) plus the 404 and an exported card. Ask of each change: is the armour easier to see? Is there less on the screen than before?
+Screenshot both themes, desktop and mobile, on all four page types (home, wardrobe, outfit, about) plus the 404 and an exported card. Full-page screenshots paint the fixed firelight only over the first screenful; that band is an artifact, not a bug. Ask of each change: is the armour easier to see? Is there less on the screen than before?
