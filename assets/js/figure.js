@@ -555,6 +555,12 @@
       add("head", p, (-p.w * s) / 2, top, s);
     }
 
+    // Arms: chest icons are posed with arms angled out and down, but many
+    // sleeves stop at the elbow or the shoulder. Follow each arm from the
+    // shoulder through its sleeve end, so hands land at arm's length instead
+    // of wherever the sleeve happens to stop.
+    const arms = sleeves && armsFrom(sleeves, cfg);
+
     if (pieces.hands) {
       const p = pieces.hands;
       const base = sizePiece("hands", p, "hands", cfg).s;
@@ -573,7 +579,19 @@
         // Fingers should point away from the body.
         const mirror = side < 0 ? p.fingerDir > 0 : p.fingerDir < 0;
         const cuffX = (mirror ? p.w - p.cuff.x : p.cuff.x) * s;
-        const tip = sleeves ? (side < 0 ? sleeves.left : sleeves.right) : { x: side * 0.27, y: 1.0 };
+        let tip = sleeves ? (side < 0 ? sleeves.left : sleeves.right) : { x: side * 0.27, y: 1.0 };
+        if (arms) {
+          // Fingertips at arm's length: a short glove moves down the arm, an
+          // elbow-length gauntlet already reaches and stays at the sleeve.
+          const arm = side < 0 ? arms.left : arms.right;
+          // Glove length from cuff to fingertips, however the icon is angled.
+          const below = Math.hypot(p.h - p.cuff.y, p.w * 0.5) * s;
+          const extend = Math.max(0, ARM.fingertips - below - arm.reach);
+          tip = { x: tip.x + arm.ux * extend, y: tip.y + arm.uy * extend };
+          arm.to = { x: tip.x, y: tip.y };
+          // The bare forearm is as thick as the glove's cuff opening.
+          if (p.cuffWidth > 0) arm.radius = clamp(p.cuffWidth * s * 0.32, 0.026, 0.05);
+        }
         const anchorX = tip.x - side * 0.025;
         add("hands", p, anchorX - cuffX, tip.y + p.cuff.y * s + 0.015, s, mirror);
       }
@@ -584,7 +602,31 @@
     layers.sort((a, b) => order[a.slot] - order[b.slot]);
     // Sparse hand pieces (bracelets, cuffs, wraps) leave the hand showing.
     const bareHands = Boolean(pieces.hands && pieces.hands.fill < 0.3);
-    return { gameKey, layers, sleeves, collar, hat, bareHands, shortLegs, outfit, cfg };
+    return { gameKey, layers, sleeves, arms, collar, hat, bareHands, shortLegs, outfit, cfg };
+  }
+
+  /* Arm geometry (metres). The shoulder joint sits a little below and inside
+     the top of the chest piece; the wrist is ARM.wrist from it and the
+     fingertips ARM.fingertips, measured along the arm. */
+  const ARM = { shoulderX: 0.19, shoulderDrop: 0.08, wrist: 0.5, fingertips: 0.68, minAngle: 12, maxAngle: 50, angle: 25 };
+
+  function armsFrom(sleeves, cfg) {
+    const side = (tip, sign) => {
+      const shoulder = { x: sign * ARM.shoulderX, y: cfg.shoulder - ARM.shoulderDrop };
+      const dx = (tip.x - shoulder.x) * sign;
+      const dy = shoulder.y - tip.y;
+      const reach = Math.hypot(dx, dy);
+      // The arm's angle from hanging straight down, kept to a plausible pose.
+      let angle = (Math.atan2(dx, dy) * 180) / Math.PI;
+      if (dy <= 0 || !Number.isFinite(angle)) angle = ARM.angle;
+      angle = clamp(angle, ARM.minAngle, ARM.maxAngle);
+      const rad = (angle * Math.PI) / 180;
+      const ux = sign * Math.sin(rad);
+      const uy = -Math.cos(rad);
+      const radius = clamp((tip.thick || 0.08) * 0.32, 0.026, 0.042);
+      return { from: { x: tip.x, y: tip.y }, to: null, ux, uy, reach, radius };
+    };
+    return { left: side(sleeves.left, -1), right: side(sleeves.right, 1) };
   }
 
   /* ---------------- Painting ---------------- */
@@ -665,8 +707,25 @@
         roundedLimb(ctx, 0.22, 1.4, 0.27, 0.98, 0.04, 0.032);
       });
     }
-    if (!has("hands") || scene.bareHands) {
-      const tips = scene.sleeves || { left: { x: -0.27, y: 0.98 }, right: { x: 0.27, y: 0.98 } };
+    const bare = !has("hands") || scene.bareHands;
+    if (scene.arms) {
+      // Bare forearms between a short sleeve and the hand.
+      for (const arm of [scene.arms.left, scene.arms.right]) {
+        let to = arm.to;
+        if (bare) {
+          const extend = Math.max(0, ARM.wrist - arm.reach);
+          to = { x: arm.from.x + arm.ux * extend, y: arm.from.y + arm.uy * extend };
+        }
+        if (to && Math.hypot(to.x - arm.from.x, to.y - arm.from.y) > 0.02) {
+          shape(() => roundedLimb(ctx, arm.from.x, arm.from.y, to.x, to.y, arm.radius, arm.radius * 0.8));
+        }
+        if (bare) {
+          const tilt = Math.atan2(arm.ux, -arm.uy);
+          shape(() => ctx.ellipse(to.x + arm.ux * 0.06, to.y + arm.uy * 0.06, 0.035, 0.06, -tilt, 0, Math.PI * 2));
+        }
+      }
+    } else if (bare) {
+      const tips = { left: { x: -0.27, y: 0.98 }, right: { x: 0.27, y: 0.98 } };
       shape(() => {
         ctx.ellipse(tips.left.x + 0.01, tips.left.y - 0.06, 0.035, 0.06, 0.1, 0, Math.PI * 2);
         ctx.moveTo(tips.right.x - 0.01 + 0.035, tips.right.y - 0.06);
@@ -829,8 +888,14 @@
     const worn = new Set(scene.layers.map((layer) => layer.slot));
     const empty = (slot) => !worn.has(slot) && { slot, name: null, empty: true };
     const ax = Math.abs(mx);
-    const tips = scene.sleeves || { left: { x: -0.27, y: 0.98 }, right: { x: 0.27, y: 0.98 } };
-    const nearHand = [tips.left, tips.right].some((tip) => Math.hypot(mx - tip.x, my - (tip.y - 0.06)) < 0.09);
+    const hand = (arm) => {
+      const extend = Math.max(0, ARM.wrist - arm.reach) + 0.06;
+      return { x: arm.from.x + arm.ux * extend, y: arm.from.y + arm.uy * extend };
+    };
+    const hands = scene.arms
+      ? [hand(scene.arms.left), hand(scene.arms.right)]
+      : [{ x: -0.27, y: 0.92 }, { x: 0.27, y: 0.92 }];
+    const nearHand = hands.some((point) => Math.hypot(mx - point.x, my - point.y) < 0.09);
     if (nearHand) return empty("hands") || null;
     if (my > 1.5 && my < 1.78 && ax < 0.12) return empty("head") || null;
     if (my > 0.88 && my <= 1.5 && ax < 0.3) return empty("chest") || null;

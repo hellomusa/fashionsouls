@@ -128,6 +128,12 @@ Every other head piece **replaces** the head. Its mass is capped at half the che
 
 Main hand on the figure's right (the viewer's left), off hand on the other side, 0.6 m from the centre, standing on the floor. Bloodborne's off-hand "shields" are firearms, so they use the compact or weapon rule.
 
+### Arms and hands (`ARM`, `armsFrom`)
+
+Chest icons are posed with the arms angled out and down, and the arms are part of the chest image. Where a sleeve reaches the wrist (most full sets, Bloodborne coats), the gauntlet hangs from the sleeve end as before. But sleeve ends land anywhere from 0.81 m to 1.29 m on the 1.8 m figure: short sleeves, pauldrons and sleeveless armour stop at the elbow or the shoulder, and a glove hung there put the hand at the ribs.
+
+So each arm is followed from the shoulder joint (0.19 m out, 0.08 m below the top of the chest piece) through its sleeve end, at an angle kept between 12° and 50° from vertical. The gauntlet's fingertips are placed 0.68 m along that line: a short glove moves down the arm; an elbow-length gauntlet already reaches and stays at the sleeve. Glove length is measured cuff to fingertips, whatever the icon's angle (`hypot(h − cuff, w/2)`). The gap between sleeve and glove is filled with a bare mannequin forearm as thick as the glove's cuff. With no gauntlet, the mannequin's forearm runs to the wrist (0.5 m) and the bare hand sits below it.
+
 ### Per-game tuning (`GAME_TUNING`)
 
 | Game | Changes | Why |
@@ -254,6 +260,7 @@ There are also 7 duplicate Elden Ring icon files (`… (Altered)_().webp`, `… 
 8. **Short legs hang from the waist; waist gaps close.**
 9. **Fragment removal**, which fixed the upscaler's sharpened shadow outlines and with them most floating pieces.
 10. **Proportion audit and relational caps.** Gloves were too big on wide-sleeved robes: the sleeve rule dropped to 70% with a 1.35× cap and a final hand band; helms are capped at half the chest's mass; Dark Souls II heads trimmed 8%.
+11. **Hands at arm's length.** Gauntlets followed the sleeve end even when it stopped at the elbow or the shoulder (Catarina, Havel's, Red-Eye Knight), putting hands at the ribs. Arms are now followed from the shoulder to a fixed reach, with a bare forearm in any gap. Sizes are unchanged (hand/head p99 0.97).
 
 ## Known limits and ideas
 
