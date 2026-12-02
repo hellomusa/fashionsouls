@@ -174,7 +174,7 @@ Mirroring can't fix that, because it flips the fingers too. Instead, for games f
 
 | Game | Changes | Why |
 |---|---|---|
-| Elden Ring | chest 0.84, left-hand gauntlets, hand angle 42°, align body | chest icons include more skirt; gloves drawn as left hands |
+| Elden Ring | chest 0.84, left-hand gauntlets, hand angle 30°, align body | chest icons include more skirt; gloves drawn as left hands |
 | Bloodborne | chest 1.02, shoulder 1.52, legs 1.0, left-hand gauntlets, hand angle 40° | coats run to the knee; icons are tightly cropped; gloves drawn as left hands |
 | Demon's Souls | chest 0.84, hands mass × 0.9, hand angle 40° | gauntlet icons are chunky |
 | Dark Souls | chest 0.76, hand angle 23° | chest icons stop at the waist |
