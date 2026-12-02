@@ -730,7 +730,7 @@
     const colours = T.Figure.themeColours();
     const serif = '"Cormorant Garamond", Georgia, serif';
     const sans = '"EB Garamond", Georgia, serif';
-    const caps = '"Cormorant SC", Georgia, serif';
+    const caps = sans;
     await Promise.all([
       document.fonts.load(`500 72px ${serif}`),
       document.fonts.load(`400 20px ${sans}`),

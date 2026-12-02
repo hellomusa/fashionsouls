@@ -707,7 +707,7 @@
       ),
       preview,
       h("ul", { class: "slot-list" }, slots),
-      ...(count ? [] : [h("p", { class: "panel-hint" }, isTouch() ? "Tap + on a piece to try it on." : "Press + on a piece, or drag it here.")]),
+      ...(count ? [] : [h("p", { class: "panel-hint" }, isTouch() ? "Tap + on any piece to put it on." : "Press + on any piece to put it on, or drag it here.")]),
       h(
         "div",
         { class: "panel-tools" },

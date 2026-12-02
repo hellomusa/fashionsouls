@@ -10,7 +10,7 @@ import json
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ASSET_VERSION = "4.8.0"
+ASSET_VERSION = "4.9.0"
 
 BRAND = "Fashion Souls"
 TAGLINE = "Colour-matched armour for Elden Ring, Dark Souls and Bloodborne"
@@ -20,17 +20,17 @@ SITE_URL = "http://www.hellomusa.com/fashionsouls/"
 
 GAMES = [
     {"key": "eldenring", "title": "Elden Ring", "cover": "elden-ring",
-     "blurb": "Find armour and weapons in matching colours for your Tarnished, from Limgrave to the Haligtree."},
+     "blurb": "Dress your Tarnished in any armour and weapon, from Limgrave to the Haligtree."},
     {"key": "bloodborne", "title": "Bloodborne", "cover": "bloodborne",
-     "blurb": "Put together a hunter's look in coordinated colours, attire, trick weapons and firearms included."},
+     "blurb": "Put together a hunter's look, attire, trick weapons and firearms included."},
     {"key": "demonssouls", "title": "Demon's Souls", "cover": "demons-souls",
-     "blurb": "Find armour and weapons in matching colours for your journey through Boletaria."},
+     "blurb": "Dress for your journey through Boletaria in any armour and weapon."},
     {"key": "ds1", "title": "Dark Souls Remastered", "short": "Dark Souls", "cover": "dark-souls",
-     "blurb": "Find armour and weapons in matching colours for your Chosen Undead in Lordran."},
+     "blurb": "Dress your Chosen Undead in any armour and weapon from Lordran."},
     {"key": "ds2", "title": "Dark Souls II", "cover": "dark-souls-2",
-     "blurb": "Find armour and weapons in matching colours for your Bearer of the Curse in Drangleic."},
+     "blurb": "Dress your Bearer of the Curse in any armour and weapon from Drangleic."},
     {"key": "ds3", "title": "Dark Souls III", "cover": "dark-souls-3",
-     "blurb": "Find armour and weapons in matching colours for your Ashen One in Lothric."},
+     "blurb": "Dress your Ashen One in any armour and weapon from Lothric."},
 ]
 
 MARK_SVG = (
@@ -84,7 +84,7 @@ def head(title, description, extra=""):
   <link rel="manifest" href="site.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Cormorant+SC:wght@600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap">
   <link rel="stylesheet" href="assets/css/site.css?v={ASSET_VERSION}">
   <script src="assets/js/theme.js?v={ASSET_VERSION}"></script>{extra}
 </head>
@@ -182,14 +182,9 @@ def build_home():
   <main id="main" class="home">
     <section class="hero container" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="eyebrow">Elden Ring · Dark Souls · Bloodborne</p>
-        <h1 id="hero-title" class="display">Find armour that matches.</h1>
-        <p class="lede">Pick a colour and see every helm, robe and blade that fits it. Try the look on, then share it.</p>
-        <nav class="hero-games" aria-labelledby="hero-games-label">
-          <p class="label" id="hero-games-label">Choose a game</p>
-          <ul>{"".join(f'<li><a class="btn" href="{g["key"]}.html">{e(g.get("short", g["title"]))}</a></li>' for g in GAMES)}</ul>
-        </nav>
-        <p class="hero-alt">or <button class="text-link" type="button" id="heroSurprise">surprise me</button></p>
+        <h1 id="hero-title" class="display">Build your look.</h1>
+        <p class="lede">Every helm, armour and weapon from six FromSoftware games. Try pieces on, mix sets, and share the outfit.</p>
+        <p class="hero-alt">Not sure where to start? <button class="text-link" type="button" id="heroSurprise">Surprise me</button></p>
         <p class="hero-facts">{total:,} pieces · free · no account</p>
       </div>
 
@@ -199,6 +194,7 @@ def build_home():
           <div class="showcase-text">
             <span class="label" id="showcaseGame"></span>
             <span class="showcase-name" id="showcaseName"></span>
+            <a class="text-link showcase-try" id="showcaseTry" href="#">Wear this look</a>
           </div>
           <div class="showcase-nav">
             <button class="icon-btn" type="button" id="showcasePrev" aria-label="Previous look">
@@ -210,53 +206,19 @@ def build_home():
             </button>
           </div>
         </figcaption>
-        <div class="showcase-foot">
-          <a class="text-link" id="showcaseTry" href="#">Wear this look</a>
-        </div>
       </figure>
-    </section>
 
-    <section class="section container" id="colours" aria-labelledby="colours-title">
-      <header class="section-head">
-        <div>
-          <p class="eyebrow">Sorted by colour</p>
-          <h2 id="colours-title" class="section-title">Pick a colour. See what matches.</h2>
+      <nav class="home-games" id="games" aria-labelledby="games-title">
+        <h2 id="games-title" class="home-games-title">Choose a game</h2>
+        <div class="game-grid">{"".join(cards)}
         </div>
-        <div class="tincture-tabs" id="tinctureTabs" role="tablist" aria-label="Colours"></div>
-      </header>
-      <div class="match-grid" id="matchGrid" aria-live="polite"></div>
-    </section>
-
-    <section class="section container" id="games" aria-labelledby="games-title">
-      <header class="section-head">
-        <div>
-          <p class="eyebrow">Six games</p>
-          <h2 id="games-title" class="section-title">Choose a game</h2>
-        </div>
-        <p class="section-aside" id="gamesNote">{total:,} pieces in all</p>
-      </header>
-      <div class="game-grid">{"".join(cards)}
-      </div>
-    </section>
-
-    <section class="section container" aria-labelledby="how-title">
-      <header class="section-head">
-        <div>
-          <p class="eyebrow">How it works</p>
-          <h2 id="how-title" class="section-title">Three steps to a look</h2>
-        </div>
-      </header>
-      <ol class="steps">
-        <li><span class="step-num">I</span><h3>Pick a colour</h3><p>Choose a hue, or take one from any piece you like. Everything is ranked by how close it comes.</p></li>
-        <li><span class="step-num">II</span><h3>Try it on</h3><p>Add pieces one by one, or let the rest fall into place. Shuffle whatever you haven't locked.</p></li>
-        <li><span class="step-num">III</span><h3>Keep it</h3><p>Name the look, save it, export a card to share, and see where to find each piece.</p></li>
-      </ol>
+      </nav>
     </section>
   </main>
 """
     write("index.html",
-          head(f"{BRAND}: colour-matched armour for Elden Ring, Dark Souls and Bloodborne",
-               f"Search armour and weapons from Elden Ring, Bloodborne, Demon's Souls and Dark Souls I–III by colour, then build and export a matching outfit.")
+          head(f"{BRAND}: build outfits for Elden Ring, Dark Souls and Bloodborne",
+               f"Browse armour and weapons from Elden Ring, Bloodborne, Demon's Souls and Dark Souls I–III, try them on a figure, and share the outfit.")
           + header("home") + body + footer() + scripts("core", "figure", "home", "embers") + "\n</body>\n</html>\n")
 
 
@@ -276,8 +238,22 @@ COLOUR_POPOVER = """
                 </label>
                 <input type="text" id="hexInput" class="field hex-field" placeholder="#8C2F2A" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Hex colour">
               </div>
-              <p class="popover-sub">Tinctures</p>
+              <p class="popover-sub">Quick picks</p>
               <div class="swatch-grid" id="presetSwatches"></div>
+              <details class="colour-advanced">
+                <summary>Matching settings</summary>
+                  <div class="range">
+                    <div class="range-head"><label for="weightRange">Secondary colours</label><output id="weightOut"></output></div>
+                    <input type="range" id="weightRange" min="0" max="1" step="0.05">
+                    <p class="range-hint">How much a piece's other colours count next to its main one.</p>
+                  </div>
+                  <div class="range">
+                    <div class="range-head"><label for="toleranceRange">Match range</label><output id="toleranceOut"></output></div>
+                    <input type="range" id="toleranceRange" min="4" max="30" step="1">
+                    <p class="range-hint">Higher shows more, looser matches.</p>
+                  </div>
+                  <button class="btn btn--text" type="button" id="resetTune">Reset</button>
+                </details>
             </div>
           </details>
           <button class="chip chip--colour" id="colourChip" type="button" hidden>
@@ -287,26 +263,15 @@ COLOUR_POPOVER = """
 
 TUNE_POPOVER = """
           <details class="tune-menu" data-menu>
-            <summary class="btn btn--quiet" aria-label="Display and matching options">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
-              <span class="hide-sm">Tune</span>
+            <summary class="btn btn--quiet" aria-label="Card size">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg>
+              <span class="hide-sm">View</span>
             </summary>
             <div class="popover tune-popover">
-              <div class="range">
-                <div class="range-head"><label for="weightRange">Accent influence</label><output id="weightOut"></output></div>
-                <input type="range" id="weightRange" min="0" max="1" step="0.05">
-                <p class="range-hint">How much an item's secondary colours count compared with its main colour.</p>
-              </div>
-              <div class="range">
-                <div class="range-head"><label for="toleranceRange">Match tolerance</label><output id="toleranceOut"></output></div>
-                <input type="range" id="toleranceRange" min="4" max="30" step="1">
-                <p class="range-hint">Higher shows looser matches.</p>
-              </div>
               <div class="range">
                 <div class="range-head"><label for="sizeRange">Card size</label><output id="sizeOut"></output></div>
                 <input type="range" id="sizeRange" min="110" max="240" step="10">
               </div>
-              <button class="btn btn--text" type="button" id="resetTune">Reset</button>
             </div>
           </details>"""
 
@@ -370,7 +335,7 @@ def build_studio(g):
       </a>
       <div class="studio-title-row">
         <div class="studio-title">
-          <p class="eyebrow">{e(g["title"])} · Outfit</p>
+          <p class="eyebrow hide-sm">{e(g["title"])} · Outfit</p>
           <input class="outfit-name" id="outfitName" type="text" maxlength="60" placeholder="Untitled outfit" aria-label="Outfit name" autocomplete="off">
           <p class="name-hint" id="nameHint" hidden>Named for its colours. Type to rename.</p>
         </div>
@@ -397,11 +362,11 @@ def build_studio(g):
     <div class="studio-layout">
       <section class="stage-card" aria-label="Outfit preview">
         <div class="stage-toolbar" role="toolbar" aria-label="Styling tools">
-          <button class="tool" type="button" id="toolComplete" title="Fill empty slots with the closest colour matches">
+          <button class="tool" type="button" id="toolComplete" title="Fill the empty slots with pieces that go with what you have">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l1.6 4.4 4.4 1.6-4.4 1.6L12 15.5l-1.6-4.4L6 9.5l4.4-1.6z"/><path d="M18.5 15l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg>
             <span>Complete</span>
           </button>
-          <button class="tool" type="button" id="toolShuffle" title="Re-roll unlocked pieces in matching colours (S)">
+          <button class="tool" type="button" id="toolShuffle" title="Swap every unlocked piece for another that fits (S)">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.1" fill="currentColor"/><circle cx="15" cy="15" r="1.1" fill="currentColor"/><circle cx="15" cy="9" r="1.1" fill="currentColor"/><circle cx="9" cy="15" r="1.1" fill="currentColor"/></svg>
             <span>Shuffle</span>
           </button>
@@ -411,9 +376,9 @@ def build_studio(g):
             <span>Owned only</span>
           </label>
           <span class="tool-spacer"></span>
-          <button class="tool" type="button" id="toolPresent" title="Full screen, nothing else on it. Tap to shuffle; good for screen recording (P)">
+          <button class="tool" type="button" id="toolPresent" aria-label="Present" title="Full screen, nothing else on it. Tap to shuffle; good for screen recording (P)">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
-            <span>Present</span>
+            <span class="hide-sm">Present</span>
           </button>
           <button class="tool tool--icon" type="button" id="toolUndo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4.5 9.5 9 5"/><path d="M4.5 9.5H14a5.5 5.5 0 010 11h-3"/></svg>

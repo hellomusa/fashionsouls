@@ -37,10 +37,10 @@ Dark is the default and the intended experience. Light ("ash") is parchment by d
 | Role | Font | Notes |
 |---|---|---|
 | Display, titles, item names in dialogs | Cormorant Garamond 500 | large, slightly tight tracking |
-| Labels, nav, buttons, tabs, slots, notifications | Cormorant SC 600 | true small caps, `--track-caps`; **never** `text-transform: uppercase` |
+| Labels, nav, buttons, tabs, slots, notifications | EB Garamond 500 (`--caps`) | sentence case, no tracking; **never** `text-transform: uppercase` |
 | Body, inputs, card names, numbers | EB Garamond 400/500 | `lining-nums`, plus `tabular-nums` for counts and hex codes |
 
-Small caps carry most of the "menu" feeling: use them for anything that *names* a thing, and body text for anything that *describes* it.
+Labels used to be set in Cormorant SC small caps. They read like a game menu but were slow to scan, so labels are now plain sentence case in the body face at weight 500: the display serif carries the mood, and everything you click or read stays easy. Weight, not case, separates a label from the text it names.
 
 ### Scale
 
@@ -127,9 +127,8 @@ Plain and short, with the occasional in-world word where it lands naturally. Nev
 
 | Situation | Text |
 |---|---|
-| Home eyebrow | Elden Ring · Dark Souls · Bloodborne |
-| Home headline | Find armour that matches. |
-| Home sections | Pick a colour. See what matches. · Choose a game · Three steps to a look |
+| Home headline | Build your look. |
+| Home sections | Choose a game (the only section) |
 | Loading | Kindling… |
 | No results | Only ash here. / Nothing burns close to this colour. |
 | Item actions | Try on · Take off · Wiki |
@@ -149,9 +148,17 @@ Guidelines:
 - Tint, blend or filter item images or the figure.
 - Add a second light source, coloured shadows on panels, or glows that don't signal state.
 - Use pills, gradients on text, glassmorphism, or icon-plus-label clutter where a word will do.
-- Use `text-transform: uppercase` for labels (use Cormorant SC).
+- Set labels in capitals or small caps. Sentence case reads fastest.
 - Animate anything continuously except the firelight and embers.
 - Write more than one sentence where a phrase will do.
+
+## Easy to use
+
+- **One way in.** The landing page is a headline, an example outfit and the six covers. No second game chooser, no colour demo, no how-it-works: the covers peek above the fold on a laptop and come straight after the headline on a phone.
+- **Every control is visible.** The + on each card is always shown, not only on hover, so it's obvious how to put a piece on.
+- **Nothing covers the figure.** The outfit tools sit in their own row above the stage, and notifications are a small bar at the bottom of the screen.
+- **Advanced settings fold away.** Colour-matching sliders live in a closed *Matching settings* section inside the Colour menu; the *View* menu only sizes cards.
+- **Plain words.** *View*, *Quick picks*, *Secondary colours*, *Match range*: say what it does.
 
 ## Checking changes
 

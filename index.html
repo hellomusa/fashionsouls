@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Fashion Souls: colour-matched armour for Elden Ring, Dark Souls and Bloodborne</title>
-  <meta name="description" content="Search armour and weapons from Elden Ring, Bloodborne, Demon&#x27;s Souls and Dark Souls I–III by colour, then build and export a matching outfit.">
+  <title>Fashion Souls: build outfits for Elden Ring, Dark Souls and Bloodborne</title>
+  <meta name="description" content="Browse armour and weapons from Elden Ring, Bloodborne, Demon&#x27;s Souls and Dark Souls I–III, try them on a figure, and share the outfit.">
   <meta property="og:site_name" content="Fashion Souls">
-  <meta property="og:title" content="Fashion Souls: colour-matched armour for Elden Ring, Dark Souls and Bloodborne">
-  <meta property="og:description" content="Search armour and weapons from Elden Ring, Bloodborne, Demon&#x27;s Souls and Dark Souls I–III by colour, then build and export a matching outfit.">
+  <meta property="og:title" content="Fashion Souls: build outfits for Elden Ring, Dark Souls and Bloodborne">
+  <meta property="og:description" content="Browse armour and weapons from Elden Ring, Bloodborne, Demon&#x27;s Souls and Dark Souls I–III, try them on a figure, and share the outfit.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="http://www.hellomusa.com/fashionsouls/assets/brand/og.jpg">
   <meta property="og:image:width" content="1200">
@@ -22,9 +22,9 @@
   <link rel="manifest" href="site.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Cormorant+SC:wght@600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap">
-  <link rel="stylesheet" href="assets/css/site.css?v=4.8.0">
-  <script src="assets/js/theme.js?v=4.8.0"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+  <link rel="stylesheet" href="assets/css/site.css?v=4.9.0">
+  <script src="assets/js/theme.js?v=4.9.0"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -47,14 +47,9 @@
   <main id="main" class="home">
     <section class="hero container" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="eyebrow">Elden Ring · Dark Souls · Bloodborne</p>
-        <h1 id="hero-title" class="display">Find armour that matches.</h1>
-        <p class="lede">Pick a colour and see every helm, robe and blade that fits it. Try the look on, then share it.</p>
-        <nav class="hero-games" aria-labelledby="hero-games-label">
-          <p class="label" id="hero-games-label">Choose a game</p>
-          <ul><li><a class="btn" href="eldenring.html">Elden Ring</a></li><li><a class="btn" href="bloodborne.html">Bloodborne</a></li><li><a class="btn" href="demonssouls.html">Demon&#x27;s Souls</a></li><li><a class="btn" href="ds1.html">Dark Souls</a></li><li><a class="btn" href="ds2.html">Dark Souls II</a></li><li><a class="btn" href="ds3.html">Dark Souls III</a></li></ul>
-        </nav>
-        <p class="hero-alt">or <button class="text-link" type="button" id="heroSurprise">surprise me</button></p>
+        <h1 id="hero-title" class="display">Build your look.</h1>
+        <p class="lede">Every helm, armour and weapon from six FromSoftware games. Try pieces on, mix sets, and share the outfit.</p>
+        <p class="hero-alt">Not sure where to start? <button class="text-link" type="button" id="heroSurprise">Surprise me</button></p>
         <p class="hero-facts">3,317 pieces · free · no account</p>
       </div>
 
@@ -64,6 +59,7 @@
           <div class="showcase-text">
             <span class="label" id="showcaseGame"></span>
             <span class="showcase-name" id="showcaseName"></span>
+            <a class="text-link showcase-try" id="showcaseTry" href="#">Wear this look</a>
           </div>
           <div class="showcase-nav">
             <button class="icon-btn" type="button" id="showcasePrev" aria-label="Previous look">
@@ -75,32 +71,11 @@
             </button>
           </div>
         </figcaption>
-        <div class="showcase-foot">
-          <a class="text-link" id="showcaseTry" href="#">Wear this look</a>
-        </div>
       </figure>
-    </section>
 
-    <section class="section container" id="colours" aria-labelledby="colours-title">
-      <header class="section-head">
-        <div>
-          <p class="eyebrow">Sorted by colour</p>
-          <h2 id="colours-title" class="section-title">Pick a colour. See what matches.</h2>
-        </div>
-        <div class="tincture-tabs" id="tinctureTabs" role="tablist" aria-label="Colours"></div>
-      </header>
-      <div class="match-grid" id="matchGrid" aria-live="polite"></div>
-    </section>
-
-    <section class="section container" id="games" aria-labelledby="games-title">
-      <header class="section-head">
-        <div>
-          <p class="eyebrow">Six games</p>
-          <h2 id="games-title" class="section-title">Choose a game</h2>
-        </div>
-        <p class="section-aside" id="gamesNote">3,317 pieces in all</p>
-      </header>
-      <div class="game-grid">
+      <nav class="home-games" id="games" aria-labelledby="games-title">
+        <h2 id="games-title" class="home-games-title">Choose a game</h2>
+        <div class="game-grid">
         <a class="game-card" href="eldenring.html" style="--i:0">
           <div class="game-art">
             <img src="resources/grid-images/elden-ring-grid_placeholder.webp" data-animated="resources/grid-images/elden-ring-grid.webp" alt="" width="250" height="375" loading="eager" decoding="async">
@@ -155,21 +130,8 @@
             <span class="game-count">640 pieces</span>
           </div>
         </a>
-      </div>
-    </section>
-
-    <section class="section container" aria-labelledby="how-title">
-      <header class="section-head">
-        <div>
-          <p class="eyebrow">How it works</p>
-          <h2 id="how-title" class="section-title">Three steps to a look</h2>
         </div>
-      </header>
-      <ol class="steps">
-        <li><span class="step-num">I</span><h3>Pick a colour</h3><p>Choose a hue, or take one from any piece you like. Everything is ranked by how close it comes.</p></li>
-        <li><span class="step-num">II</span><h3>Try it on</h3><p>Add pieces one by one, or let the rest fall into place. Shuffle whatever you haven't locked.</p></li>
-        <li><span class="step-num">III</span><h3>Keep it</h3><p>Name the look, save it, export a card to share, and see where to find each piece.</p></li>
-      </ol>
+      </nav>
     </section>
   </main>
 
@@ -181,9 +143,9 @@
     </div>
   </footer>
 
-  <script src="assets/js/core.js?v=4.8.0" defer></script>
-  <script src="assets/js/figure.js?v=4.8.0" defer></script>
-  <script src="assets/js/home.js?v=4.8.0" defer></script>
-  <script src="assets/js/embers.js?v=4.8.0" defer></script>
+  <script src="assets/js/core.js?v=4.9.0" defer></script>
+  <script src="assets/js/figure.js?v=4.9.0" defer></script>
+  <script src="assets/js/home.js?v=4.9.0" defer></script>
+  <script src="assets/js/embers.js?v=4.9.0" defer></script>
 </body>
 </html>

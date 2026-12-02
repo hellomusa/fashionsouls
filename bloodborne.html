@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Bloodborne wardrobe — Fashion Souls</title>
-  <meta name="description" content="Put together a hunter&#x27;s look in coordinated colours, attire, trick weapons and firearms included.">
+  <meta name="description" content="Put together a hunter&#x27;s look, attire, trick weapons and firearms included.">
   <meta property="og:site_name" content="Fashion Souls">
   <meta property="og:title" content="Bloodborne wardrobe — Fashion Souls">
-  <meta property="og:description" content="Put together a hunter&#x27;s look in coordinated colours, attire, trick weapons and firearms included.">
+  <meta property="og:description" content="Put together a hunter&#x27;s look, attire, trick weapons and firearms included.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="http://www.hellomusa.com/fashionsouls/assets/brand/og.jpg">
   <meta property="og:image:width" content="1200">
@@ -22,9 +22,9 @@
   <link rel="manifest" href="site.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Cormorant+SC:wght@600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap">
-  <link rel="stylesheet" href="assets/css/site.css?v=4.8.0">
-  <script src="assets/js/theme.js?v=4.8.0"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+  <link rel="stylesheet" href="assets/css/site.css?v=4.9.0">
+  <script src="assets/js/theme.js?v=4.9.0"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -84,8 +84,22 @@
                 </label>
                 <input type="text" id="hexInput" class="field hex-field" placeholder="#8C2F2A" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Hex colour">
               </div>
-              <p class="popover-sub">Tinctures</p>
+              <p class="popover-sub">Quick picks</p>
               <div class="swatch-grid" id="presetSwatches"></div>
+              <details class="colour-advanced">
+                <summary>Matching settings</summary>
+                  <div class="range">
+                    <div class="range-head"><label for="weightRange">Secondary colours</label><output id="weightOut"></output></div>
+                    <input type="range" id="weightRange" min="0" max="1" step="0.05">
+                    <p class="range-hint">How much a piece's other colours count next to its main one.</p>
+                  </div>
+                  <div class="range">
+                    <div class="range-head"><label for="toleranceRange">Match range</label><output id="toleranceOut"></output></div>
+                    <input type="range" id="toleranceRange" min="4" max="30" step="1">
+                    <p class="range-hint">Higher shows more, looser matches.</p>
+                  </div>
+                  <button class="btn btn--text" type="button" id="resetTune">Reset</button>
+                </details>
             </div>
           </details>
           <button class="chip chip--colour" id="colourChip" type="button" hidden>
@@ -93,26 +107,15 @@
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
           </button>
           <details class="tune-menu" data-menu>
-            <summary class="btn btn--quiet" aria-label="Display and matching options">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
-              <span class="hide-sm">Tune</span>
+            <summary class="btn btn--quiet" aria-label="Card size">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg>
+              <span class="hide-sm">View</span>
             </summary>
             <div class="popover tune-popover">
-              <div class="range">
-                <div class="range-head"><label for="weightRange">Accent influence</label><output id="weightOut"></output></div>
-                <input type="range" id="weightRange" min="0" max="1" step="0.05">
-                <p class="range-hint">How much an item's secondary colours count compared with its main colour.</p>
-              </div>
-              <div class="range">
-                <div class="range-head"><label for="toleranceRange">Match tolerance</label><output id="toleranceOut"></output></div>
-                <input type="range" id="toleranceRange" min="4" max="30" step="1">
-                <p class="range-hint">Higher shows looser matches.</p>
-              </div>
               <div class="range">
                 <div class="range-head"><label for="sizeRange">Card size</label><output id="sizeOut"></output></div>
                 <input type="range" id="sizeRange" min="110" max="240" step="10">
               </div>
-              <button class="btn btn--text" type="button" id="resetTune">Reset</button>
             </div>
           </details>
         </div>
@@ -133,8 +136,8 @@
     <dialog class="dialog item-dialog" id="itemDialog" aria-labelledby="itemDialogTitle"></dialog>
   </main>
 
-  <script src="assets/js/core.js?v=4.8.0" defer></script>
-  <script src="assets/js/figure.js?v=4.8.0" defer></script>
-  <script src="assets/js/browse.js?v=4.8.0" defer></script>
+  <script src="assets/js/core.js?v=4.9.0" defer></script>
+  <script src="assets/js/figure.js?v=4.9.0" defer></script>
+  <script src="assets/js/browse.js?v=4.9.0" defer></script>
 </body>
 </html>

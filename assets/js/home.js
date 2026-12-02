@@ -1,4 +1,4 @@
-/* Fashion Souls — home: showcase, one-colour-every-game demo, surprise me, covers. */
+/* Fashion Souls — home: showcase, surprise me, covers. */
 (function () {
   "use strict";
 
@@ -32,8 +32,7 @@
       used.add(slot.id);
       outfit[slot.id] = { name: item.name, image: item.image, type: item.type };
     });
-    const colours = Object.values(outfit).map((entry) => byName.get(entry.name).primaryColor);
-    look.resolved = { outfit, colours };
+    look.resolved = { outfit };
     return look.resolved;
   }
 
@@ -120,96 +119,7 @@
     schedule();
   }
 
-  /* ---------------- One colour, every game ---------------- */
-
-  const TINCTURES = [
-    { name: "Or", hex: "#c9a23a" },
-    { name: "Argent", hex: "#d6d4ce" },
-    { name: "Gules", hex: "#9b2a24" },
-    { name: "Azure", hex: "#2d4f8e" },
-    { name: "Vert", hex: "#3c6a3a" },
-    { name: "Purpure", hex: "#693b73" },
-    { name: "Sable", hex: "#1c1b1a" },
-    { name: "Tenné", hex: "#ad5f2a" },
-  ];
-
-  const tabs = $("tinctureTabs");
-  const grid = $("matchGrid");
   const gameLinks = [...document.querySelectorAll(".game-card")];
-  const baseHrefs = gameLinks.map((link) => link.getAttribute("href"));
-  let catalogs = null;
-  let chosen = TINCTURES[2];
-
-  function loadAll() {
-    if (!catalogs) {
-      catalogs = Promise.all(T.GAMES.map((game) => T.loadCatalog(game.key).then((items) => ({ game, items }))));
-    }
-    return catalogs;
-  }
-
-  /** The closest armour to a colour across all games, at least one per game. */
-  async function matches(hex, total = 12) {
-    const lab = T.hexToLab(hex);
-    const all = await loadAll();
-    const perGame = all.map(({ game, items }) =>
-      items
-        .filter((item) => item.type !== "weapons")
-        .map((item) => ({ game, item, d: T.itemDistance(lab, item, 0.3) }))
-        .sort((a, b) => a.d - b.d)
-        .slice(0, 4)
-    );
-    const picked = [];
-    for (let round = 0; picked.length < total && round < 4; round++) {
-      perGame.forEach((list) => list[round] && picked.length < total && picked.push(list[round]));
-    }
-    return picked.sort((a, b) => a.d - b.d);
-  }
-
-  async function choose(tincture) {
-    chosen = tincture;
-    tabs.querySelectorAll("button").forEach((tab) => tab.setAttribute("aria-selected", String(tab.dataset.hex === tincture.hex)));
-    // Carry the colour into whichever game is opened next.
-    gameLinks.forEach((link, i) => (link.href = `${baseHrefs[i]}?c=${tincture.hex.slice(1)}`));
-    grid.classList.add("is-loading");
-    const results = await matches(tincture.hex);
-    if (chosen !== tincture) return;
-    grid.replaceChildren(
-      ...results.map(({ game, item }) =>
-        h(
-          "a",
-          { class: "match", href: `${game.key}.html?c=${tincture.hex.slice(1)}`, title: `${item.name}, ${game.title}` },
-          h("span", { class: "match-media" }, h("img", { src: T.iconUrl(game.key, item), alt: "", loading: "lazy", decoding: "async" })),
-          h("span", { class: "match-name" }, item.name),
-          h("span", { class: "match-game" }, game.short || game.title)
-        )
-      )
-    );
-    grid.classList.remove("is-loading");
-  }
-
-  if (tabs) {
-    tabs.replaceChildren(
-      ...TINCTURES.map((tincture) =>
-        h("button", {
-          class: "tincture",
-          type: "button",
-          role: "tab",
-          style: { "--c": tincture.hex },
-          dataset: { hex: tincture.hex },
-          title: tincture.name,
-          "aria-label": tincture.name,
-          onclick: () => choose(tincture),
-        })
-      )
-    );
-    tabs.querySelectorAll("button").forEach((tab) => tab.setAttribute("aria-selected", String(tab.dataset.hex === chosen.hex)));
-    // Fetch the six catalogs only once the section is near the viewport.
-    new IntersectionObserver((entries, observer) => {
-      if (!entries[0].isIntersecting) return;
-      observer.disconnect();
-      choose(chosen);
-    }, { rootMargin: "200px" }).observe(grid);
-  }
 
   /* ---------------- Surprise me ---------------- */
 
