@@ -32,7 +32,7 @@
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 14px 40px -14px rgba(0, 0, 0, 0.75);
   --shadow-pop: 0 2px 8px rgba(0, 0, 0, 0.5), 0 28px 70px -18px rgba(0, 0, 0, 0.85);
   --tile-glow: rgba(var(--ember), 0.05);
-  --glow-text: 0 0 14px rgba(var(--ember), 0.35);
+  --glow-text: none; /* no glowing text: keep it plain */
   --header-bg: rgba(11, 9, 7, 0.86);
   --scrim: rgba(5, 4, 3, 0.72);
   --band: rgba(8, 6, 4, 0.92);
@@ -43,14 +43,14 @@
   --sans: "EB Garamond", "Iowan Old Style", Georgia, serif; /* body text */
 
   /* Type scale: eight steps, each paired with a line height by role. */
-  --t-xs: 0.8125rem; /* 13  fine print, counts */
-  --t-sm: 0.9375rem; /* 15  labels, captions, secondary */
-  --t-base: 1.0625rem; /* 17  body, controls */
-  --t-md: 1.25rem; /* 20  lede */
-  --t-lg: 1.5rem; /* 24  small headings */
-  --t-xl: 2rem; /* 32  section and dialog titles */
-  --t-2xl: clamp(2.25rem, 1.7rem + 2vw, 3rem); /* 36–48 page titles */
-  --t-3xl: clamp(2.75rem, 1.6rem + 4.4vw, 4.75rem); /* 44–76 display */
+  --t-xs: 0.875rem; /* 14  fine print, counts */
+  --t-sm: 1rem; /* 16  labels, captions, secondary */
+  --t-base: 1.125rem; /* 18  body, controls */
+  --t-md: 1.3125rem; /* 21  lede */
+  --t-lg: 1.625rem; /* 26  small headings */
+  --t-xl: 2.125rem; /* 34  section and dialog titles */
+  --t-2xl: clamp(2.375rem, 1.8rem + 2vw, 3.125rem); /* 38–50 page titles */
+  --t-3xl: clamp(2.875rem, 1.7rem + 4.4vw, 4.875rem); /* 46–78 display */
   --lh-tight: 1.04;
   --lh-heading: 1.2;
   --lh-body: 1.6;
@@ -81,9 +81,9 @@
   --header-h: 64px;
 
   /* Controls: three heights, two radii. */
-  --h-sm: 32px;
-  --h-md: 40px;
-  --h-lg: 48px;
+  --h-sm: 34px;
+  --h-md: 42px;
+  --h-lg: 50px;
   --r-sm: 2px;
   --r-md: 4px;
 
@@ -658,14 +658,12 @@ kbd {
 
 .btn--primary {
   border-color: rgba(var(--ember), 0.6);
-  background: linear-gradient(180deg, rgba(var(--ember), 0.2), rgba(var(--ember), 0.08));
-  box-shadow: inset 0 1px 0 rgba(var(--ember), 0.18), 0 0 24px -10px rgba(var(--ember), 0.6);
+  background: rgba(var(--ember), 0.14);
 }
 
 .btn--primary:hover {
   border-color: rgba(var(--ember), 0.85);
-  background: linear-gradient(180deg, rgba(var(--ember), 0.28), rgba(var(--ember), 0.12));
-  box-shadow: inset 0 1px 0 rgba(var(--ember), 0.25), 0 0 30px -8px rgba(var(--ember), 0.7);
+  background: rgba(var(--ember), 0.22);
 }
 
 .btn--quiet {
@@ -799,7 +797,7 @@ kbd {
   bottom: var(--s-1);
   height: 1px;
   background: linear-gradient(90deg, transparent, rgba(var(--ember), 0.9), transparent);
-  box-shadow: 0 0 8px rgba(var(--ember), 0.6);
+  box-shadow: none;
 }
 
 .chip-count {
@@ -883,7 +881,7 @@ kbd {
 .swatch--lg.is-active,
 .tincture[aria-selected="true"] {
   transform: rotate(45deg) scale(0.9);
-  box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px rgba(var(--ember), 0.9), 0 0 16px rgba(var(--ember), 0.4);
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px rgba(var(--ember), 0.9);
 }
 
 .colour-dot {
@@ -1160,7 +1158,7 @@ details[open] > summary.btn {
 .own-toggle input:checked + .own-box {
   background: rgba(var(--ember), 0.9);
   border-color: rgba(var(--ember), 0.9);
-  box-shadow: 0 0 10px rgba(var(--ember), 0.55);
+  box-shadow: none;
 }
 
 .own-toggle input:focus-visible + .own-box {
@@ -1519,7 +1517,7 @@ body::after {
 }
 
 .game-card:hover .game-art {
-  box-shadow: var(--shadow), 0 20px 50px -24px rgba(var(--ember), 0.55);
+  box-shadow: var(--shadow);
 }
 
 .game-meta {
@@ -1778,7 +1776,7 @@ body::after {
 /* Equipped: a lit outline, not a fill. */
 .card.is-equipped .card-media {
   border-color: rgba(var(--ember), 0.6);
-  box-shadow: 0 0 20px -8px rgba(var(--ember), 0.5);
+  box-shadow: none;
 }
 
 .card-media img {
@@ -1803,7 +1801,7 @@ body::after {
   height: 7px;
   border-radius: 1px;
   background: rgba(var(--ember), 0.9);
-  box-shadow: 0 0 8px rgba(var(--ember), 0.6);
+  box-shadow: none;
   transform: rotate(45deg);
 }
 
@@ -2757,11 +2755,11 @@ body.is-dragging .outfit-panel {
   padding: 0;
   overflow: auto;
   overscroll-behavior: contain;
-  border: 1px solid rgba(var(--ember), 0.22);
+  border: 1px solid var(--line-strong);
   border-radius: var(--r-md);
-  background: linear-gradient(180deg, var(--surface-2), var(--surface));
+  background: var(--surface);
   color: var(--text);
-  box-shadow: var(--shadow-pop), 0 0 60px -30px rgba(var(--ember), 0.5);
+  box-shadow: var(--shadow-pop);
 }
 
 .dialog::backdrop {
@@ -3455,6 +3453,21 @@ body.is-dragging .outfit-panel {
     padding: var(--s-2);
   }
 
+  /* The logo already goes home; make room for the game switcher and theme. */
+  .nav-home {
+    display: none !important;
+  }
+
+  .stage-toolbar {
+    position: static;
+    flex-wrap: wrap;
+    padding: var(--s-3) var(--s-3) 0;
+  }
+
+  .stage-toolbar .tool-spacer {
+    display: none;
+  }
+
   .hide-sm {
     display: none;
   }
@@ -3523,6 +3536,76 @@ body.is-dragging .outfit-panel {
 
   .picker-dialog {
     height: 86vh;
+  }
+}
+
+/* Touch screens: every control at least 44px, per platform guidelines. */
+@media (pointer: coarse) {
+  :root {
+    --h-sm: 44px;
+    --h-md: 46px;
+    --h-lg: 52px;
+  }
+
+  .card-add,
+  .slot-remove,
+  .slot-lock,
+  .icon-btn,
+  .icon-btn--sm,
+  .tool--icon {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .slot-link,
+  .own-toggle--sm {
+    min-height: 44px;
+  }
+
+  .hint-close {
+    min-width: 44px;
+    height: 44px;
+  }
+
+  .brand {
+    min-width: 44px;
+    justify-content: center;
+  }
+
+  /* Links keep their look; only the tap area grows. */
+  .brand,
+  .back-link,
+  .text-link,
+  .footer-nav a,
+  .site-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .text-link {
+    background-position: 0 calc(50% + 0.75em);
+  }
+
+  /* Card colour bars: invisible hit area above and below. */
+  .palette .swatch {
+    position: relative;
+  }
+
+  .palette .swatch::after {
+    content: "";
+    position: absolute;
+    inset: -14px 0;
+  }
+
+  .tincture,
+  .swatch--lg {
+    width: 36px;
+    height: 36px;
+  }
+
+  .palette {
+    height: 8px;
   }
 }
 

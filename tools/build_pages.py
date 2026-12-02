@@ -116,7 +116,7 @@ def header(active="", game=None):
     <div class="header-inner">
       <a class="brand" href="index.html" aria-label="{BRAND} home">{mark()}<span class="brand-name">{BRAND}</span></a>{switch}
       <nav class="site-nav" aria-label="Primary">
-        {link("index.html", "Games", "home")}
+        {link("index.html", "Games", "home").replace("<a ", "<a class=\"nav-home\" ", 1)}
         {link("about.html", "About", "about")}
       </nav>
       <div class="header-actions">
