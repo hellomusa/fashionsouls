@@ -92,8 +92,10 @@
   }
 
   const GAME_TUNING = {
-    eldenring: { chest: 0.84 },
-    bloodborne: { chest: 1.02, shoulder: 1.52, legs: 1.0 },
+    // leftHandIcons: the game draws gauntlets as a left hand (thumb on the
+    // upper side); they're turned into right hands so thumbs face the body.
+    eldenring: { chest: 0.84, leftHandIcons: true },
+    bloodborne: { chest: 1.02, shoulder: 1.52, legs: 1.0, leftHandIcons: true },
     demonssouls: { chest: 0.84, massScale: { hands: 0.9 } },
     ds1: { chest: 0.76 },
     ds2: { chest: 0.86, legs: 1.0, massScale: { head: 0.92 } },
@@ -360,9 +362,11 @@
   /**
    * Prepare an icon for compositing. Cached per image (+ orientation).
    * @param {boolean} upright  rotate long items (weapons) so their long axis is vertical
+   * @param {boolean} swapHand  reflect a glove across its own length, turning a
+   *   left hand into a right one: fingers stay put, the thumb changes side
    */
-  function prepare(gameKey, entry, { upright = false } = {}) {
-    const key = `${gameKey}|${entry.image}|${upright ? 1 : 0}`;
+  function prepare(gameKey, entry, { upright = false, swapHand = false } = {}) {
+    const key = `${gameKey}|${entry.image}|${upright ? 1 : 0}|${swapHand ? 1 : 0}`;
     if (cache.has(key)) return cache.get(key);
 
     const promise = loadImage(T.iconUrl(gameKey, entry, { hd: true }))
@@ -397,6 +401,18 @@
         source = rotated;
         sctx = rctx;
         data = rctx.getImageData(0, 0, size, size);
+      } else if (swapHand) {
+        // Reflect across the long axis (angle is measured with y up).
+        const phi = -axis.angle;
+        const size = Math.ceil(Math.hypot(W, H));
+        const flipped = makeCanvas(size, size);
+        const fctx = flipped.getContext("2d", { willReadFrequently: true });
+        fctx.translate(size / 2, size / 2);
+        fctx.transform(Math.cos(2 * phi), Math.sin(2 * phi), Math.sin(2 * phi), -Math.cos(2 * phi), 0, 0);
+        fctx.drawImage(source, -W / 2, -H / 2);
+        source = flipped;
+        sctx = fctx;
+        data = fctx.getImageData(0, 0, size, size);
       }
 
       const sw = source.width;
@@ -449,7 +465,7 @@
 
     const jobs = {};
     for (const slot of ["head", "chest", "hands", "legs"]) {
-      if (outfit[slot]) jobs[slot] = prepare(gameKey, outfit[slot]);
+      if (outfit[slot]) jobs[slot] = prepare(gameKey, outfit[slot], { swapHand: slot === "hands" && cfg.leftHandIcons });
     }
     for (const slot of ["main", "off"]) {
       if (outfit[slot]) jobs[slot] = prepare(gameKey, outfit[slot], { upright: isWeapon(outfit[slot]) });

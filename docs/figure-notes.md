@@ -134,12 +134,18 @@ Chest icons are posed with the arms angled out and down, and the arms are part o
 
 So each arm is followed from the shoulder joint (0.19 m out, 0.08 m below the top of the chest piece) through its sleeve end, at an angle kept between 12° and 50° from vertical. The gauntlet's fingertips are placed 0.68 m along that line: a short glove moves down the arm; an elbow-length gauntlet already reaches and stays at the sleeve. Glove length is measured cuff to fingertips, whatever the icon's angle (`hypot(h − cuff, w/2)`). The gap between sleeve and glove is filled with a bare mannequin forearm as thick as the glove's cuff. With no gauntlet, the mannequin's forearm runs to the wrist (0.5 m) and the bare hand sits below it.
 
+### Which hand (`leftHandIcons`)
+
+Every game draws a gauntlet as one glove, fingers pointing down-left, back of the hand showing. But the games disagree on *which* hand: Demon's Souls and Dark Souls I–III draw a right hand (thumb on the lower-right), Elden Ring and Bloodborne a left hand (thumb on the upper-left). The figure mirrors the glove so fingers point away from the body, which puts a right hand's thumb toward the body, as it should be with the back of the hand facing out, but sends a left hand's thumb outward: a left glove on the right arm.
+
+Mirroring can't fix that, because it flips the fingers too. Instead, for games flagged `leftHandIcons`, `prepare(…, { swapHand: true })` reflects the glove across its own long axis: the cuff and fingers stay where they are and the thumb changes side, turning it into a right hand. The flag is per game because the split was clean: a skew measure of the hand's outline put 105 of 147 Elden Ring and Bloodborne gloves on the left-hand side and 5 on the other, and Demon's Souls and Dark Souls I the other way round (72 to 1); the uncertain ones were bracers and wraps with no hand showing.
+
 ### Per-game tuning (`GAME_TUNING`)
 
 | Game | Changes | Why |
 |---|---|---|
-| Elden Ring | chest 0.84 | chest icons include more skirt |
-| Bloodborne | chest 1.02, shoulder 1.52, legs 1.0 | coats run to the knee; icons are tightly cropped |
+| Elden Ring | chest 0.84, left-hand gauntlets | chest icons include more skirt; gloves drawn as left hands |
+| Bloodborne | chest 1.02, shoulder 1.52, legs 1.0, left-hand gauntlets | coats run to the knee; icons are tightly cropped; gloves drawn as left hands |
 | Demon's Souls | chest 0.84, hands mass × 0.9 | gauntlet icons are chunky |
 | Dark Souls | chest 0.76 | chest icons stop at the waist |
 | Dark Souls II | chest 0.86, legs 1.0, head mass × 0.92 | icons have wide margins, tall narrow legs and narrow chests |
@@ -261,6 +267,7 @@ There are also 7 duplicate Elden Ring icon files (`… (Altered)_().webp`, `… 
 9. **Fragment removal**, which fixed the upscaler's sharpened shadow outlines and with them most floating pieces.
 10. **Proportion audit and relational caps.** Gloves were too big on wide-sleeved robes: the sleeve rule dropped to 70% with a 1.35× cap and a final hand band; helms are capped at half the chest's mass; Dark Souls II heads trimmed 8%.
 11. **Hands at arm's length.** Gauntlets followed the sleeve end even when it stopped at the elbow or the shoulder (Catarina, Havel's, Red-Eye Knight), putting hands at the ribs. Arms are now followed from the shoulder to a fixed reach, with a bare forearm in any gap. Sizes are unchanged (hand/head p99 0.97).
+12. **Thumbs toward the body.** Elden Ring and Bloodborne draw gauntlets as left hands, so on the figure their thumbs pointed outward. Those games' gloves are now reflected across their length into right hands.
 
 ## Known limits and ideas
 
