@@ -29,6 +29,7 @@
     headMaxWidth: 0.32,
     headTop: 1.75,
     hands: 0.24,
+    handAngle: 25, // degrees from vertical for forearms and gloves
     shield: 0.62,
   };
   /* ---------------- Size rules ----------------
@@ -94,12 +95,12 @@
   const GAME_TUNING = {
     // leftHandIcons: the game draws gauntlets as a left hand (thumb on the
     // upper side); they're turned into right hands so thumbs face the body.
-    eldenring: { chest: 0.84, leftHandIcons: true },
-    bloodborne: { chest: 1.02, shoulder: 1.52, legs: 1.0, leftHandIcons: true },
-    demonssouls: { chest: 0.84, massScale: { hands: 0.9 } },
-    ds1: { chest: 0.76 },
-    ds2: { chest: 0.86, legs: 1.0, massScale: { head: 0.92 } },
-    ds3: {},
+    eldenring: { chest: 0.84, leftHandIcons: true, handAngle: 42 },
+    bloodborne: { chest: 1.02, shoulder: 1.52, legs: 1.0, leftHandIcons: true, handAngle: 40 },
+    demonssouls: { chest: 0.84, massScale: { hands: 0.9 }, handAngle: 40 },
+    ds1: { chest: 0.76, handAngle: 23 },
+    ds2: { chest: 0.86, legs: 1.0, massScale: { head: 0.92 }, handAngle: 20 },
+    ds3: { handAngle: 30 },
   };
 
   function tuning(gameKey) {
@@ -350,9 +351,14 @@
       if (rowFirst[y] >= 0) cuffWidth = Math.max(cuffWidth, rowLast[y] - rowFirst[y] + 1);
     }
 
+    // Fingertips: centroid of the lowest band, for the glove's direction.
+    let fx = 0, fy = 0, fn = 0;
+    for (let y = h - band; y < h; y++) for (let x = 0; x < w; x++) if (solid(x, y)) { fx += x; fy += y; fn++; }
+
     return {
       neck,
       cuffWidth,
+      fingertips: fn ? { x: fx / fn, y: fy / fn } : null,
       tips: { left: leftTip, right: rightTip },
       cuff: { x: cn ? cx / cn : w / 2, y: band / 2 },
       fingerDir: topN && botN ? Math.sign(botX / botN - topX / topN) : 0,
@@ -364,9 +370,11 @@
    * @param {boolean} upright  rotate long items (weapons) so their long axis is vertical
    * @param {boolean} swapHand  reflect a glove across its own length, turning a
    *   left hand into a right one: fingers stay put, the thumb changes side
+   * @param {number} turn  rotate by this many radians (clockwise on screen)
    */
-  function prepare(gameKey, entry, { upright = false, swapHand = false } = {}) {
-    const key = `${gameKey}|${entry.image}|${upright ? 1 : 0}|${swapHand ? 1 : 0}`;
+  function prepare(gameKey, entry, { upright = false, swapHand = false, turn = 0 } = {}) {
+    turn = Math.round(turn * 50) / 50;
+    const key = `${gameKey}|${entry.image}|${upright ? 1 : 0}|${swapHand ? 1 : 0}|${turn}`;
     if (cache.has(key)) return cache.get(key);
 
     const promise = loadImage(T.iconUrl(gameKey, entry, { hd: true }))
@@ -387,22 +395,10 @@
         ? { top: raw.y <= 1, bottom: raw.y + raw.h >= H - 1, left: raw.x <= 1, right: raw.x + raw.w >= W - 1 }
         : {};
 
-      let axis = principalAxis(data.data, W, H);
-      if (upright && axis.elongation > 1.8) {
-        // Rotate by the smaller angle that makes the long axis vertical, so the end
-        // that was higher in the icon (usually the grip) stays on top.
-        const turn = Math.PI / 2 - axis.angle;
-        const size = Math.ceil(Math.hypot(W, H));
-        const rotated = makeCanvas(size, size);
-        const rctx = rotated.getContext("2d", { willReadFrequently: true });
-        rctx.translate(size / 2, size / 2);
-        rctx.rotate(-turn);
-        rctx.drawImage(source, -W / 2, -H / 2);
-        source = rotated;
-        sctx = rctx;
-        data = rctx.getImageData(0, 0, size, size);
-      } else if (swapHand) {
-        // Reflect across the long axis (angle is measured with y up).
+      const axis = principalAxis(data.data, W, H);
+      if (swapHand) {
+        // Reflect across the long axis (angle is measured with y up). The
+        // axis itself is unchanged by the reflection.
         const phi = -axis.angle;
         const size = Math.ceil(Math.hypot(W, H));
         const flipped = makeCanvas(size, size);
@@ -414,6 +410,35 @@
         sctx = fctx;
         data = fctx.getImageData(0, 0, size, size);
       }
+      // Rotation: weapons stand upright; gloves follow the arm.
+      let rotate = turn;
+      if (upright && axis.elongation > 1.8) {
+        // The smaller angle that makes the long axis vertical, so the end that
+        // was higher in the icon (usually the grip) stays on top.
+        rotate = -(Math.PI / 2 - axis.angle);
+      }
+      if (rotate) {
+        const w0 = source.width;
+        const h0 = source.height;
+        const size = Math.ceil(Math.hypot(w0, h0));
+        const rotated = makeCanvas(size, size);
+        const rctx = rotated.getContext("2d", { willReadFrequently: true });
+        rctx.translate(size / 2, size / 2);
+        rctx.rotate(rotate);
+        rctx.drawImage(source, -w0 / 2, -h0 / 2);
+        source = rotated;
+        sctx = rctx;
+        data = rctx.getImageData(0, 0, size, size);
+      }
+      // Screen angle (y down) of the long axis, pointing at its lower end:
+      // for a glove, from the cuff towards the fingers.
+      let ax = Math.cos(axis.angle);
+      let ay = -Math.sin(axis.angle);
+      if (ay < 0) {
+        ax = -ax;
+        ay = -ay;
+      }
+      const downAngle = Math.atan2(ay, ax);
 
       const sw = source.width;
       const sh = source.height;
@@ -438,6 +463,7 @@
         w: box.w,
         h: box.h,
         elongation: axis.elongation,
+        downAngle,
         area,
         fill: area / (box.w * box.h),
         cropped,
@@ -591,10 +617,31 @@
       // Final guard on hand size, whatever the rules above did.
       const handMass = Math.sqrt(Math.max(1, p.area));
       s = clamp(s, HAND_BAND.minMass / handMass, Math.min(HAND_BAND.maxMass / handMass, HAND_BAND.maxH / p.h));
+      // Turn each glove so it runs along its arm. Gloves are prepared pointing
+      // down and out to the left (the left-hand side of the figure) and
+      // mirrored for the right. Sizing above used the unturned icon, and
+      // rotation keeps pixel size, so turning never changes a glove's size.
+      const swapHand = Boolean(cfg.leftHandIcons);
+      const rad = (cfg.handAngle * Math.PI) / 180;
+      const turned = await Promise.all(
+        [-1, 1].map(() => {
+          // Screen angle for a glove on the left: out (−x) and down (+y).
+          const target = Math.atan2(Math.cos(rad), -Math.sin(rad));
+          // The glove's own direction, cuff to fingertips (its outline's long
+          // axis is skewed by flared cuffs and spread fingers).
+          const own = p.fingertips
+            ? Math.atan2(p.fingertips.y - p.cuff.y, p.fingertips.x - p.cuff.x)
+            : p.downAngle;
+          let turn = target - own;
+          turn = Math.atan2(Math.sin(turn), Math.cos(turn));
+          return prepare(gameKey, outfit.hands, { swapHand, turn }).catch(() => p);
+        })
+      );
       for (const side of [-1, 1]) {
-        // Fingers should point away from the body.
-        const mirror = side < 0 ? p.fingerDir > 0 : p.fingerDir < 0;
-        const cuffX = (mirror ? p.w - p.cuff.x : p.cuff.x) * s;
+        const g = turned[side < 0 ? 0 : 1];
+        // Fingers point away from the body: as prepared on the left, mirrored on the right.
+        const mirror = side > 0;
+        const cuffX = (mirror ? g.w - g.cuff.x : g.cuff.x) * s;
         let tip = sleeves ? (side < 0 ? sleeves.left : sleeves.right) : { x: side * 0.27, y: 1.0 };
         if (arms) {
           // Fingertips at arm's length: a short glove moves down the arm, an
@@ -609,7 +656,7 @@
           if (p.cuffWidth > 0) arm.radius = clamp(p.cuffWidth * s * 0.32, 0.026, 0.05);
         }
         const anchorX = tip.x - side * 0.025;
-        add("hands", p, anchorX - cuffX, tip.y + p.cuff.y * s + 0.015, s, mirror);
+        add("hands", g, anchorX - cuffX, tip.y + g.cuff.y * s + 0.015, s, mirror);
       }
     }
 
@@ -624,7 +671,7 @@
   /* Arm geometry (metres). The shoulder joint sits a little below and inside
      the top of the chest piece; the wrist is ARM.wrist from it and the
      fingertips ARM.fingertips, measured along the arm. */
-  const ARM = { shoulderX: 0.19, shoulderDrop: 0.08, wrist: 0.5, fingertips: 0.68, minAngle: 12, maxAngle: 50, angle: 25 };
+  const ARM = { shoulderX: 0.19, shoulderDrop: 0.08, wrist: 0.5, fingertips: 0.68 };
 
   function armsFrom(sleeves, cfg) {
     const side = (tip, sign) => {
@@ -632,10 +679,9 @@
       const dx = (tip.x - shoulder.x) * sign;
       const dy = shoulder.y - tip.y;
       const reach = Math.hypot(dx, dy);
-      // The arm's angle from hanging straight down, kept to a plausible pose.
-      let angle = (Math.atan2(dx, dy) * 180) / Math.PI;
-      if (dy <= 0 || !Number.isFinite(angle)) angle = ARM.angle;
-      angle = clamp(angle, ARM.minAngle, ARM.maxAngle);
+      // The forearm and hand follow the game's pose (GAME_TUNING.handAngle):
+      // the angle its icons draw the arms at, from hanging straight down.
+      const angle = cfg.handAngle;
       const rad = (angle * Math.PI) / 180;
       const ux = sign * Math.sin(rad);
       const uy = -Math.cos(rad);
