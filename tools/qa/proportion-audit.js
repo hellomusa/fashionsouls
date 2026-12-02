@@ -25,7 +25,7 @@ const base = process.env.BASE_URL || "http://localhost:8000/";
   await page.goto(`${base}ds3-outfit.html`);
 
   const result = await page.evaluate(async ({ perGame, seed }) => {
-    const T = window.Tincture;
+    const T = window.FashionSouls;
     const F = T.Figure;
     let r = seed;
     const rnd = () => ((r = (r * 16807) % 2147483647) / 2147483647);

@@ -22,7 +22,7 @@ const base = process.env.BASE_URL || "http://localhost:8000/";
   await page.goto(`${base}ds3-outfit.html`);
 
   const url = await page.evaluate(async (seed) => {
-    const T = window.Tincture;
+    const T = window.FashionSouls;
     let r = seed;
     const rnd = () => ((r = (r * 16807) % 2147483647) / 2147483647);
     const games = T.GAMES.map((g) => g.key);

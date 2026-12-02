@@ -1,8 +1,8 @@
-/* Tincture — home: showcase, one-colour-every-game demo, surprise me, covers. */
+/* Fashion Souls — home: showcase, one-colour-every-game demo, surprise me, covers. */
 (function () {
   "use strict";
 
-  const T = window.Tincture;
+  const T = window.FashionSouls;
   const { h } = T;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const $ = (id) => document.getElementById(id);
@@ -116,7 +116,7 @@
     figure.addEventListener("pointerenter", () => clearInterval(timer));
     figure.addEventListener("pointerleave", schedule);
     new ResizeObserver(() => slides.forEach((entry) => entry && draw(entry))).observe(stage);
-    document.addEventListener("tincture:theme", () => slides.forEach((entry) => entry && draw(entry)));
+    document.addEventListener("fashionsouls:theme", () => slides.forEach((entry) => entry && draw(entry)));
     show(Math.floor(Math.random() * LOOKS.length));
     schedule();
   }

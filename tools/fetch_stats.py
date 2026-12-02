@@ -35,7 +35,7 @@ def norm(name):
 def fetch_all(kind):
     out, page = [], 0
     while True:
-        req = urllib.request.Request(f"{API}/{kind}?limit=100&page={page}", headers={"User-Agent": "tincture-stats/1.0"})
+        req = urllib.request.Request(f"{API}/{kind}?limit=100&page={page}", headers={"User-Agent": "fashionsouls-stats/1.0"})
         with urllib.request.urlopen(req, timeout=30) as response:
             data = json.load(response)["data"]
         out += data
@@ -93,7 +93,7 @@ def dark_souls_3():
 
     game = "ds3"
     url = "https://raw.githubusercontent.com/oureuphoriant/DS3_Armor_Calc/master/DS3_Armor_Calc.csv"
-    req = urllib.request.Request(url, headers={"User-Agent": "tincture-stats/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "fashionsouls-stats/1.0"})
     with urllib.request.urlopen(req, timeout=30) as response:
         rows = list(csv.DictReader(io.StringIO(response.read().decode("utf-8"))))
     source = {norm(r["name"]): float(r["weight"]) for r in rows if (r.get("weight") or "").strip()}

@@ -1,4 +1,4 @@
-/* Tincture — a few embers rising from the fire.
+/* Fashion Souls — a few embers rising from the fire.
  * Mount on any element with [data-embers="<count>"]. Drawn behind content,
  * paused off-screen or in a hidden tab, skipped for reduced motion and in the
  * light theme. */

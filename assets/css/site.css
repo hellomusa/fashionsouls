@@ -3874,3 +3874,70 @@ body.is-presenting {
 .item-grid.is-sets {
   --card-min: 190px;
 }
+
+/* Home: the games are the first action. */
+.hero-games {
+  margin-top: var(--s-6);
+}
+
+.hero-games .label {
+  margin-bottom: var(--s-3);
+}
+
+.hero-games ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hero-games .btn {
+  width: 100%;
+  padding-inline: var(--s-3);
+}
+
+.hero-alt {
+  margin-top: var(--s-4);
+  color: var(--muted);
+}
+
+.hero-alt .text-link {
+  padding: 0 0 2px;
+  border: 0;
+  font-size: var(--t-base);
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .hero-games ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+p.hero-facts {
+  display: block;
+  margin-top: var(--s-4);
+}
+
+/* Phones: keep the name in the header, except on game pages where the game
+   switcher needs the room. */
+@media (max-width: 640px) {
+  .brand-name {
+    display: inline;
+    font-size: var(--t-md);
+  }
+
+  .header-inner:has(.game-switch) .brand-name {
+    display: none;
+  }
+}
+
+.hero-alt button.text-link {
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+  background-color: transparent;
+  background-position: 0 100%;
+}

@@ -1,10 +1,10 @@
-/* Tincture — shared core: config, theme, colour maths, catalog and outfit storage. */
+/* Fashion Souls — shared core: config, theme, colour maths, catalog and outfit storage. */
 (function () {
   "use strict";
 
   const BRAND = {
-    name: "Tincture",
-    tagline: "Colour-matched fashion for FromSoftware games",
+    name: "Fashion Souls",
+    tagline: "Colour-matched armour for Souls games",
   };
 
   const GAMES = [
@@ -50,7 +50,7 @@
   const store = {
     get(key, fallback = null) {
       try {
-        const raw = localStorage.getItem(`tincture:${key}`);
+        const raw = localStorage.getItem(`fashionsouls:${key}`);
         return raw === null ? fallback : JSON.parse(raw);
       } catch (error) {
         return fallback;
@@ -58,7 +58,7 @@
     },
     set(key, value) {
       try {
-        localStorage.setItem(`tincture:${key}`, JSON.stringify(value));
+        localStorage.setItem(`fashionsouls:${key}`, JSON.stringify(value));
       } catch (error) {
         /* storage full or blocked — the session still works */
       }
@@ -74,11 +74,11 @@
   function setTheme(theme) {
     document.documentElement.dataset.theme = theme;
     try {
-      localStorage.setItem("tincture:theme", theme);
+      localStorage.setItem("fashionsouls:theme", theme);
     } catch (error) {
       /* ignore */
     }
-    document.dispatchEvent(new CustomEvent("tincture:theme", { detail: theme }));
+    document.dispatchEvent(new CustomEvent("fashionsouls:theme", { detail: theme }));
   }
 
   /* ---------- Colour maths ----------
@@ -761,7 +761,7 @@
     initChrome();
   }
 
-  window.Tincture = {
+  window.FashionSouls = {
     BRAND,
     GAMES,
     TYPES,

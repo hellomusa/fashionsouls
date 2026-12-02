@@ -1,5 +1,5 @@
 // Size audit: runs every head, hands, shield and weapon icon in every game
-// through the figure's real sizing (Tincture.Figure.sizePiece), prints size
+// through the figure's real sizing (FashionSouls.Figure.sizePiece), prints size
 // percentiles in metres and writes a gallery of the smallest and largest
 // pieces per slot at true scale, next to the mannequin's head or hand.
 //
@@ -23,7 +23,7 @@ const base = process.env.BASE_URL || "http://localhost:8000/";
   await page.goto(`${base}ds3-outfit.html`);
 
   const result = await page.evaluate(async (slots) => {
-    const T = window.Tincture;
+    const T = window.FashionSouls;
     const F = T.Figure;
     const typesFor = { head: ["head"], hands: ["hands"], off: ["shields"], main: ["weapons"] };
     const rows = [];

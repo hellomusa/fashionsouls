@@ -71,6 +71,10 @@ Line heights: `--lh-tight` 1.04 (display), `--lh-heading` 1.2, `--lh-ui` 1.3 (na
 
 Before the rebuild the stylesheet had 28 font sizes, 8 letter-spacings, 13 line heights, 21 radii and 30 ad-hoc spacing values. After: 9 sizes (the scale plus `0` for an icon-only label), 4 tracking values, 5 line heights, 5 radii and 10 spacing tokens. Keep it that way: before adding a value, use a token or add one here.
 
+## Name and first screen
+
+The site is **Fashion Souls**: the community's own name for dressing up in these games, so it says what the site is about on its own. The first screen, on any device, must name the games (eyebrow) and say what the site does (headline) before anything else, and offer the games themselves as the first action. The wordmark stays visible on phones except on game pages, where the game switcher needs the room.
+
 ## Interface conventions
 
 Rules the wardrobe and outfit pages follow; apply them everywhere.
@@ -97,7 +101,7 @@ Rules the wardrobe and outfit pages follow; apply them everywhere.
 ## Motifs
 
 - **Hairlines that fade at both ends** (`linear-gradient(90deg, transparent, line, transparent)`) under the header, above the footer and under section titles, as in a menu divider.
-- **Lozenges.** Colour swatches, palette marks, slider dots and step bullets are small diamonds: the heraldic lozenge, which ties into the name *Tincture*.
+- **Lozenges.** Colour swatches, palette marks, slider dots and step bullets are small diamonds: the heraldic lozenge, a nod to heraldic tinctures (the colour presets keep those names).
 - **Angular controls.** 2–4 px radii. No pills. Circles only for range thumbs.
 - **Ember selection.** A selected tab gets a short glowing underline. Primary buttons are lit from within (an ember gradient and soft outer glow), not filled solid. Hover brightens text with a faint glow.
 - **Notifications** are a dark band that fades at both ends, with ember hairlines above and below and small-caps text, low on the screen.
@@ -120,8 +124,8 @@ Plain and short, with the occasional in-world word where it lands naturally. Nev
 
 | Situation | Text |
 |---|---|
-| Home eyebrow | Fashion is the true endgame |
-| Home headline | Find your colours. |
+| Home eyebrow | Elden Ring · Dark Souls · Bloodborne |
+| Home headline | Find armour that matches. |
 | Home sections | Pick a colour. See what matches. · Choose a game · Three steps to a look |
 | Loading | Kindling… |
 | No results | Only ash here. / Nothing burns close to this colour. |

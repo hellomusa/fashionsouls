@@ -10,10 +10,10 @@ import json
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ASSET_VERSION = "3.4.0"
+ASSET_VERSION = "4.0.0"
 
-BRAND = "Tincture"
-TAGLINE = "Colour-matched fashion for FromSoftware games"
+BRAND = "Fashion Souls"
+TAGLINE = "Colour-matched armour for Elden Ring, Dark Souls and Bloodborne"
 # Where the site is hosted. Link previews (og:image) need an absolute URL.
 # Switch to https:// once HTTPS is enforced for the domain.
 SITE_URL = "http://www.hellomusa.com/fashionsouls/"
@@ -74,7 +74,7 @@ def head(title, description, extra=""):
   <meta property="og:image" content="{SITE_URL}assets/brand/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="An armoured figure beside the words Find your colours.">
+  <meta property="og:image:alt" content="An armoured figure beside the words Find armour that matches.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#0f0e0d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f4f1eb" media="(prefers-color-scheme: light)">
@@ -182,18 +182,15 @@ def build_home():
   <main id="main" class="home">
     <section class="hero container" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="eyebrow">Fashion is the true endgame</p>
-        <h1 id="hero-title" class="display">Find your colours.</h1>
-        <p class="lede">Every armour piece and weapon from six FromSoftware games, sorted by colour.</p>
-        <div class="hero-actions">
-          <a class="btn btn--primary btn--lg" href="#games">Choose a game</a>
-          <button class="btn btn--lg" type="button" id="heroSurprise">Surprise me</button>
-        </div>
-        <ul class="hero-facts" aria-label="At a glance">
-          <li>{total:,} pieces</li>
-          <li>6 games</li>
-          <li>No account</li>
-        </ul>
+        <p class="eyebrow">Elden Ring · Dark Souls · Bloodborne</p>
+        <h1 id="hero-title" class="display">Find armour that matches.</h1>
+        <p class="lede">Pick a colour and see every helm, robe and blade that fits it. Try the look on, then share it.</p>
+        <nav class="hero-games" aria-labelledby="hero-games-label">
+          <p class="label" id="hero-games-label">Choose a game</p>
+          <ul>{"".join(f'<li><a class="btn" href="{g["key"]}.html">{e(g.get("short", g["title"]))}</a></li>' for g in GAMES)}</ul>
+        </nav>
+        <p class="hero-alt">or <button class="text-link" type="button" id="heroSurprise">surprise me</button></p>
+        <p class="hero-facts">{total:,} pieces · free · no account</p>
       </div>
 
       <figure class="showcase" id="showcase" aria-label="Example outfits">
@@ -259,7 +256,7 @@ def build_home():
   </main>
 """
     write("index.html",
-          head(f"{BRAND} — {TAGLINE}",
+          head(f"{BRAND}: colour-matched armour for Elden Ring, Dark Souls and Bloodborne",
                f"Search armour and weapons from Elden Ring, Bloodborne, Demon's Souls and Dark Souls I–III by colour, then build and export a matching outfit.")
           + header("home") + body + footer() + scripts("core", "figure", "home", "embers") + "\n</body>\n</html>\n")
 

@@ -1,8 +1,8 @@
-/* Tincture — wardrobe (browse) page. */
+/* Fashion Souls — wardrobe (browse) page. */
 (function () {
   "use strict";
 
-  const T = window.Tincture;
+  const T = window.FashionSouls;
   const { h, icon } = T;
   const main = document.querySelector("main.browse");
   if (!main) return;
@@ -352,7 +352,7 @@
   el.grid.addEventListener("dragstart", (event) => {
     const item = itemFromEvent(event);
     if (!item) return;
-    event.dataTransfer.setData("application/x-tincture-item", String(item.id));
+    event.dataTransfer.setData("application/x-fashionsouls-item", String(item.id));
     event.dataTransfer.setData("text/plain", item.name);
     event.dataTransfer.effectAllowed = "copy";
     const img = event.target.closest(".card")?.querySelector("img");
@@ -794,7 +794,7 @@
 
   // Drag and drop onto slots
   el.panel.addEventListener("dragover", (event) => {
-    if (!event.dataTransfer.types.includes("application/x-tincture-item")) return;
+    if (!event.dataTransfer.types.includes("application/x-fashionsouls-item")) return;
     event.preventDefault();
     event.dataTransfer.dropEffect = "copy";
     const slotNode = event.target.closest(".slot");
@@ -810,7 +810,7 @@
   });
 
   el.panel.addEventListener("drop", (event) => {
-    const id = event.dataTransfer.getData("application/x-tincture-item");
+    const id = event.dataTransfer.getData("application/x-fashionsouls-item");
     if (!id) return;
     event.preventDefault();
     el.panel.classList.remove("is-drop");

@@ -1,4 +1,4 @@
-# Tincture
+# Fashion Souls
 
 Colour-matched fashion for FromSoftware games. Search armour and weapons from Elden Ring, Bloodborne, Demon's Souls and Dark Souls I–III by colour, build an outfit, and export it as an image.
 

@@ -1,4 +1,4 @@
-/* Tincture — outfit figure: composes item icons into a single dressed figure.
+/* Fashion Souls — outfit figure: composes item icons into a single dressed figure.
  *
  * Every icon is a separate studio render, so we:
  *   1. strip the rendered drop shadow (dark, semi-transparent pixels), feathered
@@ -13,7 +13,7 @@
 (function () {
   "use strict";
 
-  const T = window.Tincture;
+  const T = window.FashionSouls;
 
   /* ---------------- Per-game proportions ----------------
      Heights are in metres; icons carry no real dimensions, so these are tuned by
@@ -931,7 +931,7 @@
     }
 
     new ResizeObserver(size).observe(container);
-    document.addEventListener("tincture:theme", draw);
+    document.addEventListener("fashionsouls:theme", draw);
     outfit.subscribe(update);
     update();
 

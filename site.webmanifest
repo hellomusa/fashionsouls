@@ -1,7 +1,7 @@
 {
-  "name": "Tincture",
-  "short_name": "Tincture",
-  "description": "Colour-matched fashion for FromSoftware games",
+  "name": "Fashion Souls",
+  "short_name": "Fashion Souls",
+  "description": "Colour-matched armour for Elden Ring, Dark Souls and Bloodborne",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0f0e0d",

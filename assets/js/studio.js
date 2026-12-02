@@ -1,8 +1,8 @@
-/* Tincture — outfit studio: edit slots, presets, PNG export. */
+/* Fashion Souls — outfit studio: edit slots, presets, PNG export. */
 (function () {
   "use strict";
 
-  const T = window.Tincture;
+  const T = window.FashionSouls;
   const { h, icon } = T;
   const main = document.querySelector("main.studio");
   if (!main) return;
