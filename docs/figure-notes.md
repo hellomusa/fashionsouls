@@ -112,9 +112,15 @@ A head piece is **worn** (sits on a head) if any of these hold:
 Worn pieces are sized to a head's width, and the mannequin's head is drawn more solidly underneath so the piece reads as worn:
 - hats: brim at the brow (top = 1.66 + 0.55 × height);
 - tall masks (height/width > 1.5): cover the face (bottom at 1.53);
-- crowns and circlets: on top of the head (bottom at 1.64).
+- crowns, circlets and tall hats: on top of the head (bottom at 1.64). If the widest row (the brim) sits well above the bottom of the icon, straps or ribbons hang below it, so the brim goes at 1.64 instead (Worker Hat, Alberich's Pointed Hat). A widest row in the upper half is antlers or horns, not a brim, and is ignored.
 
-Every other head piece **replaces** the head. Its mass is capped at half the chest piece's mass, so narrow chests (common in Dark Souls II) don't end up with oversized heads. It's tucked into the chest's collar (bottom = collar − 16% of its height), with its top clamped to 1.60 to 1.98 m. Without a chest piece it's placed at a fixed height.
+Anything named a helm, hood or cowl always replaces the head, whatever its shape (a hood that is mostly drape, such as the Black Hollow Mage Hood, read as sparse and floated above the head).
+
+Every other head piece **replaces** the head. Its mass is capped at half the chest piece's mass, so narrow chests (common in Dark Souls II) don't end up with oversized heads. It's tucked into the chest's collar (bottom = collar − 16% of its height), with its top clamped to 1.60 to 1.98 m. The collar is clamped to 1.40 to 1.56 m first, because odd chest icons (one-shoulder tops, bodices, pauldrons) read a neck far too low. Without a chest piece the helm sits on the mannequin's neck (1.50 m) the same way, so short wide helms (Lionel's, Smelter Demon) don't float and tall crested ones don't sink into the shoulders.
+
+Thin straps or ties hanging below a helm (rows under 15% of its widest, more than a tenth of its height, near the middle) are left out when it's tucked into the collar, so the solid part sits on the neck (Foot Soldier Helmet, the Varangian and Duelist helms, the monk hoods). Wide helms keep their downturned horns, and masks keep their beards and ties.
+
+To check every head at once, render each one on its own set's chest and on the bare mannequin as contact sheets, with the centre line drawn.
 
 ### Hands
 

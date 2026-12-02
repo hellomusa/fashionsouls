@@ -52,14 +52,14 @@
 
   /**
    * What a headpiece's name says it is, where shape can mislead:
-   * "helm" encloses the head, "face" covers the face (masks, blindfolds),
+   * "helm" encloses the head (helms, hoods, cowls), "face" covers the face (masks, blindfolds),
    * "top" sits on the head (hats, caps, crowns, circlets, headbands).
    */
   function headKindByName(name = "") {
     const n = name.toLowerCase();
     if (/\b(crown|coronet|circlet|tiara|diadem|headband|hat|cap|kasa)\b/.test(n)) return "top";
     if (/\b(mask|blindfold|veil)\b/.test(n)) return "face";
-    if (/\bhelm\b/.test(n)) return "helm";
+    if (/\b(helm|hood|cowl)\b/.test(n)) return "helm"; // hoods enclose the head like helms
     return null;
   }
 
@@ -506,6 +506,30 @@
       legsAxisX: (spanMid(0, 0.08) + spanMid(0.94, 1)) / 2,
       // Head: the face band, below crests and plumes and above drapes.
       faceX: spanMid(0.4, 0.75),
+      // Helms: how much of the bottom is only thin straps or ties (rows under 15% of
+      // the widest), so the solid part, not a dangling strap, sits on the neck.
+      hang: (() => {
+        let widest = 0;
+        for (let y = 0; y < h; y++) if (rowFirst[y] >= 0) widest = Math.max(widest, rowLast[y] - rowFirst[y]);
+        let y = h - 1, mid = 0, n = 0;
+        while (y > 0 && (rowFirst[y] < 0 || rowLast[y] - rowFirst[y] < widest * 0.15)) {
+          if (rowFirst[y] >= 0) { mid += (rowFirst[y] + rowLast[y]) / 2; n++; }
+          y--;
+        }
+        const hang = (h - 1 - y) / h;
+        // A ragged edge is not a strap, and nor are horns curling down at the sides.
+        const central = n && Math.abs(mid / n - spanMid(0.4, 0.75)) < w * 0.25;
+        return hang > 0.1 && central ? hang : 0;
+      })(),
+      // Hats: the widest row is the brim, wherever straps or ribbons hang below it.
+      brim: (() => {
+        let best = h - 1, widest = -1;
+        for (let y = 0; y < h; y++) {
+          const width = rowFirst[y] < 0 ? -1 : rowLast[y] - rowFirst[y];
+          if (width > widest) { widest = width; best = y; }
+        }
+        return (best + 0.5) / h;
+      })(),
       // Chest: middle of the collar opening, just below its highest point.
       neckX: neck ? runMid(neck.y / h, (neck.y + Math.max(2, h * 0.05)) / h) : w / 2,
       tips: { left: leftTip, right: rightTip },
@@ -753,10 +777,18 @@
         if (named === "face") top = 1.53 + h; // masks and blindfolds cover the face
         else if (wide) top = 1.66 + h * 0.55; // brim sits at the brow
         else if (p.h / p.w > 1.5 && named !== "top") top = 1.53 + h; // tall masks cover the face
-        else top = 1.64 + h; // crowns, circlets and tall hats sit on top
+        // Crowns and tall hats sit on top. A brim well above the bottom means straps hang
+        // below it; a brim in the upper half is antlers or horns, not a brim.
+        else top = 1.64 + h * (p.brim > 0.5 ? Math.min(1, p.brim + 0.04) : 1);
       } else {
-        // Tuck the helm into the collar; fall back to a fixed height without a chest.
-        const bottom = collar !== null ? collar - p.h * s * 0.16 : cfg.headTop - p.h * s;
+        // Tuck the helm into the collar.
+        // An odd chest can read its collar far too low or high; keep to where a neck can be.
+        // Without a chest, sit on the mannequin's neck, so short wide helms don't float.
+        const neckLine = collar !== null ? clamp(collar, 1.4, 1.56) : cfg.headTop - 0.25;
+        // Straps and ties below a helm don't count, though horns curling down from a wide
+        // helm (Smelter Demon) and beards or ties on a mask are part of the look.
+        const strap = wide || headKindByName(p.name) === "face" ? 0 : p.hang || 0;
+        const bottom = neckLine - p.h * s * (0.16 + strap);
         top = clamp(bottom + p.h * s, 1.6, 1.98);
       }
       // Centre the face (not the crest, plume or drape) over the collar;
