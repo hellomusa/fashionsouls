@@ -167,6 +167,18 @@
     );
   }
 
+  /** Update worn and owned marks on the set cards in place, without a rebuild. */
+  function syncSetCards() {
+    const sets = new Map(T.armourSets(state.items).map((set) => [set.key, set]));
+    el.grid.querySelectorAll(".set-card").forEach((card) => {
+      const set = sets.get(card.dataset.set);
+      if (!set) return;
+      card.classList.toggle("is-equipped", set.list.every((item) => outfit.has(item)));
+      const button = card.querySelector(".card-own");
+      if (button) syncOwnButton(button, set.list.every((item) => owned.has(item)));
+    });
+  }
+
   function wearSet(key) {
     const set = T.armourSets(state.items).find((entry) => entry.key === key);
     if (!set) return;
@@ -193,9 +205,12 @@
 
   function renderSets() {
     const sets = computeSets();
-    renderToken++;
     el.grid.classList.add("is-sets");
-    el.grid.replaceChildren(...(sets.length ? sets.map(setCard) : [emptyState()]));
+    if (sets.length) fillGrid(sets, setCard, 16, 24);
+    else {
+      renderToken++;
+      el.grid.replaceChildren(emptyState());
+    }
     el.count.textContent = `${sets.length} ${sets.length === 1 ? "set" : "sets"}`;
     writeUrl();
   }
@@ -242,16 +257,16 @@
     return card;
   }
 
-  function fillGrid(list) {
+  function fillGrid(list, build = prepared, first = FIRST_CHUNK, chunk = CHUNK) {
     const token = ++renderToken;
-    el.grid.replaceChildren(...list.slice(0, FIRST_CHUNK).map(prepared));
-    let index = FIRST_CHUNK;
+    el.grid.replaceChildren(...list.slice(0, first).map(build));
+    let index = first;
     const next = () => {
       if (token !== renderToken || index >= list.length) return;
       const fragment = document.createDocumentFragment();
-      list.slice(index, index + CHUNK).forEach((item) => fragment.append(prepared(item)));
+      list.slice(index, index + chunk).forEach((entry) => fragment.append(build(entry)));
       el.grid.append(fragment);
-      index += CHUNK;
+      index += chunk;
       requestAnimationFrame(() => setTimeout(next, 0));
     };
     if (index < list.length) requestAnimationFrame(() => setTimeout(next, 0));
@@ -470,12 +485,22 @@
     // Keep the selected tab visible in the scrolling row on phones.
     const active = el.chips.querySelector(".chip.is-active");
     if (active && el.chips.scrollWidth > el.chips.clientWidth) active.scrollIntoView({ block: "nearest", inline: "nearest" });
+    requestAnimationFrame(syncChipEdges);
     const ownedChip = el.chips.querySelector("[data-owned]");
     if (ownedChip) {
       ownedChip.classList.toggle("is-active", Boolean(state.ownedOnly));
       ownedChip.setAttribute("aria-pressed", String(Boolean(state.ownedOnly)));
     }
   }
+
+  function syncChipEdges() {
+    const row = el.chips;
+    const max = row.scrollWidth - row.clientWidth;
+    row.classList.toggle("has-more-start", max > 1 && row.scrollLeft > 1);
+    row.classList.toggle("has-more-end", max > 1 && row.scrollLeft < max - 1);
+  }
+  el.chips.addEventListener("scroll", syncChipEdges, { passive: true });
+  new ResizeObserver(syncChipEdges).observe(el.chips);
 
   el.chips.addEventListener("click", (event) => {
     const chip = event.target.closest(".chip");
@@ -496,9 +521,10 @@
     }
     const type = chip.dataset.type;
     state.sets = false;
-    if (!type) state.types.clear();
-    else if (state.types.has(type)) state.types.delete(type);
-    else state.types.add(type);
+    // Tabs pick one category; tapping the open one goes back to All.
+    const again = state.types.size === 1 && state.types.has(type);
+    state.types.clear();
+    if (type && !again) state.types.add(type);
     syncChips();
     render();
   });
@@ -1041,11 +1067,12 @@
       outfit.subscribe(() => {
         renderPanel();
         syncEquipped();
-        if (state.sets) renderSets();
+        if (state.sets) syncSetCards();
       });
       owned.subscribe(() => {
         syncOwned();
-        if (state.ownedOnly || state.sets) render();
+        if (state.ownedOnly) render();
+        else if (state.sets) syncSetCards();
       });
       main.classList.add("is-ready");
     })

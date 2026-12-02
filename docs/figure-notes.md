@@ -301,3 +301,7 @@ There are also 7 duplicate Elden Ring icon files (`… (Altered)_().webp`, `… 
 - Each icon is rendered from its own angle, so a three-quarter helm can sit on a front-facing chest. This can't be fixed from the icons alone.
 - Some icons are unusual by nature (Balder Leggings drawn as separate pieces, Bell Keeper's tiny boots).
 - Possible next steps: per-item overrides (a small JSON of nudges for known oddities); matching exposure between pieces from different games; showing the item's real in-game silhouette for weapons that are drawn diagonally.
+
+## Off the main thread
+
+Cleaning an icon (reading its pixels, stripping the baked shadow, dropping specks, finding its bounds and long axis) is most of the cost of preparing a piece: about 150ms per HD icon on a mid-range phone. `clean()` sends the icon's URL to a worker that fetches, decodes and cleans it with `OffscreenCanvas`, and posts the pixels back; rotation, mirroring and measuring stay on the main thread. The worker is built from the same functions (`stripShadow`, `dropFragments`, `alphaBounds`, `principalAxis`) by stringifying them, so there is one copy of the code. Without `Worker`, `OffscreenCanvas` or `createImageBitmap`, or if the worker can't start (the site's CSP must allow `worker-src blob:`), it falls back to doing the same work here. Both paths give pixel-identical figures.

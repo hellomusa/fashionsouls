@@ -453,26 +453,40 @@
       return items;
     }
 
+    // Paint the first rows at once and the rest a frame later, so the
+    // picker opens instantly even for a few hundred weapons.
+    let drawToken = 0;
     function draw() {
       tabs.querySelectorAll("[data-mode]").forEach((tab) => tab.setAttribute("aria-selected", String(tab.dataset.mode === mode)));
       const items = list();
+      const token = ++drawToken;
+      const FIRST = 40;
+      if (items.length > FIRST) {
+        requestAnimationFrame(() =>
+          setTimeout(() => {
+            if (token !== drawToken || !el.picker.open) return;
+            results.append(...items.slice(FIRST).map(pickButton));
+          }, 0)
+        );
+      }
       results.replaceChildren(
         ...(items.length
-          ? items.map((item) =>
-              h(
-                "button",
-                {
-                  class: `pick${entry && keyOf(entry) === keyOf(item) ? " is-current" : ""}`,
-                  type: "button",
-                  dataset: { id: item.id },
-                  title: item.name,
-                },
-                h("img", { src: T.iconUrl(gameKey, item), alt: "", loading: "lazy", decoding: "async" }),
-                h("span", { class: "pick-name" }, item.name),
-                h("span", { class: "pick-bar" }, [item.primaryColor, ...item.secondaryColors].slice(0, 3).map((hex) => h("span", { style: { "--c": hex } })))
-              )
-            )
+          ? items.slice(0, FIRST).map(pickButton)
           : [h("p", { class: "muted picker-empty" }, "No items match that search.")])
+      );
+    }
+
+    function pickButton(item) {
+      return h(
+        "button",
+        {
+          class: `pick${entry && keyOf(entry) === keyOf(item) ? " is-current" : ""}`,
+          type: "button",
+          dataset: { id: item.id },
+          title: item.name,
+        },
+        h("img", { src: T.iconUrl(gameKey, item), alt: "", loading: "lazy", decoding: "async" }),
+        h("span", { class: "pick-name" }, item.name)
       );
     }
 

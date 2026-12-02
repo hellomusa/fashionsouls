@@ -140,6 +140,90 @@
     });
   }
 
+  /* The pixel work (shadow, specks, bounds, axis) is the slow part of
+     preparing a piece. It runs in a worker where the browser can decode and
+     read images off the main thread, so taps stay instant while a new outfit
+     loads; otherwise it runs here. */
+  function cleanPixels(px, W, H) {
+    stripShadow(px);
+    dropFragments(px, W, H);
+    return { raw: alphaBounds(px, W, H, 60), axis: principalAxis(px, W, H) };
+  }
+
+  let worker = null;
+  let workerFailed = typeof Worker === "undefined" || typeof OffscreenCanvas === "undefined" || typeof createImageBitmap === "undefined";
+  const pending = new Map();
+  let jobId = 0;
+
+  function getWorker() {
+    if (worker || workerFailed) return worker;
+    try {
+      const source = [stripShadow, dropFragments, alphaBounds, principalAxis, cleanPixels].map(String).join("\n") + `
+        self.onmessage = async (event) => {
+          const { id, url } = event.data;
+          try {
+            const response = await fetch(url);
+            if (!response.ok) throw new Error("HTTP " + response.status);
+            const bitmap = await createImageBitmap(await response.blob());
+            const W = bitmap.width, H = bitmap.height;
+            const ctx = new OffscreenCanvas(W, H).getContext("2d", { willReadFrequently: true });
+            ctx.drawImage(bitmap, 0, 0);
+            bitmap.close && bitmap.close();
+            const data = ctx.getImageData(0, 0, W, H);
+            const { raw, axis } = cleanPixels(data.data, W, H);
+            self.postMessage({ id, W, H, raw, axis, buffer: data.data.buffer }, [data.data.buffer]);
+          } catch (error) {
+            self.postMessage({ id, error: String(error && error.message || error) });
+          }
+        };`;
+      worker = new Worker(URL.createObjectURL(new Blob([source], { type: "text/javascript" })));
+      worker.onmessage = (event) => {
+        const job = pending.get(event.data.id);
+        if (!job) return;
+        pending.delete(event.data.id);
+        if (event.data.error) job.reject(new Error(event.data.error));
+        else {
+          const { W, H, raw, axis, buffer } = event.data;
+          job.resolve({ W, H, raw, axis, data: new ImageData(new Uint8ClampedArray(buffer), W, H) });
+        }
+      };
+      worker.onerror = () => {
+        // A worker that can't start (blocked by policy, old browser): fall back for good.
+        workerFailed = true;
+        worker = null;
+        pending.forEach((job) => job.fallback());
+        pending.clear();
+      };
+    } catch (error) {
+      workerFailed = true;
+      worker = null;
+    }
+    return worker;
+  }
+
+  function cleanHere(url) {
+    return loadImage(url).then((image) => {
+      const W = image.naturalWidth;
+      const H = image.naturalHeight;
+      const ctx = makeCanvas(W, H).getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(image, 0, 0);
+      const data = ctx.getImageData(0, 0, W, H);
+      const { raw, axis } = cleanPixels(data.data, W, H);
+      return { W, H, raw, axis, data };
+    });
+  }
+
+  function clean(url) {
+    const w = getWorker();
+    if (!w) return cleanHere(url);
+    return new Promise((resolve, reject) => {
+      const id = ++jobId;
+      pending.set(id, { resolve, reject, fallback: () => cleanHere(url).then(resolve, reject) });
+      // Workers resolve relative URLs against the blob, so send an absolute one.
+      w.postMessage({ id, url: new URL(url, location.href).href });
+    });
+  }
+
   function makeCanvas(w, h) {
     const canvas = document.createElement("canvas");
     canvas.width = Math.max(1, Math.round(w));
@@ -147,9 +231,7 @@
     return canvas;
   }
 
-  function stripShadow(ctx, w, h) {
-    const data = ctx.getImageData(0, 0, w, h);
-    const px = data.data;
+  function stripShadow(px) {
     for (let i = 0; i < px.length; i += 4) {
       const a = px[i + 3];
       if (a > 215 || a === 0) continue;
@@ -158,8 +240,6 @@
       const keep = Math.min(1, Math.max(0, (max - 22) / 30));
       px[i + 3] = Math.round(a * keep);
     }
-    ctx.putImageData(data, 0, 0);
-    return data;
   }
 
   /**
@@ -435,25 +515,20 @@
     const key = `${gameKey}|${entry.image}|${upright ? 1 : 0}|${swapHand ? 1 : 0}|${turn}`;
     if (cache.has(key)) return cache.get(key);
 
-    const promise = loadImage(T.iconUrl(gameKey, entry, { hd: true }))
-      .catch(() => loadImage(T.iconUrl(gameKey, entry)))
-      .then((image) => {
-      const W = image.naturalWidth;
-      const H = image.naturalHeight;
+    const promise = clean(T.iconUrl(gameKey, entry, { hd: true }))
+      .catch(() => clean(T.iconUrl(gameKey, entry)))
+      .then((cleaned) => {
+      const { W, H, raw, axis } = cleaned;
+      let data = cleaned.data;
       let source = makeCanvas(W, H);
       let sctx = source.getContext("2d", { willReadFrequently: true });
-      sctx.drawImage(image, 0, 0);
-      let data = stripShadow(sctx, W, H);
-      dropFragments(data.data, W, H);
       sctx.putImageData(data, 0, 0);
 
       // Which sides of the icon frame the item is cut off by.
-      const raw = alphaBounds(data.data, W, H, 60);
       const cropped = raw
         ? { top: raw.y <= 1, bottom: raw.y + raw.h >= H - 1, left: raw.x <= 1, right: raw.x + raw.w >= W - 1 }
         : {};
 
-      const axis = principalAxis(data.data, W, H);
       if (swapHand) {
         // Reflect across the long axis (angle is measured with y up). The
         // axis itself is unchanged by the reflection.

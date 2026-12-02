@@ -155,10 +155,19 @@ Guidelines:
 ## Easy to use
 
 - **One way in.** The landing page is a headline, an example outfit and the six covers. No second game chooser, no colour demo, no how-it-works: the covers peek above the fold on a laptop and come straight after the headline on a phone.
-- **Every control is visible.** The + on each card is always shown, not only on hover, so it's obvious how to put a piece on.
+- **Every control is visible.** The + on each card, the lock and remove buttons on outfit pieces, and the saved-look actions are always shown, not only on hover. Only the per-card *owned* diamond stays on hover on desktop; the item dialog has the same toggle.
+- **Tabs are tabs.** A category tab shows that category only; tapping the open tab goes back to All. When the row runs off the edge it fades on that side, so it's clear there's more.
 - **Nothing covers the figure.** The outfit tools sit in their own row above the stage, and notifications are a small bar at the bottom of the screen.
 - **Advanced settings fold away.** Colour-matching sliders live in a closed *Matching settings* section inside the Colour menu; the *View* menu only sizes cards.
 - **Plain words.** *View*, *Quick picks*, *Secondary colours*, *Match range*: say what it does.
+
+## Responsiveness
+
+Measured with the CPU slowed 4× (a mid-range phone), no tap should block the page for more than about 150ms:
+
+- Grids paint the first screenful at once and the rest in later frames: cards in chunks of 160, sets in chunks of 24, picker pieces after the first 40. Cards and picker pieces use `content-visibility: auto` so off-screen ones cost nothing.
+- Wearing a piece or marking it owned updates cards in place; nothing rebuilds the grid.
+- Icon clean-up (shadow, specks, axis) runs in a worker; see figure-notes.
 
 ## Checking changes
 
