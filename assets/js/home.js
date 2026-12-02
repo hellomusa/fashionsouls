@@ -84,7 +84,6 @@
     $("showcaseGame").textContent = T.getGame(look.game).title;
     $("showcaseName").textContent = look.name;
     $("showcaseCount").textContent = `${index + 1} / ${LOOKS.length}`;
-    $("showcasePalette").replaceChildren(...look.resolved.colours.map((hex) => h("span", { style: { "--c": hex }, title: hex.toUpperCase() })));
     $("showcaseTry").href = `${look.game}-outfit.html`;
     slide((index + 1) % LOOKS.length);
   }

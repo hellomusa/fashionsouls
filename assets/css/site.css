@@ -251,8 +251,7 @@ kbd {
 .label,
 .slot-label,
 .popover-sub,
-.pairs-title,
-.board-palette-label {
+.pairs-title {
   font-family: var(--caps);
   font-size: var(--t-sm);
   font-weight: 600;
@@ -1376,21 +1375,6 @@ body::after {
   border-top: 1px solid var(--line);
 }
 
-.showcase-palette {
-  display: flex;
-  gap: var(--s-1);
-}
-
-.showcase-palette span {
-  width: 14px;
-  height: 14px;
-  margin: 0 3px;
-  border-radius: 1px;
-  background: var(--c);
-  box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.3);
-  transform: rotate(45deg);
-}
-
 /* One colour, every game */
 
 .tincture-tabs {
@@ -1807,29 +1791,6 @@ body::after {
   -webkit-box-orient: vertical;
 }
 
-.palette {
-  display: flex;
-  gap: 2px;
-  height: 4px;
-  margin-top: auto;
-}
-
-.palette .swatch {
-  flex: 1;
-  height: 100%;
-  border-radius: 1px;
-  box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.2);
-  transition: transform var(--fast) var(--ease);
-}
-
-.palette .swatch:first-child {
-  flex: 1.6;
-}
-
-.palette .swatch:hover {
-  transform: scaleY(1.8);
-}
-
 .card-add {
   position: absolute;
   top: var(--s-2);
@@ -2102,24 +2063,6 @@ body.is-dragging .outfit-panel {
   color: rgba(var(--ember), 1);
 }
 
-.outfit-palette {
-  display: flex;
-  gap: var(--s-1);
-  height: 16px;
-  margin-top: var(--s-3);
-}
-
-.outfit-palette .swatch {
-  flex: 1;
-  border-radius: var(--r-sm);
-  box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.2);
-  transition: flex-grow 0.25s var(--ease);
-}
-
-.outfit-palette .swatch:hover {
-  flex-grow: 1.8;
-}
-
 .panel-hint {
   margin-top: var(--s-3);
   color: var(--muted);
@@ -2319,20 +2262,6 @@ body.is-dragging .outfit-panel {
   font-size: var(--t-xs);
   white-space: nowrap;
   pointer-events: none;
-}
-
-.board-palette {
-  display: flex;
-  align-items: center;
-  gap: var(--s-4);
-  min-height: var(--h-sm);
-  padding: 0 var(--s-5) var(--s-5);
-}
-
-.board-palette-swatches {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-2);
 }
 
 .studio-side {
@@ -3515,7 +3444,6 @@ body.is-dragging .outfit-panel {
     width: 100%;
   }
 
-
   .picker-controls {
     flex-direction: column;
   }
@@ -3577,25 +3505,10 @@ body.is-dragging .outfit-panel {
     background-position: 0 calc(50% + 0.75em);
   }
 
-  /* Card colour bars: invisible hit area above and below. */
-  .palette .swatch {
-    position: relative;
-  }
-
-  .palette .swatch::after {
-    content: "";
-    position: absolute;
-    inset: -14px 0;
-  }
-
   .tincture,
   .swatch--lg {
     width: 36px;
     height: 36px;
-  }
-
-  .palette {
-    height: 8px;
   }
 }
 
@@ -3761,25 +3674,6 @@ body.is-dragging .outfit-panel {
   letter-spacing: var(--track-display);
 }
 
-/* Palette just above the bottom ~22% where captions go. */
-.present-palette {
-  position: absolute;
-  left: 6%;
-  bottom: 22%;
-  display: flex;
-  gap: clamp(10px, 1.6vh, 16px);
-  pointer-events: none;
-}
-
-.present-palette span {
-  width: clamp(14px, 2.2vh, 22px);
-  height: clamp(14px, 2.2vh, 22px);
-  border-radius: 1px;
-  background: var(--c);
-  box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.3);
-  transform: rotate(45deg);
-}
-
 .present-hint {
   position: absolute;
   left: 0;
@@ -3820,7 +3714,6 @@ body.is-dragging .outfit-panel {
 .present-close:focus-visible {
   opacity: 1;
 }
-
 
 body.is-presenting {
   overflow: hidden;
@@ -4042,5 +3935,95 @@ p.hero-facts {
     width: 22px;
     height: 22px;
     padding: 1px;
+  }
+}
+
+/* Desktop wardrobe: the outfit panel runs the height of the window and the
+   preview takes whatever the slots and buttons don't need. */
+@media (min-width: 960px) {
+  .outfit-panel {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - var(--header-h) - var(--s-6));
+    height: calc(100dvh - var(--header-h) - var(--s-6));
+  }
+
+  .outfit-panel > * {
+    flex-shrink: 0;
+  }
+
+  .outfit-panel > .panel-figure {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 240px;
+    max-height: 640px;
+  }
+
+}
+
+@media (min-width: 1280px) {
+  .browse-layout {
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
+}
+
+@media (min-width: 1600px) {
+  .browse-layout {
+    grid-template-columns: minmax(0, 1fr) 400px;
+  }
+}
+
+/* Desktop wardrobe: slots as a two-column grid of thumbnail and name, so the
+   preview gets the height. The slot name stands in for "Empty". */
+@media (min-width: 960px) {
+  .outfit-panel .slot-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px var(--s-1);
+    margin: 0 calc(var(--s-1) * -1) var(--s-2);
+  }
+
+  .outfit-panel .slot-main {
+    min-height: 44px;
+    padding: var(--s-1);
+  }
+
+  .outfit-panel .slot.is-filled .slot-label,
+  .outfit-panel .slot:not(.is-filled) .slot-item {
+    display: none;
+  }
+
+  .outfit-panel .slot:not(.is-filled) .slot-label {
+    font-size: var(--t-sm);
+  }
+
+  .outfit-panel .slot-item {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+  }
+
+  .outfit-panel .slot > .slot-remove {
+    top: 2px;
+    right: 2px;
+    width: 22px;
+    height: 22px;
+    translate: none;
+  }
+}
+
+@media (min-width: 960px) {
+  .outfit-panel .panel-actions {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .outfit-panel .panel-actions .btn--primary {
+    flex: 1;
+  }
+
+  .outfit-panel > .panel-figure {
+    min-height: clamp(200px, 32vh, 240px);
   }
 }

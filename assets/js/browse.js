@@ -162,8 +162,7 @@
       h(
         "div",
         { class: "card-body" },
-        h("p", { class: "card-name" }, set.name, h("span", { class: "set-count" }, ` · ${set.list.length} pieces`)),
-        h("div", { class: "palette" }, set.list.map((item) => h("span", { class: "swatch", style: { "--c": item.primaryColor }, "aria-hidden": "true" })))
+        h("p", { class: "card-name" }, set.name, h("span", { class: "set-count" }, ` · ${set.list.length} pieces`))
       )
     );
   }
@@ -295,24 +294,6 @@
 
   /* ---------------- Cards ---------------- */
 
-  function palette(item, className = "palette") {
-    const colours = [item.primaryColor, ...item.secondaryColors].slice(0, 3);
-    return h(
-      "div",
-      { class: className },
-      colours.map((hex, index) =>
-        h("button", {
-          class: "swatch",
-          type: "button",
-          style: { "--c": hex },
-          dataset: { hex },
-          title: `${index === 0 ? "Main" : "Accent"} ${hex.toUpperCase()} — match this colour`,
-          "aria-label": `Match colour ${hex.toUpperCase()}`,
-        })
-      )
-    );
-  }
-
   function cardFor(item) {
     if (state.cards.has(item.id)) return state.cards.get(item.id);
     const card = h(
@@ -331,7 +312,7 @@
           draggable: "false",
         })
       ),
-      h("div", { class: "card-body" }, h("p", { class: "card-name", title: item.name }, item.name), palette(item)),
+      h("div", { class: "card-body" }, h("p", { class: "card-name", title: item.name }, item.name)),
       h(
         "button",
         { class: "card-add", type: "button", "aria-label": `Add ${item.name} to outfit`, title: "Add to outfit" },
@@ -716,11 +697,6 @@
       );
     });
 
-    const colours = Object.values(current)
-      .map(fullItem)
-      .filter(Boolean)
-      .map((item) => item.primaryColor);
-
     el.panel.replaceChildren(
       h(
         "div",
@@ -731,22 +707,7 @@
       ),
       preview,
       h("ul", { class: "slot-list" }, slots),
-      colours.length
-        ? h(
-            "div",
-            { class: "outfit-palette", "aria-label": "Outfit palette" },
-            colours.map((hex) =>
-              h("button", {
-                class: "swatch",
-                type: "button",
-                style: { "--c": hex },
-                dataset: { hex },
-                title: `Match ${hex.toUpperCase()}`,
-                "aria-label": `Match colour ${hex.toUpperCase()}`,
-              })
-            )
-          )
-        : h("p", { class: "panel-hint" }, isTouch() ? "Tap + on a piece to try it on." : "Press + on a piece, or drag it here."),
+      ...(count ? [] : [h("p", { class: "panel-hint" }, isTouch() ? "Tap + on a piece to try it on." : "Press + on a piece, or drag it here.")]),
       h(
         "div",
         { class: "panel-tools" },

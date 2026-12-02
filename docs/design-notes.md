@@ -87,7 +87,8 @@ Rules the wardrobe and outfit pages follow; apply them everywhere.
 - **No boxes inside boxes.** Cards are the image tile with the name and palette below. Empty states inside panels are plain text.
 - **State is shown by light, not fill.** Equipped pieces get an ember outline and a lit check; owned pieces get a lit lozenge. Never a solid coloured block.
 - **Labels state what is, not what isn't.** "Owned" with an unlit lozenge, not "Not owned".
-- **Don't duplicate information visually.** No per-row colour dots where the palette strip already shows the colours.
+- **Colour is a tool, not decoration.** Colour matching is one way to search, not the point of the site: no colour strips under cards, sets or outfits, on the outfit page, in Present mode or on exported images. A piece's colours appear only in its details window, where they act as "Match this colour".
+- **The preview is the panel's centrepiece.** On desktop the wardrobe's outfit panel runs the height of the window, slots sit in a two-column grid (the slot name stands in for "Empty"), and the figure takes the rest: about 440px tall at 1440×900, 620px at 1920×1080.
 - **Icons get labels** unless they're universal (close, undo, theme). Mobile keeps the short labels "Complete" and "Shuffle".
 - **Suggestions look like content.** The suggested outfit name renders in `--muted`, not the faint placeholder grey, so it doesn't read as disabled.
 

@@ -10,7 +10,7 @@ import json
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ASSET_VERSION = "4.5.0"
+ASSET_VERSION = "4.6.0"
 
 BRAND = "Fashion Souls"
 TAGLINE = "Colour-matched armour for Elden Ring, Dark Souls and Bloodborne"
@@ -211,7 +211,6 @@ def build_home():
           </div>
         </figcaption>
         <div class="showcase-foot">
-          <div class="showcase-palette" id="showcasePalette" aria-label="Palette"></div>
           <a class="text-link" id="showcaseTry" href="#">Wear this look</a>
         </div>
       </figure>
@@ -424,7 +423,6 @@ def build_studio(g):
           <p class="stage-empty" id="stageEmpty">Nothing equipped. Click the figure to begin.</p>
           <div class="stage-tip" id="stageTip" hidden></div>
         </div>
-        <div class="board-palette" id="boardPalette"></div>
       </section>
       <aside class="studio-side">
         <section class="side-panel" aria-labelledby="pieces-title">
@@ -488,7 +486,7 @@ def build_about():
       <ul>
         <li>Click a swatch under any piece to search by that colour.</li>
         <li><strong>Sets</strong> shows every game's armour sets; tap one to wear the whole set (your weapons stay). With a colour chosen, sets are ranked by how well the whole set matches.</li>
-        <li>Press <kbd>+</kbd> to try a piece on, or click it for its palette, what pairs with it, and its wiki page.</li>
+        <li>Press <kbd>+</kbd> to try a piece on, or click it for its colours, what pairs with it, and where to find it.</li>
         <li><strong>Surprise me</strong> builds a whole outfit around one random piece. <strong>Complete the look</strong> fills the gaps in yours. <strong>Shuffle</strong> re-rolls whatever you haven't locked. With <strong>Owned only</strong> on, or the wardrobe's Owned filter, they only use pieces you have.</li>
         <li>Every piece links to <strong>where to find</strong> it on the game's wiki. Mark the ones you have with the lozenge in a card's corner (in Sets it marks the whole set); <strong>Owned</strong> filters to them, and the outfit page lists what's left to gather.</li>
         <li><kbd>/</kbd> searches, <kbd>S</kbd> shuffles, <kbd>Ctrl</kbd> <kbd>Z</kbd> undoes.</li>
@@ -499,7 +497,7 @@ def build_about():
 
       <h2>Recording and posting</h2>
       <p><strong>Export</strong> makes a 4:5 post card with every piece listed, or a 9:16 story sized for TikTok, Reels and Stories, with the name and outfit kept clear of the apps' buttons and captions. On a phone it goes straight to the share sheet.</p>
-      <p><strong>Present</strong> fills the screen with nothing but the outfit, its name and palette. Tap to shuffle, swipe down (or press Esc) to leave. It's made for screen recording.</p>
+      <p><strong>Present</strong> fills the screen with nothing but the outfit and its name. Tap to shuffle, swipe down (or press Esc) to leave. It's made for screen recording.</p>
 
       <h2>The figure</h2>
       <p>The outfit page sets the icons on a single figure. Each one is cut from its rendered shadow, measured (where a sleeve ends, where the collar sits, which way a gauntlet points) and placed on a body about 1.8 m tall. Every icon was drawn from its own angle, so expect the odd piece not to line up.</p>

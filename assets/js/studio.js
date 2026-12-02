@@ -31,7 +31,6 @@
     maxLoad: document.getElementById("maxLoad"),
     loadBar: document.getElementById("loadBar"),
     loadRoll: document.getElementById("loadRoll"),
-    palette: document.getElementById("boardPalette"),
     name: document.getElementById("outfitName"),
     save: document.getElementById("savePreset"),
     export: document.getElementById("exportPng"),
@@ -109,19 +108,6 @@
             : null
         );
       })
-    );
-
-    const colours = Object.values(current)
-      .map(fullItem)
-      .filter(Boolean)
-      .map((item) => item.primaryColor);
-    el.palette.replaceChildren(
-      ...(colours.length
-        ? [
-            h("span", { class: "board-palette-label" }, "Palette"),
-            h("div", { class: "board-palette-swatches" }, colours.map((hex) => h("span", { class: "palette-chip", style: { "--c": hex }, title: hex.toUpperCase() }))),
-          ]
-        : [])
     );
 
     el.exportMenu.classList.toggle("is-disabled", outfit.count() === 0);
@@ -290,7 +276,7 @@
   el.shuffle.addEventListener("click", () => shuffle());
 
   /* ---------------- Present mode ----------------
-     Full screen, nothing but the figure, its name and palette: for screen
+     Full screen, nothing but the figure and its name: for screen
      recording. Tap (or Space) shuffles; Esc or the close button leaves.
      Layout keeps to phone safe zones (top ~12%, bottom ~22% clear). */
 
@@ -320,7 +306,6 @@
     T.Figure.paint(ctx, scene, { x: 0, y: top * dpr, width: canvas.width, height: (bottom - top) * dpr }, { frame, glow: false });
     present.title.textContent = presentName();
     present.game.textContent = game.title;
-    present.palette.replaceChildren(...paletteOf(outfit.get()).map((hex) => h("span", { style: { "--c": hex } })));
   }
 
   function closePresent() {
@@ -340,11 +325,10 @@
     const canvas = h("canvas", { class: "present-canvas" });
     const gameLabel = h("p", { class: "present-game" });
     const title = h("p", { class: "present-title" });
-    const palette = h("div", { class: "present-palette", "aria-hidden": "true" });
     const touch = window.matchMedia("(hover: none)").matches;
     const hint = h("p", { class: "present-hint" }, `${outfit.count() ? "Tap to shuffle" : "Tap to begin"} · ${touch ? "swipe down to leave" : "Esc to leave"}`);
     const close = h("button", { class: "present-close", type: "button", "aria-label": "Leave present mode" }, icon("close", 20));
-    const root = h("div", { class: "present", role: "dialog", "aria-modal": "true", "aria-label": "Present mode" }, canvas, h("div", { class: "present-head" }, gameLabel, title), palette, hint, close);
+    const root = h("div", { class: "present", role: "dialog", "aria-modal": "true", "aria-label": "Present mode" }, canvas, h("div", { class: "present-head" }, gameLabel, title), hint, close);
     document.body.append(root);
     document.body.classList.add("is-presenting");
 
@@ -386,7 +370,7 @@
     const onResize = () => drawPresent();
     document.addEventListener("keydown", onKey);
     window.addEventListener("resize", onResize);
-    present = { root, canvas, title, game: gameLabel, palette, token: 0, onKey, onResize, unsubscribe: outfit.subscribe(drawPresent) };
+    present = { root, canvas, title, game: gameLabel, token: 0, onKey, onResize, unsubscribe: outfit.subscribe(drawPresent) };
     if (root.requestFullscreen && !window.matchMedia("(hover: none)").matches) root.requestFullscreen().catch(() => {});
     setTimeout(() => hint.classList.add("is-gone"), 2400);
     wake();
@@ -685,16 +669,6 @@
   const MARK_OUTLINE = new Path2D("M16 3.2 27 6.9v8.3c0 6.9-4.6 11.6-11 13.9C9.6 26.8 5 22.1 5 15.2V6.9z");
   const MARK_FILL = new Path2D("M2 2 30 30 30 2Z");
 
-  function roundRect(ctx, x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
-    ctx.closePath();
-  }
-
   function wrapText(ctx, text, maxWidth, maxLines) {
     const words = text.split(/\s+/);
     const lines = [];
@@ -744,10 +718,6 @@
     ctx.restore();
   }
 
-  function paletteOf(current) {
-    return Object.values(current).map(fullItem).filter(Boolean).map((item) => item.primaryColor);
-  }
-
   /**
    * Render the outfit as an image.
    *   post:  1080×1350 (4:5) lookbook card with the piece list.
@@ -785,7 +755,6 @@
 
     const frame = T.Figure.contentFrame(scene);
     frame.bottom -= 0.16;
-    const palette = paletteOf(current);
 
     if (story) {
       const left = 80;
@@ -799,20 +768,11 @@
       const titleLines = Math.min(2, wrapText(ctx, title, right - left, 2).length);
       const figureTop = 380 + titleLines * 100;
       T.Figure.paint(ctx, scene, { x: 40, y: figureTop, width: W - 180, height: 1360 - figureTop }, { colours, mannequin: true, glow: false, frame });
-      // Palette lozenges, then the mark: still above the bottom quarter.
-      const size = 34;
-      palette.forEach((hex, i) => {
-        ctx.save();
-        ctx.translate(left + 24 + i * 62, 1392);
-        ctx.rotate(Math.PI / 4);
-        ctx.fillStyle = hex;
-        ctx.fillRect(-size / 2, -size / 2, size, size);
-        ctx.restore();
-      });
-      drawMark(ctx, left, 1424, 30, colours.muted);
+      // The mark: still above the bottom quarter.
+      drawMark(ctx, left, 1396, 30, colours.muted);
       ctx.fillStyle = colours.muted;
       ctx.font = `500 34px ${serif}`;
-      ctx.fillText(T.BRAND.name, left + 44, 1451);
+      ctx.fillText(T.BRAND.name, left + 44, 1423);
       return { canvas, title };
     }
 
@@ -824,12 +784,12 @@
     ctx.font = `500 70px ${serif}`;
     ctx.fillText(wrapText(ctx, title, W - pad * 2, 1)[0], pad - 2, pad + 88);
 
-    T.Figure.paint(ctx, scene, { x: 0, y: 150, width: W, height: 880 }, { colours, mannequin: true, glow: false, frame });
+    T.Figure.paint(ctx, scene, { x: 0, y: 150, width: W, height: 940 }, { colours, mannequin: true, glow: false, frame });
 
     const colW = (W - pad * 2) / 3;
     T.SLOTS.forEach((slot, index) => {
       const x = pad + (index % 3) * colW;
-      const y = 1048 + Math.floor(index / 3) * 74;
+      const y = 1124 + Math.floor(index / 3) * 64;
       const entry = current[slot.id];
       ctx.fillStyle = colours.muted;
       ctx.font = `600 16px ${caps}`;
@@ -837,35 +797,7 @@
       ctx.font = `400 19px ${sans}`;
       ctx.fillStyle = entry ? colours.text : colours.muted;
       ctx.fillText(wrapText(ctx, entry ? entry.name : "—", colW - 24, 1)[0], x, y + 24);
-      const item = fullItem(entry);
-      if (item) {
-        const swatches = [item.primaryColor, ...item.secondaryColors].slice(0, 3);
-        const barW = 96;
-        let sx = x;
-        swatches.forEach((hex, i) => {
-          const segW = barW * (i === 0 ? 0.46 : 0.27);
-          ctx.fillStyle = hex;
-          ctx.fillRect(sx, y + 36, segW - 1, 5);
-          sx += segW;
-        });
-      }
     });
-
-    const paletteY = 1196;
-    if (palette.length) {
-      const chipW = Math.min(132, (W - pad * 2 - (palette.length - 1) * 10) / palette.length);
-      palette.forEach((hex, i) => {
-        const cx = pad + i * (chipW + 10);
-        roundRect(ctx, cx, paletteY, chipW, 34, 2);
-        ctx.fillStyle = hex;
-        ctx.fill();
-        if (chipW >= 70) {
-          ctx.fillStyle = T.inkFor(hex);
-          ctx.font = `500 12px ${sans}`;
-          ctx.fillText(hex.toUpperCase(), cx + 11, paletteY + 22);
-        }
-      });
-    }
 
     const footerY = H - pad + 8;
     drawMark(ctx, pad, footerY - 21, 23, colours.text);
