@@ -10,7 +10,7 @@ import json
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ASSET_VERSION = "4.6.0"
+ASSET_VERSION = "4.7.0"
 
 BRAND = "Fashion Souls"
 TAGLINE = "Colour-matched armour for Elden Ring, Dark Souls and Bloodborne"

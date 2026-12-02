@@ -140,6 +140,19 @@ Each game renders its armour on a model in its own pose, so its glove icons shar
 
 So each game has a configured `handAngle`, tuned by eye on close-ups of matching sets so gloves continue their sleeves: Elden Ring 42°, Bloodborne 40°, Demon's Souls 40°, DS3 30°, DS1 23°, DS2 20° (default 25°). Every glove is turned in `prepare(…, { turn })` so its cuff-to-fingertips line lies at that angle (the outline's long axis is skewed by flared cuffs and spread fingers, so it isn't used), drawn on the left and mirrored on the right. Bare forearms run along the same line, so sleeve, forearm and glove read as one arm. Sizing uses the unturned icon, and rotation keeps pixel size, so turning never changes a glove's size.
 
+### Lining up chest and legs (`alignBody`, Elden Ring)
+
+Pieces were centred on their bounding boxes, but Elden Ring icons carry capes, tassets, belts and flaps off to one side, so tops and bottoms could sit a few centimetres apart. With `alignBody`, each is centred on its body axis instead:
+
+- **Chest:** midway between the two sleeve ends. The arms are posed symmetrically, and this point sits within 1–2% of the icon frame's centre in every game, while the torso itself was too noisy to use (spread up to 11% of the width, from capes and tabards).
+- **Legs:** midway between the waistband (top 8% of rows) and the feet (bottom 6%), so one flap or hanging belt doesn't pull it.
+
+Shifts are capped at 5 cm. Tried on every game; only Elden Ring clearly improved (in Dark Souls the shift sometimes made sets look worse), so the flag is on for Elden Ring only.
+
+### Bare legs between shorts and shoes
+
+Some legs pieces are shorts or a loincloth at the top and shoes at the bottom, with nothing between (Commoner's Shoes, Finger Maiden Shoes, Perfumer Sarong…: 15 in Elden Ring, 11 across the other games). A run of empty rows longer than 12% of the piece's height, between 10% and 90% down, sets `bareLegs`, and the mannequin's legs are drawn behind the piece, following its axis.
+
 ### Which hand (`leftHandIcons`)
 
 Every game draws a gauntlet as one glove, fingers pointing down-left, back of the hand showing. But the games disagree on *which* hand: Demon's Souls and Dark Souls I–III draw a right hand (thumb on the lower-right), Elden Ring and Bloodborne a left hand (thumb on the upper-left). The figure mirrors the glove so fingers point away from the body, which puts a right hand's thumb toward the body, as it should be with the back of the hand facing out, but sends a left hand's thumb outward: a left glove on the right arm.
@@ -150,7 +163,7 @@ Mirroring can't fix that, because it flips the fingers too. Instead, for games f
 
 | Game | Changes | Why |
 |---|---|---|
-| Elden Ring | chest 0.84, left-hand gauntlets, hand angle 42° | chest icons include more skirt; gloves drawn as left hands |
+| Elden Ring | chest 0.84, left-hand gauntlets, hand angle 42°, align body | chest icons include more skirt; gloves drawn as left hands |
 | Bloodborne | chest 1.02, shoulder 1.52, legs 1.0, left-hand gauntlets, hand angle 40° | coats run to the knee; icons are tightly cropped; gloves drawn as left hands |
 | Demon's Souls | chest 0.84, hands mass × 0.9, hand angle 40° | gauntlet icons are chunky |
 | Dark Souls | chest 0.76, hand angle 23° | chest icons stop at the waist |
@@ -275,6 +288,7 @@ There are also 7 duplicate Elden Ring icon files (`… (Altered)_().webp`, `… 
 11. **Hands at arm's length.** Gauntlets followed the sleeve end even when it stopped at the elbow or the shoulder (Catarina, Havel's, Red-Eye Knight), putting hands at the ribs. Arms are now followed from the shoulder to a fixed reach, with a bare forearm in any gap. Sizes are unchanged (hand/head p99 0.97).
 12. **Thumbs toward the body.** Elden Ring and Bloodborne draw gauntlets as left hands, so on the figure their thumbs pointed outward. Those games' gloves are now reflected across their length into right hands.
 13. **Glove angle per game.** Gloves kept their icon's angle whatever the arm was doing. Each game now has a hand angle matching its model's pose; every glove is turned to it, and bare forearms follow the same line.
+14. **Tops over bottoms (Elden Ring).** Chest and legs centred on their body axes rather than their bounding boxes; legs that are only shorts and shoes show the mannequin's legs between.
 
 ## Known limits and ideas
 

@@ -95,7 +95,9 @@
   const GAME_TUNING = {
     // leftHandIcons: the game draws gauntlets as a left hand (thumb on the
     // upper side); they're turned into right hands so thumbs face the body.
-    eldenring: { chest: 0.84, leftHandIcons: true, handAngle: 42 },
+    // alignBody: centre chest and legs on their body axes, not their bounding
+    // boxes (Elden Ring icons carry capes, tassets and belts off to one side).
+    eldenring: { chest: 0.84, leftHandIcons: true, handAngle: 42, alignBody: true },
     bloodborne: { chest: 1.02, shoulder: 1.52, legs: 1.0, leftHandIcons: true, handAngle: 40 },
     demonssouls: { chest: 0.84, massScale: { hands: 0.9 }, handAngle: 40 },
     ds1: { chest: 0.76, handAngle: 23 },
@@ -351,6 +353,33 @@
       if (rowFirst[y] >= 0) cuffWidth = Math.max(cuffWidth, rowLast[y] - rowFirst[y] + 1);
     }
 
+    // Body centre lines, for lining a chest up with its legs. Torso: the solid
+    // run through the middle of the rows from 55% to 75% down (arms held out
+    // and loose cape edges fall outside it). Waist: the middle of the top rows.
+    const runMid = (y0, y1) => {
+      let sum = 0, n = 0;
+      for (let y = Math.floor(h * y0); y < Math.min(h, Math.ceil(h * y1)); y++) {
+        let x = Math.round(w / 2);
+        if (!solid(x, y)) continue;
+        let a = x, b = x;
+        while (a > 0 && solid(a - 1, y)) a--;
+        while (b < w - 1 && solid(b + 1, y)) b++;
+        sum += (a + b) / 2;
+        n++;
+      }
+      return n ? sum / n : w / 2;
+    };
+    // Middle of the outline over a band of rows (outermost solid pixels).
+    const spanMid = (y0, y1) => {
+      let sum = 0, n = 0;
+      for (let y = Math.floor(h * y0); y < Math.min(h, Math.ceil(h * y1)); y++) {
+        if (rowFirst[y] < 0) continue;
+        sum += (rowFirst[y] + rowLast[y]) / 2;
+        n++;
+      }
+      return n ? sum / n : w / 2;
+    };
+
     // Fingertips: centroid of the lowest band, for the glove's direction.
     let fx = 0, fy = 0, fn = 0;
     for (let y = h - band; y < h; y++) for (let x = 0; x < w; x++) if (solid(x, y)) { fx += x; fy += y; fn++; }
@@ -359,6 +388,14 @@
       neck,
       cuffWidth,
       fingertips: fn ? { x: fx / fn, y: fy / fn } : null,
+      // Body axis. Chest: midway between the sleeve ends (the arms are posed
+      // symmetrically; capes and tabards make the torso itself unreliable),
+      // else the torso. Legs: midway between the waistband and the feet.
+      axisX:
+        leftTip && rightTip
+          ? (leftTip.x + rightTip.x) / 2
+          : runMid(0.55, 0.75),
+      legsAxisX: (spanMid(0, 0.08) + spanMid(0.94, 1)) / 2,
       tips: { left: leftTip, right: rightTip },
       cuff: { x: cn ? cx / cn : w / 2, y: band / 2 },
       fingerDir: topN && botN ? Math.sign(botX / botN - topX / topN) : 0,
@@ -542,7 +579,9 @@
       // Height sets the scale, within sensible shoulder widths, so a long robe
       // (narrow icon) grows downwards rather than shrinking.
       const s = clamp(cfg.chest / p.h, cfg.chestMinWidth / p.w, cfg.chestMaxWidth / p.w);
-      const layer = add("chest", p, (-p.w * s) / 2, cfg.shoulder, s);
+      // Centre the chest on its body axis, not its bounding box.
+      const align = cfg.alignBody ? WAIST_ALIGN : 0;
+      const layer = add("chest", p, -clamp(p.axisX * s, p.w * s * 0.5 - align, p.w * s * 0.5 + align), cfg.shoulder, s);
       const toWorld = (pt) => pt && { x: layer.x + (pt.x + 0.5) * s, y: layer.top - (pt.y + 0.5) * s, thick: (pt.thick || 0) * s };
       const left = toWorld(p.tips.left);
       const right = toWorld(p.tips.right);
@@ -563,6 +602,13 @@
           legs.x = -legs.w / 2;
           legs.top = legs.h;
         }
+      }
+      // Line the legs' axis up under the chest's. A flap, belt or cape makes
+      // a piece's bounding box a poor guide to where the body is.
+      if (legs && !shortLegs && cfg.alignBody) {
+        const torso = layer.x + p.axisX * s;
+        const waist = legs.x + legs.piece.legsAxisX * legs.s;
+        legs.x += clamp(torso - waist, -WAIST_ALIGN, WAIST_ALIGN);
       }
     }
 
@@ -665,8 +711,34 @@
     layers.sort((a, b) => order[a.slot] - order[b.slot]);
     // Sparse hand pieces (bracelets, cuffs, wraps) leave the hand showing.
     const bareHands = Boolean(pieces.hands && pieces.hands.fill < 0.3);
-    return { gameKey, layers, sleeves, arms, collar, hat, bareHands, shortLegs, outfit, cfg };
+    // Shorts and shoes with bare legs between (or shoes alone): an empty band
+    // across the legs icon, so the mannequin's legs show through it.
+    const bareLegs = Boolean(pieces.legs && !shortLegs && emptyBand(pieces.legs) > 0.12);
+    // Where the legs piece's axis ended up, so mannequin legs drawn through it line up.
+    const legsLayer = layers.find((entry) => entry.slot === "legs");
+    const legsX = bareLegs ? legsLayer.x + legsLayer.piece.legsAxisX * legsLayer.s : 0;
+    return { gameKey, layers, sleeves, arms, collar, hat, bareHands, shortLegs, bareLegs, legsX, outfit, cfg };
   }
+
+  /** Longest run of empty rows between 10% and 90% of a piece's height, as a share of it. */
+  function emptyBand(piece) {
+    let best = 0, run = 0;
+    for (let y = Math.floor(piece.h * 0.1); y < Math.ceil(piece.h * 0.9); y++) {
+      let solid = false;
+      for (let x = 0, k = y * piece.w; x < piece.w; x++, k++) {
+        if (piece.alpha[k] > 128) {
+          solid = true;
+          break;
+        }
+      }
+      run = solid ? 0 : run + 1;
+      best = Math.max(best, run);
+    }
+    return best / piece.h;
+  }
+
+  /** Largest sideways shift (metres) when lining legs up under a chest. */
+  const WAIST_ALIGN = 0.05;
 
   /* Arm geometry (metres). The shoulder joint sits a little below and inside
      the top of the chest piece; the wrist is ARM.wrist from it and the
@@ -794,10 +866,11 @@
         ctx.ellipse(tips.right.x - 0.01, tips.right.y - 0.06, 0.035, 0.06, -0.1, 0, Math.PI * 2);
       });
     }
-    if (!has("legs") || scene.shortLegs) {
+    if (!has("legs") || scene.shortLegs || scene.bareLegs) {
+      const dx = scene.legsX || 0;
       shape(() => {
-        roundedLimb(ctx, -0.085, 0.86, -0.075, 0.07, 0.07, 0.04);
-        roundedLimb(ctx, 0.085, 0.86, 0.075, 0.07, 0.07, 0.04);
+        roundedLimb(ctx, dx - 0.085, 0.86, dx - 0.075, 0.07, 0.07, 0.04);
+        roundedLimb(ctx, dx + 0.085, 0.86, dx + 0.075, 0.07, 0.07, 0.04);
       });
     }
     ctx.restore();
