@@ -79,6 +79,7 @@
       .split(",")
       .filter((type) => T.TYPES.includes(type))
       .forEach((type) => state.types.add(type));
+    state.sets = params.get("view") === "sets";
   }
 
   let urlTimer = null;
@@ -89,6 +90,7 @@
       if (state.query) params.set("q", state.query);
       if (state.colour) params.set("c", state.colour.slice(1));
       if (state.types.size) params.set("t", [...state.types].join(","));
+      if (state.sets) params.set("view", "sets");
       const query = params.toString();
       history.replaceState(null, "", query ? `?${query}` : location.pathname);
     }, 250);
@@ -121,7 +123,77 @@
     return list;
   }
 
+  /* ---------------- Sets view ---------------- */
+
+  function computeSets() {
+    const query = state.query.trim().toLowerCase();
+    let sets = T.armourSets(state.items).filter(
+      (set) =>
+        (!query || set.name.toLowerCase().includes(query) || set.list.some((item) => item.name.toLowerCase().includes(query))) &&
+        (!state.ownedOnly || set.list.every((item) => owned.has(item)))
+    );
+    if (state.colour) {
+      // A set matches by its average distance: the whole look, not one piece.
+      const lab = T.hexToLab(state.colour);
+      sets = sets
+        .map((set) => ({ set, d: set.list.reduce((sum, item) => sum + T.itemDistance(lab, item, prefs.weight), 0) / set.list.length }))
+        .filter((entry) => entry.d <= prefs.tolerance * 1.25)
+        .sort((a, b) => a.d - b.d)
+        .map((entry) => ({ ...entry.set, match: Math.max(1, Math.round(100 - (entry.d / 30) * 100)) }));
+    }
+    return sets;
+  }
+
+  function setCard(set) {
+    const worn = set.list.every((item) => outfit.has(item));
+    return h(
+      "article",
+      { class: `card set-card${worn ? " is-equipped" : ""}`, dataset: { set: set.key, ...(set.match ? { match: `${set.match}%` } : {}) } },
+      h(
+        "button",
+        { class: "card-media set-media", type: "button", "aria-label": `Wear the ${set.name} set` },
+        ["head", "chest", "hands", "legs"].map((type) =>
+          set.pieces[type]
+            ? h("img", { src: T.iconUrl(gameKey, set.pieces[type]), alt: "", loading: "lazy", decoding: "async" })
+            : h("span", { class: "set-gap" })
+        )
+      ),
+      h(
+        "div",
+        { class: "card-body" },
+        h("p", { class: "card-name" }, set.name, h("span", { class: "set-count" }, ` · ${set.list.length} pieces`)),
+        h("div", { class: "palette" }, set.list.map((item) => h("span", { class: "swatch", style: { "--c": item.primaryColor }, "aria-hidden": "true" })))
+      )
+    );
+  }
+
+  function wearSet(key) {
+    const set = T.armourSets(state.items).find((entry) => entry.key === key);
+    if (!set) return;
+    const next = { ...outfit.get() };
+    ["head", "chest", "hands", "legs"].forEach((type) => {
+      if (set.pieces[type]) next[type] = { name: set.pieces[type].name, image: set.pieces[type].image, type };
+      else delete next[type];
+    });
+    outfit.replace(next);
+    T.toast(`${set.name} set`);
+    undoable(() => outfit.undo());
+  }
+
+  function renderSets() {
+    const sets = computeSets();
+    el.grid.classList.add("is-sets");
+    el.grid.replaceChildren(...(sets.length ? sets.map(setCard) : [emptyState()]));
+    el.count.textContent = `${sets.length} ${sets.length === 1 ? "set" : "sets"}`;
+    writeUrl();
+  }
+
   function render() {
+    if (state.sets) {
+      renderSets();
+      return;
+    }
+    el.grid.classList.remove("is-sets");
     const list = compute();
     state.visible = list;
 
@@ -257,6 +329,11 @@
   }
 
   el.grid.addEventListener("click", (event) => {
+    const setNode = event.target.closest(".set-card");
+    if (setNode) {
+      wearSet(setNode.dataset.set);
+      return;
+    }
     const swatch = event.target.closest(".swatch");
     if (swatch) {
       setColour(swatch.dataset.hex);
@@ -323,17 +400,29 @@
       "Owned",
       h("span", { class: "chip-count" }, owned.count())
     );
-    el.chips.replaceChildren(all, ...chips, h("span", { class: "chip-sep", "aria-hidden": "true" }), ownedChip);
+    const setCount = T.armourSets(state.items).length;
+    const setsChip = setCount
+      ? h("button", { class: "chip", type: "button", dataset: { sets: "" }, title: "Whole armour sets" }, "Sets", h("span", { class: "chip-count" }, setCount))
+      : null;
+    el.chips.replaceChildren(all, setsChip, ...chips, h("span", { class: "chip-sep", "aria-hidden": "true" }), ownedChip);
     syncChips();
   }
 
   function syncChips() {
     el.chips.querySelectorAll(".chip[data-type]").forEach((chip) => {
       const type = chip.dataset.type;
-      const active = type ? state.types.has(type) : state.types.size === 0;
+      const active = !state.sets && (type ? state.types.has(type) : state.types.size === 0);
       chip.classList.toggle("is-active", active);
       chip.setAttribute("aria-pressed", String(active));
     });
+    const setsChip = el.chips.querySelector("[data-sets]");
+    if (setsChip) {
+      setsChip.classList.toggle("is-active", Boolean(state.sets));
+      setsChip.setAttribute("aria-pressed", String(Boolean(state.sets)));
+    }
+    // Keep the selected tab visible in the scrolling row on phones.
+    const active = el.chips.querySelector(".chip.is-active");
+    if (active && el.chips.scrollWidth > el.chips.clientWidth) active.scrollIntoView({ block: "nearest", inline: "nearest" });
     const ownedChip = el.chips.querySelector("[data-owned]");
     if (ownedChip) {
       ownedChip.classList.toggle("is-active", Boolean(state.ownedOnly));
@@ -344,6 +433,13 @@
   el.chips.addEventListener("click", (event) => {
     const chip = event.target.closest(".chip");
     if (!chip) return;
+    if (chip.dataset.sets !== undefined) {
+      state.sets = !state.sets;
+      if (state.sets) state.types.clear();
+      syncChips();
+      render();
+      return;
+    }
     if (chip.dataset.owned !== undefined) {
       state.ownedOnly = !state.ownedOnly;
       if (state.ownedOnly && !owned.count()) T.toast("Mark pieces you own from their details");
@@ -352,6 +448,7 @@
       return;
     }
     const type = chip.dataset.type;
+    state.sets = false;
     if (!type) state.types.clear();
     else if (state.types.has(type)) state.types.delete(type);
     else state.types.add(type);
@@ -917,6 +1014,7 @@
       outfit.subscribe(() => {
         renderPanel();
         syncEquipped();
+        if (state.sets) renderSets();
       });
       owned.subscribe(() => {
         syncOwned();

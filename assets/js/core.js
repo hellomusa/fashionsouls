@@ -491,6 +491,51 @@
     };
   }
 
+  /* ---------- Armour sets ----------
+     The data has no set field, so sets come from names, which follow two
+     patterns: "Alva Helm / Alva Armor / ..." and "Helm of Favor / Armor of
+     Favor / ...". A set needs at least three of the four armour slots.
+     Variants such as "(Altered)" or "(Female)" fill a slot only when the
+     base piece is missing. */
+
+  const ARMOUR = ["head", "chest", "hands", "legs"];
+
+  function setKey(name) {
+    const base = name.replace(/\s*\([^)]*\)\s*$/, "").trim();
+    const of = base.match(/^(.+?)\s+of\s+(the\s+)?(.+)$/i);
+    if (of && of[1].split(/\s+/).length <= 2) return { key: `of ${of[3]}`.toLowerCase(), label: of[3] };
+    const words = base.split(/\s+/);
+    if (words.length < 2) return null;
+    const label = words.slice(0, -1).join(" ");
+    return { key: label.toLowerCase(), label: label.replace(/'s$/, "'s") };
+  }
+
+  const setCache = new WeakMap();
+
+  function armourSets(items) {
+    if (setCache.has(items)) return setCache.get(items);
+    const groups = new Map();
+    items.forEach((item) => {
+      if (!ARMOUR.includes(item.type)) return;
+      const found = setKey(item.name);
+      if (!found) return;
+      if (!groups.has(found.key)) groups.set(found.key, { key: found.key, name: found.label, pieces: {} });
+      const group = groups.get(found.key);
+      const current = group.pieces[item.type];
+      const variant = /\(/.test(item.name);
+      if (!current || (/\(/.test(current.name) && !variant)) group.pieces[item.type] = item;
+    });
+    const sets = [...groups.values()]
+      .filter((set) => Object.keys(set.pieces).length >= 3)
+      .map((set) => ({
+        ...set,
+        list: ARMOUR.map((type) => set.pieces[type]).filter(Boolean),
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    setCache.set(items, sets);
+    return sets;
+  }
+
   /* ---------- Share links ----------
      A look travels in the URL as readable names, one parameter per slot:
      ds3-outfit.html?head=Alva+Helm&chest=Alva+Armor&name=Wandering+Alva
@@ -746,6 +791,7 @@
     readSharedLook,
     loadStats,
     equipRoll,
+    armourSets,
     formatWeight,
     shareLink,
     sanitizeOutfit,
