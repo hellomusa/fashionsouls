@@ -230,6 +230,10 @@ The smallest "heads" by mass are worn pieces (crowns, headbands) sized to head w
 | Dark Souls | Chester's Gloves, Chester's Trousers | typed as `chest`, so they never appeared under Hands or Legs | types corrected |
 | Dark Souls III | Dragonhead Shield, Dragonhead Greatshield | typed as `head` | types corrected to `shields` |
 | Demon's Souls | Hands of God | typed `hands`, filed under Weapons | type corrected to `weapons` |
+| Dark Souls III | Sorceror Hood, Court Sorceror Hood, Old Sorceror Hat | misspelt "Sorcerer" (names, files and wiki links) | corrected |
+| Dark Souls II | Traveling Merchan Boots, Royal Swordman Helm, Scyther of Nahr Alma | typos (names, files and wiki links) | corrected to Merchant, Swordsman, Scythe |
+| Elden Ring | Gaiuss Helm | typo | corrected to Gaius's Helm |
+| Dark Souls III | Armor Of The Sun and 6 more | "Of/The" capitalised mid-name | lowercased |
 | Dark Souls | `Icon11_r3_c9` (black trousers, gold trim, tan boots) | placeholder name | **unresolved**: couldn't identify the item confidently |
 
 A correction: commit `507cd4a` said Chester's Trousers was "missing from the data". It wasn't; it was mis-typed as a chest piece. In fixing it, a rename briefly duplicated the `Icon11_r3_c9` entry. That's resolved, and the Dark Souls data now matches the original apart from the type fixes.
