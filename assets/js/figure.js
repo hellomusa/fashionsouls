@@ -50,6 +50,19 @@
   /** Hard limits on rendered hands (metres), applied after every other rule. */
   const HAND_BAND = { minMass: 0.13, maxMass: 0.19, maxH: 0.36 };
 
+  /**
+   * What a headpiece's name says it is, where shape can mislead:
+   * "helm" encloses the head, "face" covers the face (masks, blindfolds),
+   * "top" sits on the head (hats, caps, crowns, circlets, headbands).
+   */
+  function headKindByName(name = "") {
+    const n = name.toLowerCase();
+    if (/\b(crown|coronet|circlet|tiara|diadem|headband|hat|cap|kasa)\b/.test(n)) return "top";
+    if (/\b(mask|blindfold|veil)\b/.test(n)) return "face";
+    if (/\bhelm\b/.test(n)) return "helm";
+    return null;
+  }
+
   /** Scale (metres per pixel) for a piece under a size rule. */
   function scaleFor(kind, piece, cfg) {
     const rule = SIZE_RULES[kind];
@@ -74,7 +87,11 @@
       // Worn over a head: wide (hats), sparse (crowns, masks) or short once sized
       // (caps, berets, coifs). Everything else replaces the head (helms, hoods).
       const asHead = scaleFor("head", piece, cfg);
-      const worn = piece.h / piece.w < 0.72 || piece.fill < 0.3 || piece.h * asHead < 0.24;
+      // Shape decides, except that anything named a helm encloses the head
+      // (horns and wide brims made Gargoyle, Pumpkin and Smelter Demon helms
+      // look like hats).
+      const named = headKindByName(piece.name);
+      const worn = named === "helm" ? false : piece.h / piece.w < 0.72 || piece.fill < 0.3 || piece.h * asHead < 0.24;
       return { kind: worn ? "worn" : "head", s: worn ? scaleFor("worn", piece, cfg) : asHead };
     }
     if (slot === "hands") return { kind: "hands", s: scaleFor("hands", piece, cfg) };
@@ -396,6 +413,10 @@
           ? (leftTip.x + rightTip.x) / 2
           : runMid(0.55, 0.75),
       legsAxisX: (spanMid(0, 0.08) + spanMid(0.94, 1)) / 2,
+      // Head: the face band, below crests and plumes and above drapes.
+      faceX: spanMid(0.4, 0.75),
+      // Chest: middle of the collar opening, just below its highest point.
+      neckX: neck ? runMid(neck.y / h, (neck.y + Math.max(2, h * 0.05)) / h) : w / 2,
       tips: { left: leftTip, right: rightTip },
       cuff: { x: cn ? cx / cn : w / 2, y: band / 2 },
       fingerDir: topN && botN ? Math.sign(botX / botN - topX / topN) : 0,
@@ -504,6 +525,7 @@
         area,
         fill: area / (box.w * box.h),
         cropped,
+        name: entry.name || "",
         ...measure(alpha, box.w, box.h),
       };
     });
@@ -612,7 +634,16 @@
       }
     }
 
+    // The head sits over the collar, kept near the body's centre line in
+    // case a one-sided collar or hood throws the reading.
     let hat = false;
+    let headX = 0;
+    const chestForHead = layers.find((entry) => entry.slot === "chest");
+    if (chestForHead) {
+      const cp = chestForHead.piece;
+      const axis = chestForHead.x + cp.axisX * chestForHead.s;
+      headX = clamp(chestForHead.x + cp.neckX * chestForHead.s, axis - HEAD_ALIGN, axis + HEAD_ALIGN);
+    }
     if (pieces.head) {
       const p = pieces.head;
       // Hats (wide and short) and sparse pieces (crowns, circlets, masks, open
@@ -632,15 +663,19 @@
       let top;
       if (hat) {
         const h = p.h * s;
-        if (wide) top = 1.66 + h * 0.55; // brim sits at the brow
-        else if (p.h / p.w > 1.5) top = 1.53 + h; // tall masks cover the face
-        else top = 1.64 + h; // crowns and circlets sit on top
+        const named = headKindByName(p.name);
+        if (named === "face") top = 1.53 + h; // masks and blindfolds cover the face
+        else if (wide) top = 1.66 + h * 0.55; // brim sits at the brow
+        else if (p.h / p.w > 1.5 && named !== "top") top = 1.53 + h; // tall masks cover the face
+        else top = 1.64 + h; // crowns, circlets and tall hats sit on top
       } else {
         // Tuck the helm into the collar; fall back to a fixed height without a chest.
         const bottom = collar !== null ? collar - p.h * s * 0.16 : cfg.headTop - p.h * s;
         top = clamp(bottom + p.h * s, 1.6, 1.98);
       }
-      add("head", p, (-p.w * s) / 2, top, s);
+      // Centre the face (not the crest, plume or drape) over the collar;
+      // hats and crowns centre on their brim over the mannequin's head.
+      add("head", p, headX - (hat ? p.w / 2 : p.faceX) * s, top, s);
     }
 
     // Arms: chest icons are posed with arms angled out and down, but many
@@ -717,7 +752,7 @@
     // Where the legs piece's axis ended up, so mannequin legs drawn through it line up.
     const legsLayer = layers.find((entry) => entry.slot === "legs");
     const legsX = bareLegs ? legsLayer.x + legsLayer.piece.legsAxisX * legsLayer.s : 0;
-    return { gameKey, layers, sleeves, arms, collar, hat, bareHands, shortLegs, bareLegs, legsX, outfit, cfg };
+    return { gameKey, layers, sleeves, arms, collar, hat, bareHands, shortLegs, bareLegs, legsX, headX, outfit, cfg };
   }
 
   /** Longest run of empty rows between 10% and 90% of a piece's height, as a share of it. */
@@ -736,6 +771,9 @@
     }
     return best / piece.h;
   }
+
+  /** Largest distance (metres) the head follows the collar away from the body's centre line. */
+  const HEAD_ALIGN = 0.03;
 
   /** Largest sideways shift (metres) when lining legs up under a chest. */
   const WAIST_ALIGN = 0.05;
@@ -819,7 +857,7 @@
       const neck = scene.collar !== null && scene.collar !== undefined ? clamp(scene.collar, 1.42, 1.56) : 1.5;
       // Under a hat or crown the head is drawn more solidly so the piece reads as worn.
       if (scene.hat) ctx.fillStyle = colours.mannequinSolid;
-      shape(() => ctx.ellipse(0, neck + 0.12, 0.082, 0.108, 0, 0, Math.PI * 2));
+      shape(() => ctx.ellipse(scene.headX || 0, neck + 0.12, 0.082, 0.108, 0, 0, Math.PI * 2));
       ctx.fillStyle = colours.mannequin;
     }
     if (!has("chest")) {

@@ -140,6 +140,11 @@ Each game renders its armour on a model in its own pose, so its glove icons shar
 
 So each game has a configured `handAngle`, tuned by eye on close-ups of matching sets so gloves continue their sleeves: Elden Ring 42°, Bloodborne 40°, Demon's Souls 40°, DS3 30°, DS1 23°, DS2 20° (default 25°). Every glove is turned in `prepare(…, { turn })` so its cuff-to-fingertips line lies at that angle (the outline's long axis is skewed by flared cuffs and spread fingers, so it isn't used), drawn on the left and mirrored on the right. Bare forearms run along the same line, so sleeve, forearm and glove read as one arm. Sizing uses the unturned icon, and rotation keeps pixel size, so turning never changes a glove's size.
 
+### Head placement
+
+- **Sideways:** a head is centred on its face band (the outline's middle between 40% and 75% of its height, below crests and plumes and above drapes), not its bounding box, and placed over the chest's collar opening (the middle of the solid run just below the collar's highest point). The collar can read oddly on one-sided collars and hoods, so the head stays within 3 cm (`HEAD_ALIGN`) of the chest's body axis. The mannequin's head follows the same line, so hats and crowns, centred on their brim, stay on it. All games.
+- **Helm or hat:** shape decides (wide, sparse or short pieces are worn over the mannequin's head), except where the name says otherwise (`headKindByName`). Anything named a *helm* encloses the head: horns and wide brims had made Gargoyle, Pumpkin, Smelter Demon, Royal and Horned Warrior helms sit on top of the head like hats. *Masks*, *blindfolds* and *veils* cover the face. *Hats*, *caps*, *crowns*, *circlets* and *headbands* sit on the head even when tall and narrow (Worker Hat had been pulled down over the face).
+
 ### Lining up chest and legs (`alignBody`, Elden Ring)
 
 Pieces were centred on their bounding boxes, but Elden Ring icons carry capes, tassets, belts and flaps off to one side, so tops and bottoms could sit a few centimetres apart. With `alignBody`, each is centred on its body axis instead:
@@ -289,6 +294,7 @@ There are also 7 duplicate Elden Ring icon files (`… (Altered)_().webp`, `… 
 12. **Thumbs toward the body.** Elden Ring and Bloodborne draw gauntlets as left hands, so on the figure their thumbs pointed outward. Those games' gloves are now reflected across their length into right hands.
 13. **Glove angle per game.** Gloves kept their icon's angle whatever the arm was doing. Each game now has a hand angle matching its model's pose; every glove is turned to it, and bare forearms follow the same line.
 14. **Tops over bottoms (Elden Ring).** Chest and legs centred on their body axes rather than their bounding boxes; legs that are only shorts and shoes show the mannequin's legs between.
+15. **Heads.** Centred on the face over the collar instead of on the bounding box; names settle helm, hat or mask where shape misleads.
 
 ## Known limits and ideas
 
