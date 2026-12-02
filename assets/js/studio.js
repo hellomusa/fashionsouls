@@ -16,6 +16,7 @@
   const el = {
     stage: document.getElementById("stage"),
     complete: document.getElementById("toolComplete"),
+    present: document.getElementById("toolPresent"),
     share: document.getElementById("shareLook"),
     ownedOnly: document.getElementById("ownedOnly"),
     shuffle: document.getElementById("toolShuffle"),
@@ -34,6 +35,7 @@
     name: document.getElementById("outfitName"),
     save: document.getElementById("savePreset"),
     export: document.getElementById("exportPng"),
+    exportMenu: document.getElementById("exportMenu"),
     list: document.getElementById("presetList"),
     presetCount: document.getElementById("presetCount"),
     picker: document.getElementById("pickerDialog"),
@@ -122,7 +124,7 @@
         : [])
     );
 
-    el.export.disabled = outfit.count() === 0;
+    el.exportMenu.classList.toggle("is-disabled", outfit.count() === 0);
     el.share.disabled = outfit.count() === 0;
     el.empty.hidden = outfit.count() > 0;
     const suggestion = T.suggestName(current, state.byKey, gameKey);
@@ -268,17 +270,131 @@
     withUndo(added ? `${added} ${added === 1 ? "piece" : "pieces"} added` : "Nothing to add");
   });
 
-  function shuffle() {
+  function shuffle(options = {}) {
     const empty = outfit.count() === 0;
     const pool = stylistPool();
     if (!pool.length) {
       T.toast("No owned pieces yet");
       return;
     }
+    const anyLocked = T.SLOTS.some((slot) => outfit.isLocked(slot.id) && outfit.get()[slot.id]);
     outfit.replace(T.Stylist.shuffle(pool, outfit.get(), state.byKey, outfit.isLocked));
-    withUndo(empty ? "A new look" : "Shuffled");
+    // A new look gets a new name, unless some of it was kept.
+    if (!anyLocked && el.name.value) {
+      el.name.value = "";
+      outfit.setName("");
+      syncNameHint();
+    }
+    if (!options.quiet) withUndo(empty ? "A new look" : "Shuffled");
   }
-  el.shuffle.addEventListener("click", shuffle);
+  el.shuffle.addEventListener("click", () => shuffle());
+
+  /* ---------------- Present mode ----------------
+     Full screen, nothing but the figure, its name and palette: for screen
+     recording. Tap (or Space) shuffles; Esc or the close button leaves.
+     Layout keeps to phone safe zones (top ~12%, bottom ~22% clear). */
+
+  let present = null;
+
+  function presentName() {
+    return el.name.value.trim() || T.suggestName(outfit.get(), state.byKey, gameKey) || "";
+  }
+
+  async function drawPresent() {
+    if (!present) return;
+    const token = ++present.token;
+    const scene = await T.Figure.compose(gameKey, outfit.get());
+    if (!present || token !== present.token) return;
+    const { canvas } = present;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = window.innerWidth;
+    const hgt = window.innerHeight;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(hgt * dpr);
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const frame = T.Figure.contentFrame(scene, 0.06);
+    frame.bottom -= 0.18;
+    const top = hgt * 0.22;
+    const bottom = hgt * 0.8;
+    T.Figure.paint(ctx, scene, { x: 0, y: top * dpr, width: canvas.width, height: (bottom - top) * dpr }, { frame, glow: false });
+    present.title.textContent = presentName();
+    present.game.textContent = game.title;
+    present.palette.replaceChildren(...paletteOf(outfit.get()).map((hex) => h("span", { style: { "--c": hex } })));
+  }
+
+  function closePresent() {
+    if (!present) return;
+    present.unsubscribe();
+    present.root.remove();
+    document.removeEventListener("keydown", present.onKey);
+    window.removeEventListener("resize", present.onResize);
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    document.body.classList.remove("is-presenting");
+    present = null;
+    el.present.focus();
+  }
+
+  function openPresent() {
+    if (present) return;
+    const canvas = h("canvas", { class: "present-canvas" });
+    const gameLabel = h("p", { class: "present-game" });
+    const title = h("p", { class: "present-title" });
+    const palette = h("div", { class: "present-palette", "aria-hidden": "true" });
+    const touch = window.matchMedia("(hover: none)").matches;
+    const hint = h("p", { class: "present-hint" }, `${outfit.count() ? "Tap to shuffle" : "Tap to begin"} · ${touch ? "swipe down to leave" : "Esc to leave"}`);
+    const close = h("button", { class: "present-close", type: "button", "aria-label": "Leave present mode" }, icon("close", 20));
+    const root = h("div", { class: "present", role: "dialog", "aria-modal": "true", "aria-label": "Present mode" }, canvas, h("div", { class: "present-head" }, gameLabel, title), palette, hint, close);
+    document.body.append(root);
+    document.body.classList.add("is-presenting");
+
+    let idle = 0;
+    const wake = () => {
+      root.classList.add("is-awake");
+      clearTimeout(idle);
+      idle = setTimeout(() => root.classList.remove("is-awake"), 2200);
+    };
+    const step = () => {
+      shuffle({ quiet: true });
+      hint.classList.add("is-gone");
+    };
+    // Swipe down leaves (touch screens have no Esc, and the close button hides).
+    let startY = null;
+    root.addEventListener("pointerdown", (event) => (startY = event.clientY));
+    root.addEventListener("click", (event) => {
+      if (event.target.closest(".present-close")) {
+        closePresent();
+        return;
+      }
+      step();
+    });
+    root.addEventListener("pointerup", (event) => {
+      if (startY !== null && event.clientY - startY > 90) {
+        event.preventDefault();
+        closePresent();
+      }
+      startY = null;
+    });
+    root.addEventListener("mousemove", wake);
+    const onKey = (event) => {
+      if (event.key === "Escape") closePresent();
+      else if (event.key === " " || event.key === "Enter" || event.key.toLowerCase() === "s") {
+        event.preventDefault();
+        step();
+      }
+    };
+    const onResize = () => drawPresent();
+    document.addEventListener("keydown", onKey);
+    window.addEventListener("resize", onResize);
+    present = { root, canvas, title, game: gameLabel, palette, token: 0, onKey, onResize, unsubscribe: outfit.subscribe(drawPresent) };
+    if (root.requestFullscreen && !window.matchMedia("(hover: none)").matches) root.requestFullscreen().catch(() => {});
+    setTimeout(() => hint.classList.add("is-gone"), 2400);
+    wake();
+    drawPresent();
+    close.focus({ preventScroll: true });
+  }
+
+  el.present.addEventListener("click", openPresent);
   el.undo.addEventListener("click", () => outfit.undo());
 
   document.addEventListener("keydown", (event) => {
@@ -286,7 +402,10 @@
     if (typing) return;
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "z") {
       if (outfit.undo()) event.preventDefault();
-    } else if (!event.metaKey && !event.ctrlKey && event.key.toLowerCase() === "s") {
+    } else if (!present && !event.metaKey && !event.ctrlKey && event.key.toLowerCase() === "p") {
+      event.preventDefault();
+      openPresent();
+    } else if (!present && !event.metaKey && !event.ctrlKey && event.key.toLowerCase() === "s") {
       event.preventDefault();
       shuffle();
     }
@@ -610,88 +729,128 @@
     }
   }
 
-  /** Render the outfit as a 1080×1350 lookbook card (drawn at 2×). */
-  async function renderCard() {
+  function drawMark(ctx, x, y, size, colour) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(size / 32, size / 32);
+    ctx.fillStyle = colour;
+    ctx.strokeStyle = colour;
+    ctx.lineWidth = 1.8;
+    ctx.save();
+    ctx.clip(MARK_OUTLINE);
+    ctx.fill(MARK_FILL);
+    ctx.restore();
+    ctx.stroke(MARK_OUTLINE);
+    ctx.restore();
+  }
+
+  function paletteOf(current) {
+    return Object.values(current).map(fullItem).filter(Boolean).map((item) => item.primaryColor);
+  }
+
+  /**
+   * Render the outfit as an image.
+   *   post:  1080×1350 (4:5) lookbook card with the piece list.
+   *   story: 1080×1920 (9:16) for TikTok, Reels and Stories. Everything that
+   *          matters sits inside the platforms' safe zone: clear of the top
+   *          160px (tabs), the right 140px (buttons) and the bottom 25%
+   *          (caption, music, comments), which only gets the floor light.
+   */
+  async function renderCard(format = "post") {
     const colours = T.Figure.themeColours();
     const serif = '"Cormorant Garamond", Georgia, serif';
     const sans = '"EB Garamond", Georgia, serif';
     const caps = '"Cormorant SC", Georgia, serif';
     await Promise.all([
-      document.fonts.load(`600 72px ${serif}`),
-      document.fonts.load(`500 20px ${sans}`),
+      document.fonts.load(`500 72px ${serif}`),
+      document.fonts.load(`400 20px ${sans}`),
       document.fonts.load(`600 16px ${caps}`),
     ]).catch(() => {});
 
     const current = outfit.get();
     const scene = await T.Figure.compose(gameKey, current);
-
+    const title = el.name.value.trim() || T.suggestName(current, state.byKey, gameKey) || "Untitled outfit";
+    const story = format === "story";
     const W = 1080;
-    const H = 1350;
-    const pad = 64;
+    const H = story ? 1920 : 1350;
     const scale = 2;
     const canvas = document.createElement("canvas");
     canvas.width = W * scale;
     canvas.height = H * scale;
     const ctx = canvas.getContext("2d");
     ctx.scale(scale, scale);
-
     ctx.fillStyle = colours.bg;
     ctx.fillRect(0, 0, W, H);
-
-    // Title
     ctx.textBaseline = "alphabetic";
+
+    const frame = T.Figure.contentFrame(scene);
+    frame.bottom -= 0.16;
+    const palette = paletteOf(current);
+
+    if (story) {
+      const left = 80;
+      const right = W - 160;
+      ctx.fillStyle = colours.muted;
+      ctx.font = `600 30px ${caps}`;
+      tracked(ctx, game.title, left, 236, 1.5);
+      ctx.fillStyle = colours.text;
+      ctx.font = `500 96px ${serif}`;
+      wrapText(ctx, title, right - left, 2).forEach((line, i) => ctx.fillText(line, left - 3, 336 + i * 100));
+      const titleLines = Math.min(2, wrapText(ctx, title, right - left, 2).length);
+      const figureTop = 380 + titleLines * 100;
+      T.Figure.paint(ctx, scene, { x: 40, y: figureTop, width: W - 180, height: 1360 - figureTop }, { colours, mannequin: true, glow: false, frame });
+      // Palette lozenges, then the mark: still above the bottom quarter.
+      const size = 34;
+      palette.forEach((hex, i) => {
+        ctx.save();
+        ctx.translate(left + 24 + i * 62, 1392);
+        ctx.rotate(Math.PI / 4);
+        ctx.fillStyle = hex;
+        ctx.fillRect(-size / 2, -size / 2, size, size);
+        ctx.restore();
+      });
+      drawMark(ctx, left, 1424, 30, colours.muted);
+      ctx.fillStyle = colours.muted;
+      ctx.font = `500 34px ${serif}`;
+      ctx.fillText(T.BRAND.name, left + 44, 1451);
+      return { canvas, title };
+    }
+
+    const pad = 64;
     ctx.fillStyle = colours.muted;
-    ctx.font = `600 19px ${caps}`;
+    ctx.font = `600 20px ${caps}`;
     tracked(ctx, game.title, pad, pad + 14, 1.2);
     ctx.fillStyle = colours.text;
     ctx.font = `500 70px ${serif}`;
-    const title = el.name.value.trim() || T.suggestName(current, state.byKey, gameKey) || "Untitled outfit";
     ctx.fillText(wrapText(ctx, title, W - pad * 2, 1)[0], pad - 2, pad + 88);
 
-    // Figure: the hero of the card, framed tightly around what's worn.
-    // The card is the room: no boxed glow, just firelight on the floor, with space
-    // below the feet so it fades out before the piece list.
-    const frame = T.Figure.contentFrame(scene);
-    frame.bottom -= 0.16;
-    T.Figure.paint(ctx, scene, { x: 0, y: 150, width: W, height: 880 }, {
-      colours,
-      mannequin: true,
-      glow: false,
-      frame,
-    });
+    T.Figure.paint(ctx, scene, { x: 0, y: 150, width: W, height: 880 }, { colours, mannequin: true, glow: false, frame });
 
-    // Pieces: three columns, two rows.
     const colW = (W - pad * 2) / 3;
     T.SLOTS.forEach((slot, index) => {
       const x = pad + (index % 3) * colW;
       const y = 1048 + Math.floor(index / 3) * 74;
       const entry = current[slot.id];
       ctx.fillStyle = colours.muted;
-      ctx.font = `600 15px ${caps}`;
+      ctx.font = `600 16px ${caps}`;
       tracked(ctx, slot.label, x, y, 0.8);
-      ctx.font = `400 18px ${sans}`;
+      ctx.font = `400 19px ${sans}`;
       ctx.fillStyle = entry ? colours.text : colours.muted;
-      ctx.fillText(wrapText(ctx, entry ? entry.name : "—", colW - 24, 1)[0], x, y + 23);
+      ctx.fillText(wrapText(ctx, entry ? entry.name : "—", colW - 24, 1)[0], x, y + 24);
       const item = fullItem(entry);
       if (item) {
         const swatches = [item.primaryColor, ...item.secondaryColors].slice(0, 3);
         const barW = 96;
-        ctx.save();
-        roundRect(ctx, x, y + 35, barW, 5, 1);
-        ctx.clip();
         let sx = x;
         swatches.forEach((hex, i) => {
           const segW = barW * (i === 0 ? 0.46 : 0.27);
           ctx.fillStyle = hex;
-          ctx.fillRect(sx, y + 35, segW + 0.5, 5);
+          ctx.fillRect(sx, y + 36, segW - 1, 5);
           sx += segW;
         });
-        ctx.restore();
       }
     });
 
-    // Palette
-    const palette = Object.values(current).map(fullItem).filter(Boolean).map((item) => item.primaryColor);
     const paletteY = 1196;
     if (palette.length) {
       const chipW = Math.min(132, (W - pad * 2 - (palette.length - 1) * 10) / palette.length);
@@ -702,59 +861,63 @@
         ctx.fill();
         if (chipW >= 70) {
           ctx.fillStyle = T.inkFor(hex);
-          ctx.font = `500 11px ${sans}`;
-          ctx.fillText(hex.toUpperCase(), cx + 11, paletteY + 21.5);
+          ctx.font = `500 12px ${sans}`;
+          ctx.fillText(hex.toUpperCase(), cx + 11, paletteY + 22);
         }
       });
     }
 
-    // Footer
     const footerY = H - pad + 8;
-    ctx.save();
-    ctx.translate(pad, footerY - 21);
-    ctx.scale(0.72, 0.72);
-    ctx.fillStyle = colours.text;
-    ctx.strokeStyle = colours.text;
-    ctx.lineWidth = 1.8;
-    ctx.save();
-    ctx.clip(MARK_OUTLINE);
-    ctx.fill(MARK_FILL);
-    ctx.restore();
-    ctx.stroke(MARK_OUTLINE);
-    ctx.restore();
+    drawMark(ctx, pad, footerY - 21, 23, colours.text);
     ctx.fillStyle = colours.text;
     ctx.font = `500 24px ${serif}`;
     ctx.fillText(T.BRAND.name, pad + 30, footerY);
-
     return { canvas, title };
   }
 
-  async function exportImage() {
+  /** On phones, hand the image to the share sheet; otherwise download it. */
+  async function deliver(blob, filename, title) {
+    const file = new File([blob], filename, { type: "image/png" });
+    const touch = window.matchMedia("(hover: none)").matches;
+    if (touch && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title });
+        return "shared";
+      } catch (error) {
+        if (error && error.name === "AbortError") return "cancelled";
+      }
+    }
+    const url = URL.createObjectURL(blob);
+    const link = h("a", { href: url, download: filename });
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    return "saved";
+  }
+
+  async function exportImage(format) {
     if (!outfit.count()) return;
-    el.export.disabled = true;
-    const label = el.export.textContent;
-    el.export.textContent = "Kindling…";
+    el.exportMenu.removeAttribute("open");
+    el.export.classList.add("is-busy");
     try {
-      const { canvas, title } = await renderCard();
+      const { canvas, title } = await renderCard(format);
       const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
-      const url = URL.createObjectURL(blob);
       const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "outfit";
-      const link = h("a", { href: url, download: `${slug}-${gameKey}.png` });
-      document.body.append(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 4000);
-      T.toast("Image saved");
+      const result = await deliver(blob, `${slug}-${gameKey}-${format}.png`, title);
+      if (result === "saved") T.toast("Image saved");
     } catch (error) {
       console.error(error);
       T.toast("Export failed. Try again.");
     } finally {
-      el.export.textContent = label;
-      el.export.disabled = outfit.count() === 0;
+      el.export.classList.remove("is-busy");
     }
   }
 
-  el.export.addEventListener("click", exportImage);
+  el.exportMenu.addEventListener("click", (event) => {
+    const option = event.target.closest("[data-format]");
+    if (option) exportImage(option.dataset.format);
+  });
 
   el.share.addEventListener("click", async () => {
     if (!outfit.count()) {

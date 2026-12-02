@@ -9,6 +9,11 @@
   <meta property="og:title" content="Bloodborne outfit — Tincture">
   <meta property="og:description" content="Build, save and export a Bloodborne outfit with Tincture.">
   <meta property="og:type" content="website">
+  <meta property="og:image" content="http://www.hellomusa.com/fashionsouls/assets/brand/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="An armoured figure beside the words Find your colours.">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#0f0e0d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f4f1eb" media="(prefers-color-scheme: light)">
   <link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml">
@@ -60,7 +65,19 @@
         <div class="studio-actions">
           <button class="btn" type="button" id="savePreset">Save</button>
           <button class="btn" type="button" id="shareLook">Share</button>
-          <button class="btn btn--primary" type="button" id="exportPng">Export</button>
+          <details class="export-menu" id="exportMenu" data-menu>
+            <summary class="btn btn--primary" id="exportPng">Export</summary>
+            <div class="popover export-popover" role="menu">
+              <button class="export-option" type="button" role="menuitem" data-format="post">
+                <span class="export-shape export-shape--post" aria-hidden="true"></span>
+                <span><strong>Post</strong><span class="muted">4:5 card with every piece listed</span></span>
+              </button>
+              <button class="export-option" type="button" role="menuitem" data-format="story">
+                <span class="export-shape export-shape--story" aria-hidden="true"></span>
+                <span><strong>Story</strong><span class="muted">9:16 for TikTok, Reels and Stories</span></span>
+              </button>
+            </div>
+          </details>
         </div>
       </div>
     </div>
@@ -82,6 +99,10 @@
             <span>Owned only</span>
           </label>
           <span class="tool-spacer"></span>
+          <button class="tool" type="button" id="toolPresent" title="Full screen, nothing else on it. Tap to shuffle; good for screen recording (P)">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+            <span>Present</span>
+          </button>
           <button class="tool tool--icon" type="button" id="toolUndo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4.5 9.5 9 5"/><path d="M4.5 9.5H14a5.5 5.5 0 010 11h-3"/></svg>
           </button>

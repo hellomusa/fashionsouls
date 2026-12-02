@@ -3630,3 +3630,208 @@ body.is-dragging .outfit-panel {
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Export menu
+   --------------------------------------------------------------------------- */
+
+.export-menu {
+  position: relative;
+}
+
+.export-menu > summary {
+  list-style: none;
+}
+
+.export-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.export-menu.is-disabled > summary {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.export-menu summary.is-busy {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.export-popover {
+  width: 320px;
+  padding: var(--s-2);
+}
+
+/* Phones: the menu opens under the Export button, kept on screen. */
+@media (max-width: 640px) {
+  .popover.export-popover {
+    left: auto;
+    right: 0;
+    width: min(320px, calc(100vw - var(--gutter) * 2));
+  }
+}
+
+.export-option {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  width: 100%;
+  padding: var(--s-3);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  text-align: left;
+}
+
+.export-option:hover {
+  background: var(--surface-2);
+}
+
+.export-option strong {
+  display: block;
+  font-family: var(--caps);
+  font-size: var(--t-base);
+  font-weight: 600;
+  letter-spacing: var(--track-caps);
+}
+
+.export-option .muted {
+  font-size: var(--t-sm);
+}
+
+.export-shape {
+  flex-shrink: 0;
+  width: 26px;
+  border: 1px solid var(--muted);
+  border-radius: var(--r-sm);
+}
+
+.export-shape--post {
+  height: 32px;
+}
+
+.export-shape--story {
+  height: 46px;
+}
+
+/* ---------------------------------------------------------------------------
+   Present mode: full screen for recording. Nothing here but the look.
+   --------------------------------------------------------------------------- */
+
+.present {
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+  background: var(--bg);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  animation: page-in 0.3s ease-out both;
+}
+
+.present::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(70% 45% at 50% 100%, rgba(var(--ember), 0.12), transparent 75%);
+  pointer-events: none;
+}
+
+.present-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Name sits below the top 12% that phone apps cover. */
+.present-head {
+  position: absolute;
+  top: 12%;
+  left: 6%;
+  right: 18%;
+  pointer-events: none;
+}
+
+.present-game {
+  color: var(--muted);
+  font-family: var(--caps);
+  font-size: clamp(1rem, 2.4vh, 1.5rem);
+  font-weight: 600;
+  letter-spacing: var(--track-caps);
+}
+
+.present-title {
+  margin-top: 0.2em;
+  font-family: var(--serif);
+  font-size: clamp(2.25rem, 6vh, 4.5rem);
+  font-weight: 500;
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-display);
+}
+
+/* Palette just above the bottom ~22% where captions go. */
+.present-palette {
+  position: absolute;
+  left: 6%;
+  bottom: 22%;
+  display: flex;
+  gap: clamp(10px, 1.6vh, 16px);
+  pointer-events: none;
+}
+
+.present-palette span {
+  width: clamp(14px, 2.2vh, 22px);
+  height: clamp(14px, 2.2vh, 22px);
+  border-radius: 1px;
+  background: var(--c);
+  box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.3);
+  transform: rotate(45deg);
+}
+
+.present-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 12%;
+  color: var(--muted);
+  font-family: var(--caps);
+  font-size: var(--t-base);
+  font-weight: 600;
+  letter-spacing: var(--track-caps);
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 0.6s;
+}
+
+.present-hint.is-gone {
+  opacity: 0;
+}
+
+/* The close button only shows while the pointer moves, so it stays out of recordings. */
+.present-close {
+  position: absolute;
+  top: max(var(--s-4), env(safe-area-inset-top));
+  right: var(--s-4);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--muted);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.present.is-awake .present-close,
+.present-close:focus-visible {
+  opacity: 1;
+}
+
+
+body.is-presenting {
+  overflow: hidden;
+}
