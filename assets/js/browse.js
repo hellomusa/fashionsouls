@@ -194,6 +194,7 @@
 
   function renderSets() {
     const sets = computeSets();
+    renderToken++;
     el.grid.classList.add("is-sets");
     el.grid.replaceChildren(...(sets.length ? sets.map(setCard) : [emptyState()]));
     el.count.textContent = `${sets.length} ${sets.length === 1 ? "set" : "sets"}`;
@@ -210,17 +211,10 @@
     state.visible = list;
 
     if (!list.length) {
+      renderToken++;
       el.grid.replaceChildren(emptyState());
     } else {
-      el.grid.replaceChildren(
-        ...list.map((item) => {
-          const card = cardFor(item);
-          const score = state.match.get(item.id);
-          if (score) card.dataset.match = `${score}%`;
-          else delete card.dataset.match;
-          return card;
-        })
-      );
+      fillGrid(list);
     }
 
     const total = state.items.length;
@@ -233,6 +227,35 @@
         : `${total.toLocaleString()} pieces`;
     }
     writeUrl();
+  }
+
+  /* Paint the first screenful at once and the rest over the next frames,
+     so typing and tapping never wait on a thousand cards. */
+  const FIRST_CHUNK = 48;
+  const CHUNK = 160;
+  let renderToken = 0;
+
+  function prepared(item) {
+    const card = cardFor(item);
+    const score = state.match.get(item.id);
+    if (score) card.dataset.match = `${score}%`;
+    else delete card.dataset.match;
+    return card;
+  }
+
+  function fillGrid(list) {
+    const token = ++renderToken;
+    el.grid.replaceChildren(...list.slice(0, FIRST_CHUNK).map(prepared));
+    let index = FIRST_CHUNK;
+    const next = () => {
+      if (token !== renderToken || index >= list.length) return;
+      const fragment = document.createDocumentFragment();
+      list.slice(index, index + CHUNK).forEach((item) => fragment.append(prepared(item)));
+      el.grid.append(fragment);
+      index += CHUNK;
+      requestAnimationFrame(() => setTimeout(next, 0));
+    };
+    if (index < list.length) requestAnimationFrame(() => setTimeout(next, 0));
   }
 
   function emptyState() {

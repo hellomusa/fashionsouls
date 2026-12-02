@@ -96,6 +96,8 @@ Rules the wardrobe and outfit pages follow; apply them everywhere.
 - **Touch targets** are at least 44px on touch screens (`pointer: coarse`); links and colour bars grow their tap area, not their look.
 - **9:16 safe zones** for anything meant to be recorded or posted: keep names, figures and palettes clear of the top ~12% (app tabs), the right ~13% (like/comment buttons) and the bottom ~25% (caption, music). The Story export and Present mode both follow this.
 - **Nothing on screen during recording that isn't the look.** Present mode suppresses notifications, fades its hint after two seconds and hides the close button unless the pointer moves.
+- **Every width from 320px up.** No page may scroll sideways at 320, 375, 414, 768, 900, 1024, 1280, 1440 or 1920px, with every popover open. Under 380px the header tightens, the gutter drops to 16px and the outfit bar drops its count. Popovers flip to the other side of their button if they would leave the screen.
+- **Big lists paint in chunks.** The wardrobe draws the first 48 cards at once and the rest over the next frames, so filtering never waits on a thousand cards (Elden Ring on a 4× slowed phone: first cards 3.4s → 1.8s).
 - **Share where people already share:** images go to the system share sheet on phones; links get a 1200×630 preview image.
 
 ## Motifs

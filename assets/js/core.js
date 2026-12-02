@@ -725,6 +725,26 @@
       });
     });
 
+    // Keep popovers on screen: if one would spill past an edge, anchor it to
+    // the other side of its button.
+    document.addEventListener("toggle", (event) => {
+      const menu = event.target;
+      if (!(menu instanceof HTMLDetailsElement) || !menu.open) return;
+      const pop = menu.querySelector(":scope > .popover");
+      if (!pop) return;
+      pop.style.left = pop.style.right = "";
+      const edge = 8;
+      const rect = pop.getBoundingClientRect();
+      const width = document.documentElement.clientWidth;
+      if (rect.right > width - edge) {
+        pop.style.left = "auto";
+        pop.style.right = "0";
+      } else if (rect.left < edge) {
+        pop.style.left = "0";
+        pop.style.right = "auto";
+      }
+    }, true);
+
     // Close any open <details> menu when clicking elsewhere or pressing Escape.
     document.addEventListener("click", (event) => {
       document.querySelectorAll("details[data-menu][open]").forEach((menu) => {

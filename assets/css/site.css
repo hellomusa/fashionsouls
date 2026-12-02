@@ -3505,8 +3505,14 @@ body.is-dragging .outfit-panel {
     width: 100%;
   }
 
-  .studio-actions .btn {
+  .studio-actions .btn,
+  .studio-actions .export-menu {
     flex: 1;
+    min-width: 0;
+  }
+
+  .studio-actions .export-menu > .btn {
+    width: 100%;
   }
 
 
@@ -3990,5 +3996,51 @@ p.hero-facts {
     height: 44px;
     top: var(--s-1);
     left: var(--s-1);
+  }
+}
+
+/* Very small phones (320–380px): tighten the header so nothing spills. */
+@media (max-width: 380px) {
+  :root {
+    --gutter: 16px;
+  }
+
+  .header-inner {
+    gap: var(--s-2);
+  }
+
+  .game-switch summary {
+    padding: 0 var(--s-2);
+  }
+
+  .brand-name {
+    font-size: var(--t-base);
+  }
+
+  .game-switch summary {
+    max-width: 44vw;
+  }
+}
+
+.popover {
+  max-width: calc(100vw - var(--s-4));
+}
+
+/* Tiny phones: let the outfit bar's thumbnails shrink instead of pushing the arrow off. */
+@media (max-width: 380px) {
+  .outfit-bar {
+    gap: var(--s-3);
+  }
+
+  /* The thumbnails already show how full the outfit is. */
+  .bar-label .muted {
+    display: none;
+  }
+
+  .bar-thumbs img,
+  .bar-thumbs .bar-empty {
+    width: 22px;
+    height: 22px;
+    padding: 1px;
   }
 }
