@@ -114,7 +114,7 @@
     // upper side); they're turned into right hands so thumbs face the body.
     // alignBody: centre chest and legs on their body axes, not their bounding
     // boxes (Elden Ring icons carry capes, tassets and belts off to one side).
-    eldenring: { chest: 0.84, leftHandIcons: true, handAngle: 42, alignBody: true },
+    eldenring: { chest: 0.84, leftHandIcons: true, handAngle: 30, alignBody: true },
     bloodborne: { chest: 1.02, shoulder: 1.52, legs: 1.0, leftHandIcons: true, handAngle: 40 },
     demonssouls: { chest: 0.84, massScale: { hands: 0.9 }, handAngle: 40 },
     ds1: { chest: 0.76, handAngle: 23 },
