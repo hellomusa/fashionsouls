@@ -160,11 +160,9 @@
     try {
       const source = [stripShadow, dropFragments, alphaBounds, principalAxis, cleanPixels].map(String).join("\n") + `
         self.onmessage = async (event) => {
-          const { id, url } = event.data;
+          const { id, blob } = event.data;
           try {
-            const response = await fetch(url);
-            if (!response.ok) throw new Error("HTTP " + response.status);
-            const bitmap = await createImageBitmap(await response.blob());
+            const bitmap = await createImageBitmap(blob);
             const W = bitmap.width, H = bitmap.height;
             const ctx = new OffscreenCanvas(W, H).getContext("2d", { willReadFrequently: true });
             ctx.drawImage(bitmap, 0, 0);
@@ -181,7 +179,8 @@
         const job = pending.get(event.data.id);
         if (!job) return;
         pending.delete(event.data.id);
-        if (event.data.error) job.reject(new Error(event.data.error));
+        // Anything the worker can't do (Safari is picky about image decoding off the page) is redone here.
+        if (event.data.error) job.fallback();
         else {
           const { W, H, raw, axis, buffer } = event.data;
           job.resolve({ W, H, raw, axis, data: new ImageData(new Uint8ClampedArray(buffer), W, H) });
@@ -216,12 +215,24 @@
   function clean(url) {
     const w = getWorker();
     if (!w) return cleanHere(url);
-    return new Promise((resolve, reject) => {
-      const id = ++jobId;
-      pending.set(id, { resolve, reject, fallback: () => cleanHere(url).then(resolve, reject) });
-      // Workers resolve relative URLs against the blob, so send an absolute one.
-      w.postMessage({ id, url: new URL(url, location.href).href });
-    });
+    // The page fetches (Safari won't let a blob worker fetch); the worker only decodes and cleans.
+    return fetch(url)
+      .then((response) => {
+        if (!response.ok) throw new Error(`Could not load ${url}`);
+        return response.blob();
+      })
+      .then(
+        (blob) =>
+          new Promise((resolve, reject) => {
+            const fallback = () => cleanHere(url).then(resolve, reject);
+            const live = getWorker();
+            if (!live) return fallback();
+            const id = ++jobId;
+            pending.set(id, { resolve, reject, fallback });
+            live.postMessage({ id, blob });
+          })
+      )
+      .catch(() => cleanHere(url));
   }
 
   function makeCanvas(w, h) {

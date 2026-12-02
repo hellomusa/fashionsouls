@@ -745,8 +745,9 @@
       }
     }, true);
 
-    // Close any open <details> menu when clicking elsewhere or pressing Escape.
-    document.addEventListener("click", (event) => {
+    // Close any open <details> menu when touching elsewhere or pressing Escape.
+    // pointerdown, not click: iOS Safari sends no click for taps on plain text or background.
+    document.addEventListener("pointerdown", (event) => {
       document.querySelectorAll("details[data-menu][open]").forEach((menu) => {
         if (!menu.contains(event.target)) menu.removeAttribute("open");
       });

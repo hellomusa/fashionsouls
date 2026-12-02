@@ -152,10 +152,14 @@
       h(
         "button",
         { class: "card-media set-media", type: "button", "aria-label": `Wear the ${set.name} set` },
-        ["head", "chest", "hands", "legs"].map((type) =>
-          set.pieces[type]
-            ? h("img", { src: T.iconUrl(gameKey, set.pieces[type]), alt: "", loading: "lazy", decoding: "async" })
-            : h("span", { class: "set-gap" })
+        h(
+          "span",
+          { class: "set-grid" },
+          ["head", "chest", "hands", "legs"].map((type) =>
+            set.pieces[type]
+              ? h("img", { src: T.iconUrl(gameKey, set.pieces[type]), alt: "", loading: "lazy", decoding: "async" })
+              : h("span", { class: "set-gap" })
+          )
         )
       ),
       ownButton(`the whole ${set.name} set`, set.list.every((item) => owned.has(item))),

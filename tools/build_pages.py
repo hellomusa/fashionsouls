@@ -10,7 +10,7 @@ import json
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ASSET_VERSION = "4.10.0"
+ASSET_VERSION = "4.11.0"
 
 BRAND = "Fashion Souls"
 TAGLINE = "Colour-matched armour for Elden Ring, Dark Souls and Bloodborne"
@@ -373,7 +373,7 @@ def build_studio(g):
           <label class="own-toggle tool-switch" title="Complete and Shuffle only use pieces you've marked as owned">
             <input type="checkbox" id="ownedOnly">
             <span class="own-box" aria-hidden="true"></span>
-            <span>Owned only</span>
+            <span>Owned<span class="hide-sm"> only</span></span>
           </label>
           <span class="tool-spacer"></span>
           <button class="tool" type="button" id="toolPresent" aria-label="Present" title="Full screen, nothing else on it. Tap to shuffle; good for screen recording (P)">
@@ -385,7 +385,7 @@ def build_studio(g):
           </button>
         </div>
         <div class="stage" id="stage">
-          <p class="stage-empty" id="stageEmpty">Nothing equipped. Click the figure to begin.</p>
+          <p class="stage-empty" id="stageEmpty">Nothing on yet. Choose a body part to pick a piece.</p>
           <div class="stage-tip" id="stageTip" hidden></div>
         </div>
       </section>
@@ -441,15 +441,15 @@ def build_about():
     <div class="prose">
       <h2>How matching works</h2>
       <p>Each item's icon was read in advance for one main colour and two accents. When you pick a colour, every item is scored by how close those colours sit in <em>CIELAB</em>, a space built around how people see colour. Brightness counts for less, so a pale crimson still finds a deep one.</p>
+      <p>Two settings under <strong>Matching settings</strong>, in the Colour menu, change how strict this is:</p>
       <ul>
-        <li><strong>Accent influence</strong>: how much the accents count against the main colour. Raise it to find pieces with just a trim in your colour.</li>
-        <li><strong>Match tolerance</strong>: how far a colour may drift before a piece is hidden.</li>
+        <li><strong>Secondary colours</strong>: how much the accents count against the main colour. Raise it to find pieces with just a trim in your colour.</li>
+        <li><strong>Match range</strong>: how far a colour may drift before a piece is hidden.</li>
       </ul>
       <p>Icons are often darker than the item in game. Treat results as a shortlist.</p>
 
       <h2>Trying things on</h2>
       <ul>
-        <li>Click a swatch under any piece to search by that colour.</li>
         <li><strong>Sets</strong> shows every game's armour sets; tap one to wear the whole set (your weapons stay). With a colour chosen, sets are ranked by how well the whole set matches.</li>
         <li>Press <kbd>+</kbd> to try a piece on, or click it for its colours, what pairs with it, and where to find it.</li>
         <li><strong>Surprise me</strong> builds a whole outfit around one random piece. <strong>Complete the look</strong> fills the gaps in yours. <strong>Shuffle</strong> re-rolls whatever you haven't locked. With <strong>Owned only</strong> on, or the wardrobe's Owned filter, they only use pieces you have.</li>

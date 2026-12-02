@@ -172,3 +172,13 @@ Measured with the CPU slowed 4× (a mid-range phone), no tap should block the pa
 ## Checking changes
 
 Screenshot both themes, desktop and mobile, on all four page types (home, wardrobe, outfit, about) plus the 404 and an exported card. Full-page screenshots paint the fixed firelight only over the first screenful; that band is an artifact, not a bug. Ask of each change: is the armour easier to see? Is there less on the screen than before?
+
+### Safari
+
+Test in WebKit as well as Chromium; iPhones only run WebKit. Things that broke there and the rules that came out of them:
+
+- Don't lay out a grid on a `<button>`. Set tiles put their pieces in an inner span with absolutely placed quarters.
+- Close menus on `pointerdown`, not `click`. iOS sends no click for a tap on plain text or background.
+- Popovers on phones anchor to the toolbar, not their button, so they get the full width.
+- Safari keeps Esc to leave full screen, so leaving full screen also leaves Present.
+- A blob worker can't fetch in Safari. The page fetches the image and the worker only decodes it, and any worker error falls back to the main thread.

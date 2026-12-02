@@ -314,7 +314,10 @@
     present.root.remove();
     document.removeEventListener("keydown", present.onKey);
     window.removeEventListener("resize", present.onResize);
+    document.removeEventListener("fullscreenchange", present.onFull);
+    document.removeEventListener("webkitfullscreenchange", present.onFull);
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else if (document.webkitFullscreenElement) document.webkitExitFullscreen?.();
     document.body.classList.remove("is-presenting");
     present = null;
     el.present.focus();
@@ -368,10 +371,22 @@
       }
     };
     const onResize = () => drawPresent();
+    // Safari swallows Esc to leave full screen, so leaving full screen leaves present mode too.
+    let wasFull = false;
+    const onFull = () => {
+      const full = document.fullscreenElement || document.webkitFullscreenElement;
+      if (full) wasFull = true;
+      else if (wasFull) closePresent();
+    };
     document.addEventListener("keydown", onKey);
     window.addEventListener("resize", onResize);
-    present = { root, canvas, title, game: gameLabel, token: 0, onKey, onResize, unsubscribe: outfit.subscribe(drawPresent) };
-    if (root.requestFullscreen && !window.matchMedia("(hover: none)").matches) root.requestFullscreen().catch(() => {});
+    document.addEventListener("fullscreenchange", onFull);
+    document.addEventListener("webkitfullscreenchange", onFull);
+    present = { root, canvas, title, game: gameLabel, token: 0, onKey, onResize, onFull, unsubscribe: outfit.subscribe(drawPresent) };
+    if (!window.matchMedia("(hover: none)").matches) {
+      if (root.requestFullscreen) root.requestFullscreen().catch(() => {});
+      else root.webkitRequestFullscreen?.();
+    }
     setTimeout(() => hint.classList.add("is-gone"), 2400);
     wake();
     drawPresent();

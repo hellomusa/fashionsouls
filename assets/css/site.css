@@ -33,7 +33,7 @@
   --shadow-pop: 0 2px 8px rgba(0, 0, 0, 0.5), 0 28px 70px -18px rgba(0, 0, 0, 0.85);
   --tile-glow: rgba(var(--ember), 0.05);
   --glow-text: none; /* no glowing text: keep it plain */
-  --header-bg: rgba(11, 9, 7, 0.86);
+  --header-bg: rgba(11, 9, 7, 0.95);
   --scrim: rgba(5, 4, 3, 0.72);
   --band: rgba(8, 6, 4, 0.92);
 
@@ -112,7 +112,7 @@
   --shadow-pop: 0 2px 6px rgba(60, 40, 20, 0.1), 0 24px 56px -18px rgba(60, 40, 20, 0.36);
   --tile-glow: rgba(255, 252, 244, 0.6);
   --glow-text: none;
-  --header-bg: rgba(237, 230, 217, 0.9);
+  --header-bg: rgba(237, 230, 217, 0.96);
   --scrim: rgba(40, 28, 14, 0.45);
   --band: rgba(31, 25, 18, 0.92);
 
@@ -3301,7 +3301,8 @@ body.is-dragging .outfit-panel {
   }
 
   .toolbar,
-  .colour-menu {
+  .colour-menu,
+  .tune-menu {
     position: static;
   }
 
@@ -3615,32 +3616,30 @@ body.is-presenting {
    Armour sets: four pieces in a 2x2 tile.
    --------------------------------------------------------------------------- */
 
+/* The grid lives on an inner span: Safari will not lay out a grid on a <button>. */
 .set-media {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: 1fr 1fr;
-  gap: 4%;
-  padding: 8%;
+  padding: 0;
+  overflow: hidden;
   cursor: pointer;
 }
 
-.set-media img,
-.set-gap {
-  width: 100%;
-  height: 100%;
-  min-height: 0;
+.set-grid {
+  position: absolute;
+  inset: 14% 8% 7%;
+}
+
+/* Each piece sits in its own quarter. Absolute boxes size the same in every engine. */
+.set-media .set-grid > * {
+  position: absolute;
+  width: 47.5%;
+  height: 47.5%;
   object-fit: contain;
 }
 
-.set-gap {
-  justify-self: center;
-  align-self: center;
-  width: 10px;
-  height: 10px;
-  border: 1px solid var(--line-strong);
-  border-radius: 1px;
-  transform: rotate(45deg);
-}
+.set-grid > :nth-child(1) { top: 0; left: 0; }
+.set-grid > :nth-child(2) { top: 0; right: 0; }
+.set-grid > :nth-child(3) { bottom: 0; left: 0; }
+.set-grid > :nth-child(4) { bottom: 0; right: 0; }
 
 .set-count {
   color: var(--faint);
@@ -3890,5 +3889,39 @@ p.hero-facts {
 
   .outfit-panel > .panel-figure {
     min-height: clamp(200px, 32vh, 240px);
+  }
+}
+
+/* Phones: the styling tools fit on one row so the figure starts higher up. */
+@media (max-width: 640px) {
+  .back-link {
+    margin-bottom: var(--s-2);
+  }
+
+  .stage-toolbar {
+    gap: 4px;
+    padding: var(--s-2);
+  }
+
+  /* Grow to share the row, never squeeze a label; narrower phones wrap. */
+  .stage-toolbar .tool,
+  .stage-toolbar .tool-switch {
+    flex: 1 0 auto;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 6px;
+  }
+
+  /* Icons grow too, so a wrapped second row is two even buttons, not one stray. */
+  .stage-toolbar .tool--icon,
+  .stage-toolbar #toolPresent {
+    flex: 1 0 40px;
+    min-width: 40px;
+    padding: 0;
+  }
+
+  #toolComplete svg,
+  #toolShuffle svg {
+    display: none;
   }
 }
