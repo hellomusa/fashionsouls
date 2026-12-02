@@ -10,7 +10,7 @@ import json
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ASSET_VERSION = "4.0.0"
+ASSET_VERSION = "4.1.0"
 
 BRAND = "Fashion Souls"
 TAGLINE = "Colour-matched armour for Elden Ring, Dark Souls and Bloodborne"
@@ -490,7 +490,7 @@ def build_about():
         <li><strong>Sets</strong> shows every game's armour sets; tap one to wear the whole set (your weapons stay). With a colour chosen, sets are ranked by how well the whole set matches.</li>
         <li>Press <kbd>+</kbd> to try a piece on, or click it for its palette, what pairs with it, and its wiki page.</li>
         <li><strong>Surprise me</strong> builds a whole outfit around one random piece. <strong>Complete the look</strong> fills the gaps in yours. <strong>Shuffle</strong> re-rolls whatever you haven't locked. With <strong>Owned only</strong> on, or the wardrobe's Owned filter, they only use pieces you have.</li>
-        <li>Every piece links to <strong>where to find</strong> it on the game's wiki. Mark the ones you have; <strong>Owned</strong> filters to them, and the outfit page lists what's left to gather.</li>
+        <li>Every piece links to <strong>where to find</strong> it on the game's wiki. Mark the ones you have with the lozenge in a card's corner (in Sets it marks the whole set); <strong>Owned</strong> filters to them, and the outfit page lists what's left to gather.</li>
         <li><kbd>/</kbd> searches, <kbd>S</kbd> shuffles, <kbd>Ctrl</kbd> <kbd>Z</kbd> undoes.</li>
       </ul>
 

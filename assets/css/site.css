@@ -1744,15 +1744,12 @@ body::after {
 }
 
 .card[data-match]::before {
-  content: attr(data-match);
-  position: absolute;
-  top: var(--s-2);
-  left: var(--s-2);
-  z-index: 1;
+  content: attr(data-match) " match";
+  order: 1;
+  margin-top: var(--s-2);
   color: var(--muted);
   font-size: var(--t-xs);
   font-variant-numeric: lining-nums tabular-nums;
-  text-shadow: 0 1px 6px var(--bg);
   pointer-events: none;
 }
 
@@ -1792,19 +1789,6 @@ body::after {
 }
 
 /* Owned pieces carry a small lit lozenge. */
-.card.is-owned .card-media::after {
-  content: "";
-  position: absolute;
-  left: var(--s-3);
-  bottom: var(--s-3);
-  width: 7px;
-  height: 7px;
-  border-radius: 1px;
-  background: rgba(var(--ember), 0.9);
-  box-shadow: none;
-  transform: rotate(45deg);
-}
-
 .card-body {
   flex: 1;
   display: flex;
@@ -3940,4 +3924,71 @@ p.hero-facts {
   margin: 0;
   background-color: transparent;
   background-position: 0 100%;
+}
+
+/* Owned toggle on every card: an unlit lozenge that kindles when owned. */
+.card-media {
+  order: 0;
+}
+
+.card-body {
+  order: 2;
+}
+
+.card-own {
+  position: absolute;
+  top: var(--s-2);
+  left: var(--s-2);
+  display: grid;
+  place-items: center;
+  width: var(--h-sm);
+  height: var(--h-sm);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  opacity: 0;
+  transition: opacity var(--fast);
+}
+
+.card-own::before {
+  content: "";
+  width: 11px;
+  height: 11px;
+  border: 1px solid var(--muted);
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  transform: rotate(45deg);
+  transition: background-color var(--fast), border-color var(--fast);
+}
+
+.card-own:hover::before {
+  border-color: rgba(var(--ember), 0.9);
+}
+
+.card-own[aria-pressed="true"]::before {
+  border-color: rgba(var(--ember), 0.95);
+  background: rgba(var(--ember), 0.95);
+}
+
+/* Visible on hover, always when owned, always on touch screens. */
+.card:hover .card-own,
+.card-own:focus-visible,
+.card-own[aria-pressed="true"] {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .card-own {
+    opacity: 1;
+  }
+}
+
+@media (pointer: coarse) {
+  .card-own {
+    width: 44px;
+    height: 44px;
+    top: var(--s-1);
+    left: var(--s-1);
+  }
 }

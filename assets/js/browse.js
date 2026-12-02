@@ -158,6 +158,7 @@
             : h("span", { class: "set-gap" })
         )
       ),
+      ownButton(`the whole ${set.name} set`, set.list.every((item) => owned.has(item))),
       h(
         "div",
         { class: "card-body" },
@@ -178,6 +179,17 @@
     outfit.replace(next);
     T.toast(`${set.name} set`);
     undoable(() => outfit.undo());
+  }
+
+  /** Mark every piece of a set as owned, or unmark them all if they all are. */
+  function toggleSetOwned(key) {
+    const set = T.armourSets(state.items).find((entry) => entry.key === key);
+    if (!set) return;
+    const all = set.list.every((item) => owned.has(item));
+    set.list.forEach((item) => {
+      if (owned.has(item) === all) owned.toggle(item);
+    });
+    T.toast(all ? `${set.name} set unmarked` : `${set.name} set owned`);
   }
 
   function renderSets() {
@@ -302,12 +314,29 @@
         { class: "card-add", type: "button", "aria-label": `Add ${item.name} to outfit`, title: "Add to outfit" },
         icon("plus", 16),
         icon("check", 16)
-      )
+      ),
+      ownButton(`${item.name}`, owned.has(item))
     );
     state.cards.set(item.id, card);
     if (outfit.has(item)) card.classList.add("is-equipped");
     if (owned.has(item)) card.classList.add("is-owned");
     return card;
+  }
+
+  /** Lozenge toggle in the corner of a card: owned (lit) or not (unlit). */
+  function ownButton(label, isOwned) {
+    return h("button", {
+      class: "card-own",
+      type: "button",
+      "aria-pressed": String(isOwned),
+      "aria-label": `I have ${label}`,
+      title: isOwned ? "Owned (click to unmark)" : "Mark as owned",
+    });
+  }
+
+  function syncOwnButton(button, isOwned) {
+    button.setAttribute("aria-pressed", String(isOwned));
+    button.title = isOwned ? "Owned (click to unmark)" : "Mark as owned";
   }
 
   function itemFromEvent(event) {
@@ -330,8 +359,17 @@
 
   el.grid.addEventListener("click", (event) => {
     const setNode = event.target.closest(".set-card");
+    if (setNode && event.target.closest(".card-own")) {
+      toggleSetOwned(setNode.dataset.set);
+      return;
+    }
     if (setNode) {
       wearSet(setNode.dataset.set);
+      return;
+    }
+    if (event.target.closest(".card-own")) {
+      const own = itemFromEvent(event);
+      if (own) owned.toggle(own);
       return;
     }
     const swatch = event.target.closest(".swatch");
@@ -373,7 +411,12 @@
   }
 
   function syncOwned() {
-    state.cards.forEach((card, id) => card.classList.toggle("is-owned", owned.has(state.items[id])));
+    state.cards.forEach((card, id) => {
+      const isOwned = owned.has(state.items[id]);
+      card.classList.toggle("is-owned", isOwned);
+      const button = card.querySelector(".card-own");
+      if (button) syncOwnButton(button, isOwned);
+    });
     const chip = el.chips.querySelector("[data-owned]");
     if (chip) chip.querySelector(".chip-count").textContent = owned.count();
   }
@@ -1018,7 +1061,7 @@
       });
       owned.subscribe(() => {
         syncOwned();
-        if (state.ownedOnly) render();
+        if (state.ownedOnly || state.sets) render();
       });
       main.classList.add("is-ready");
     })
