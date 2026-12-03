@@ -1,0 +1,27 @@
+name: web
+
+# Type-checks, tests and builds the React rewrite in web/. Doesn't deploy yet:
+# the live site is still the vanilla one at the repo root.
+on:
+  push:
+    paths: ["web/**", "pages/**", "assets/js/core.js", ".github/workflows/web.yml"]
+  pull_request:
+    paths: ["web/**", "pages/**", "assets/js/core.js", ".github/workflows/web.yml"]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
