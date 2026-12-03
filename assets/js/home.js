@@ -83,7 +83,7 @@
     $("showcaseGame").textContent = T.getGame(look.game).title;
     $("showcaseName").textContent = look.name;
     $("showcaseCount").textContent = `${index + 1} / ${LOOKS.length}`;
-    $("showcaseTry").href = `${look.game}-outfit.html`;
+    $("showcaseTry").href = `${look.game}.html`;
     slide((index + 1) % LOOKS.length);
   }
 
@@ -108,7 +108,7 @@
       const { outfit } = await resolve(look);
       T.store.set(`${look.game}:outfit`, outfit);
       T.store.set(`${look.game}:outfit-name`, look.name);
-      location.href = `${look.game}-outfit.html`;
+      location.href = `${look.game}.html`;
     });
     const figure = $("showcase");
     figure.addEventListener("pointerenter", () => clearInterval(timer));
@@ -132,7 +132,7 @@
       const byKey = new Map(items.map((item) => [`${item.name}|${item.image}`, item]));
       T.store.set(`${game.key}:outfit`, T.Stylist.shuffle(items, {}, byKey));
       T.store.set(`${game.key}:outfit-name`, "");
-      location.href = `${game.key}-outfit.html`;
+      location.href = `${game.key}.html`;
     } catch (error) {
       console.error(error);
       surprise.disabled = false;

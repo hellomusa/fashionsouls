@@ -1,10 +1,12 @@
-/* Fashion Souls — outfit studio: edit slots, presets, PNG export. */
+/* Fashion Souls — dressing room stage: the figure, body parts, styling tools,
+   saved looks, share and export. The wardrobe grid beside it is browse.js;
+   the two share one outfit store and talk through "room:" events. */
 (function () {
   "use strict";
 
   const T = window.FashionSouls;
   const { h, icon } = T;
-  const main = document.querySelector("main.studio");
+  const main = document.querySelector("main.room");
   if (!main) return;
 
   const gameKey = main.dataset.game;
@@ -15,17 +17,20 @@
 
   const el = {
     stage: document.getElementById("stage"),
+    rail: document.getElementById("slotRail"),
     complete: document.getElementById("toolComplete"),
-    present: document.getElementById("toolPresent"),
+    present: [...document.querySelectorAll("[data-present]")],
     share: document.getElementById("shareLook"),
-    ownedOnly: document.getElementById("ownedOnly"),
+    ownedOnly: [...document.querySelectorAll("[data-owned-only]")],
     shuffle: document.getElementById("toolShuffle"),
     undo: document.getElementById("toolUndo"),
+    more: document.getElementById("toolMore"),
+    details: document.getElementById("roomDetails"),
+    detailsClose: document.getElementById("detailsClose"),
+    backdrop: document.getElementById("sheetBackdrop"),
+    clearAll: document.getElementById("clearAll"),
     tip: document.getElementById("stageTip"),
     empty: document.getElementById("stageEmpty"),
-    pieces: document.getElementById("pieceList"),
-    pieceCount: document.getElementById("pieceCount"),
-    ownedCount: document.getElementById("ownedCount"),
     loadPanel: document.getElementById("loadPanel"),
     loadTotal: document.getElementById("loadTotal"),
     maxLoad: document.getElementById("maxLoad"),
@@ -37,22 +42,46 @@
     exportMenu: document.getElementById("exportMenu"),
     list: document.getElementById("presetList"),
     presetCount: document.getElementById("presetCount"),
-    picker: document.getElementById("pickerDialog"),
   };
 
-  const state = { items: [], byKey: new Map(), stats: null };
+  const state = { items: [], byKey: new Map(), stats: null, target: null, preview: null };
   const statOf = (entry) => (state.stats && entry ? state.stats.stats[entry.name] : null);
   const keyOf = (entry) => `${entry.name}|${entry.image}`;
-  const fullItem = (entry) => (entry ? state.byKey.get(keyOf(entry)) || null : null);
   const slotLabel = (slot) => slot.label;
+  const emit = (type, detail) => document.dispatchEvent(new CustomEvent(type, { detail }));
 
-  /* ---------------- Figure + pieces ---------------- */
+  /* ---------------- Figure ----------------
+     The figure shows the outfit, or the outfit with a hovered piece tried on. */
+
+  const viewListeners = new Set();
+  const view = {
+    get() {
+      const current = outfit.get();
+      const p = state.preview;
+      if (!p) return current;
+      return { ...current, [p.slot]: { name: p.item.name, image: p.item.image, type: p.item.type } };
+    },
+    subscribe(fn) {
+      viewListeners.add(fn);
+      return () => viewListeners.delete(fn);
+    },
+  };
+  const refreshView = () => viewListeners.forEach((fn) => fn(view.get()));
+  outfit.subscribe(refreshView);
+
+  document.addEventListener("room:preview", (event) => {
+    const next = event.detail && event.detail.item ? event.detail : null;
+    if (!next && !state.preview) return;
+    if (next && state.preview && keyOf(next.item) === keyOf(state.preview.item) && next.slot === state.preview.slot) return;
+    state.preview = next;
+    refreshView();
+  });
 
   const figure = T.Figure.mount(el.stage, {
     gameKey,
-    outfit,
+    outfit: view,
     onSelect: (slotId) => {
-      if (slotId) openPicker(slotId);
+      if (slotId) pickSlot(slotId);
     },
     onHover: (layer, event) => {
       if (!layer) {
@@ -61,86 +90,96 @@
       }
       const rect = el.stage.getBoundingClientRect();
       const slot = T.SLOTS.find((entry) => entry.id === layer.slot);
-      el.tip.textContent = layer.empty ? `Choose ${slot.label.toLowerCase()}` : layer.name;
+      el.tip.textContent = layer.empty ? slot.label : layer.name;
       el.tip.style.transform = `translate(${event.clientX - rect.left + 14}px, ${event.clientY - rect.top + 16}px)`;
       el.tip.hidden = false;
     },
   });
 
-  function renderPieces() {
+  /* ---------------- Body parts ----------------
+     Choosing a part shows its pieces in the wardrobe; choosing it again opens what's worn there. */
+
+  function pickSlot(slotId) {
+    const entry = outfit.get()[slotId];
+    if (state.target === slotId && entry) {
+      emit("room:details", { slot: slotId });
+      return;
+    }
+    emit("room:slot", { slot: slotId });
+  }
+
+  document.addEventListener("room:target", (event) => {
+    state.target = event.detail ? event.detail.slot : null;
+    renderRail();
+  });
+
+  function renderRail() {
     const current = outfit.get();
-    el.pieceCount.textContent = `${outfit.count()} of ${T.SLOTS.length}`;
-    const worn = T.SLOTS.filter((slot) => current[slot.id]).map((slot) => fullItem(current[slot.id]) || current[slot.id]);
-    const have = worn.filter((item) => owned.has(item)).length;
-    el.ownedCount.textContent = worn.length ? `${have} owned` : "";
-    el.pieces.replaceChildren(
+    el.rail.replaceChildren(
       ...T.SLOTS.map((slot) => {
         const entry = current[slot.id];
-        const item = fullItem(entry);
+        const locked = entry && outfit.isLocked(slot.id);
         return h(
           "li",
-          { class: `slot${entry ? " is-filled" : ""}`, dataset: { slot: slot.id } },
+          { class: `rail-slot${entry ? " is-filled" : ""}${state.target === slot.id ? " is-target" : ""}`, dataset: { slot: slot.id } },
           h(
             "button",
-            { class: "slot-main", type: "button", title: entry ? `Change ${slotLabel(slot).toLowerCase()}` : `Choose ${slotLabel(slot).toLowerCase()}` },
-            h("span", { class: "slot-thumb" }, entry ? h("img", { src: T.iconUrl(gameKey, entry), alt: "", draggable: "false" }) : h("span", { class: "slot-empty-mark" })),
-            h(
-              "span",
-              { class: "slot-text" },
-              h("span", { class: "slot-label" }, slotLabel(slot)),
-              h("span", { class: "slot-item" }, entry ? entry.name : "Empty")
-            )
-          ),
-          entry ? slotExtra(item || entry) : null,
-          entry
-            ? h(
-                "span",
-                { class: "slot-actions" },
-                h("button", {
-                  class: `slot-lock${outfit.isLocked(slot.id) ? " is-locked" : ""}`,
-                  type: "button",
-                  "aria-pressed": String(outfit.isLocked(slot.id)),
-                  "aria-label": outfit.isLocked(slot.id) ? `Unlock ${slot.label.toLowerCase()}` : `Lock ${slot.label.toLowerCase()} when shuffling`,
-                  title: outfit.isLocked(slot.id) ? "Locked: kept when shuffling" : "Lock: keep this piece when shuffling",
-                }, icon(outfit.isLocked(slot.id) ? "lock" : "unlock", 15)),
-                h("button", { class: "slot-remove", type: "button", "aria-label": `Remove ${entry.name}`, title: "Remove" }, icon("close", 14))
-              )
-            : null
+            {
+              class: "rail-button",
+              type: "button",
+              "aria-pressed": String(state.target === slot.id),
+              "aria-label": entry ? `${slotLabel(slot)}: ${entry.name}` : `${slotLabel(slot)}: empty`,
+              title: entry ? `${slotLabel(slot)}: ${entry.name}` : slotLabel(slot),
+            },
+            entry ? h("img", { src: T.iconUrl(gameKey, entry), alt: "", draggable: "false" }) : h("span", { class: "rail-empty" }, slot.id === "main" ? "Main" : slot.id === "off" ? "Off" : slotLabel(slot)),
+            locked ? h("span", { class: "rail-lock", "aria-hidden": "true" }, icon("lock", 11)) : null
+          )
         );
       })
     );
+  }
 
-    el.exportMenu.classList.toggle("is-disabled", outfit.count() === 0);
-    el.share.disabled = outfit.count() === 0;
-    el.empty.hidden = outfit.count() > 0;
-    const suggestion = T.suggestName(current, state.byKey, gameKey);
-    el.name.placeholder = suggestion || "Untitled outfit";
-    syncNameHint();
-    el.undo.disabled = !outfit.canUndo();
+  el.rail.addEventListener("click", (event) => {
+    const node = event.target.closest(".rail-slot");
+    if (node) pickSlot(node.dataset.slot);
+  });
+  el.rail.addEventListener("pointerover", (event) => {
+    const node = event.target.closest(".rail-slot.is-filled");
+    figure.setHighlight(node ? node.dataset.slot : null);
+  });
+  el.rail.addEventListener("pointerleave", () => figure.setHighlight(null));
+
+  function renderState() {
+    const current = outfit.get();
     const count = outfit.count();
+    renderRail();
+    el.exportMenu.classList.toggle("is-disabled", count === 0);
+    el.share.disabled = count === 0;
+    el.clearAll.disabled = count === 0;
+    el.empty.hidden = count > 0;
+    el.name.placeholder = T.suggestName(current, state.byKey, gameKey) || "Untitled outfit";
+    el.undo.disabled = !outfit.canUndo();
     el.complete.disabled = count === 0 || count === T.SLOTS.length;
     el.shuffle.querySelector("span").textContent = count ? "Shuffle" : "Surprise me";
   }
 
-  /** Second line of a filled row: owned toggle and where to find it. */
-  function slotExtra(item) {
-    const isOwned = owned.has(item);
-    return h(
-      "span",
-      { class: "slot-extra" },
-      h(
-        "label",
-        { class: "own-toggle own-toggle--sm" },
-        h("input", { type: "checkbox", checked: isOwned, "aria-label": `I have ${item.name}`, onchange: () => owned.toggle(item) }),
-        h("span", { class: "own-box", "aria-hidden": "true" }),
-        h("span", null, "Owned")
-      ),
-      item.link
-        ? h("a", { class: "slot-link", href: item.link, target: "_blank", rel: "noopener noreferrer", title: `Where to find it, on ${T.wikiName(item.link)}` }, "Where to find", icon("external", 12))
-        : null,
-      state.stats ? h("span", { class: "slot-weight", title: "Weight" }, statOf(item) ? T.formatWeight(statOf(item).w) : "–") : null
-    );
+  /* ---------------- Phones: the details fold into a sheet ---------------- */
+
+  function setSheet(open) {
+    document.body.classList.toggle("sheet-open", open);
+    el.more.setAttribute("aria-expanded", String(open));
   }
+  el.more.addEventListener("click", () => setSheet(!document.body.classList.contains("sheet-open")));
+  el.detailsClose.addEventListener("click", () => setSheet(false));
+  el.backdrop.addEventListener("click", () => setSheet(false));
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && document.body.classList.contains("sheet-open")) setSheet(false);
+  });
+
+  el.clearAll.addEventListener("click", () => {
+    outfit.clear();
+    withUndo("Unequipped");
+  });
 
   /* ---------------- Weight and equip load ---------------- */
 
@@ -198,30 +237,6 @@
   el.maxLoad.addEventListener("input", onLoadInput);
   el.maxLoad.addEventListener("change", onLoadInput);
 
-  owned.subscribe(renderPieces);
-
-  el.pieces.addEventListener("click", (event) => {
-    const node = event.target.closest(".slot");
-    if (!node) return;
-    if (event.target.closest(".slot-remove")) {
-      outfit.remove(node.dataset.slot);
-      return;
-    }
-    if (event.target.closest(".slot-lock")) {
-      const locked = outfit.toggleLock(node.dataset.slot);
-      T.toast(locked ? "Locked" : "Unlocked");
-      return;
-    }
-    if (event.target.closest(".slot-main")) openPicker(node.dataset.slot);
-  });
-
-  // Highlight the matching part of the figure while hovering a row.
-  el.pieces.addEventListener("pointerover", (event) => {
-    const node = event.target.closest(".slot.is-filled");
-    figure.setHighlight(node ? node.dataset.slot : null);
-  });
-  el.pieces.addEventListener("pointerleave", () => figure.setHighlight(null));
-
   /* ---------------- Styling tools ---------------- */
 
   function withUndo(message) {
@@ -237,14 +252,18 @@
 
   /* Owned only: the stylist picks from pieces you've marked as owned. */
   const ownedPrefKey = `${gameKey}:stylist-owned`;
-  el.ownedOnly.checked = Boolean(T.store.get(ownedPrefKey, false));
-  el.ownedOnly.addEventListener("change", () => {
-    T.store.set(ownedPrefKey, el.ownedOnly.checked);
-    if (el.ownedOnly.checked && !owned.count()) T.toast("Mark pieces as owned first");
+  const ownedOnly = () => Boolean(T.store.get(ownedPrefKey, false));
+  el.ownedOnly.forEach((box) => {
+    box.checked = ownedOnly();
+    box.addEventListener("change", () => {
+      T.store.set(ownedPrefKey, box.checked);
+      el.ownedOnly.forEach((other) => (other.checked = box.checked));
+      if (box.checked && !owned.count()) T.toast("Mark pieces as owned first");
+    });
   });
 
   function stylistPool() {
-    return el.ownedOnly.checked ? state.items.filter((item) => owned.has(item)) : state.items;
+    return ownedOnly() ? state.items.filter((item) => owned.has(item)) : state.items;
   }
 
   el.complete.addEventListener("click", () => {
@@ -320,7 +339,6 @@
     else if (document.webkitFullscreenElement) document.webkitExitFullscreen?.();
     document.body.classList.remove("is-presenting");
     present = null;
-    el.present.focus();
   }
 
   function openPresent() {
@@ -393,14 +411,19 @@
     close.focus({ preventScroll: true });
   }
 
-  el.present.addEventListener("click", openPresent);
+  el.present.forEach((button) => button.addEventListener("click", () => {
+    setSheet(false);
+    openPresent();
+  }));
   el.undo.addEventListener("click", () => outfit.undo());
 
   document.addEventListener("keydown", (event) => {
-    const typing = ["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName) || el.picker.open;
+    const typing = ["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName) || Boolean(document.querySelector("dialog[open]"));
     if (typing) return;
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "z") {
       if (outfit.undo()) event.preventDefault();
+    } else if (event.altKey) {
+      return;
     } else if (!present && !event.metaKey && !event.ctrlKey && event.key.toLowerCase() === "p") {
       event.preventDefault();
       openPresent();
@@ -408,157 +431,6 @@
       event.preventDefault();
       shuffle();
     }
-  });
-
-  /* ---------------- Picker ---------------- */
-
-  /** Colours to match a slot against: the rest of the outfit, else the piece itself. */
-  function referenceColours(slotId) {
-    const current = outfit.get();
-    const others = Object.entries(current)
-      .filter(([id]) => id !== slotId)
-      .map(([, entry]) => fullItem(entry))
-      .filter(Boolean)
-      .map((item) => item.primaryColor);
-    if (others.length) return others;
-    const own = fullItem(current[slotId]);
-    return own ? [own.primaryColor] : [];
-  }
-
-  function openPicker(slotId) {
-    const slot = T.SLOTS.find((entry) => entry.id === slotId);
-    const entry = outfit.get()[slotId];
-    const references = referenceColours(slotId);
-    const reference = references[0] || null;
-    const pool = state.items.filter((item) => slot.accepts.includes(item.type));
-    let mode = reference ? "colour" : "all";
-    let query = "";
-
-    const search = h("input", {
-      class: "field",
-      type: "search",
-      placeholder: `Search ${pool.length} pieces`,
-      "aria-label": "Search items",
-      autocomplete: "off",
-    });
-    const results = h("div", { class: "picker-grid" });
-    const tabs = h(
-      "div",
-      { class: "segmented", role: "tablist" },
-      reference
-        ? h("button", { type: "button", role: "tab", dataset: { mode: "colour" } },
-            h("span", { class: "tab-dots" }, references.slice(0, 4).map((hex) => h("span", { class: "colour-dot", style: { "--c": hex } }))),
-            references.length > 1 || outfit.get()[slotId] === undefined ? "Matches outfit" : "Closest colour")
-        : null,
-      h("button", { type: "button", role: "tab", dataset: { mode: "all" } }, "A–Z")
-    );
-
-    function list() {
-      const q = query.trim().toLowerCase();
-      let items = pool.filter((item) => !q || item.name.toLowerCase().includes(q));
-      if (mode === "colour" && reference) {
-        const labs = references.map((hex) => T.hexToLab(hex));
-        items = items
-          .map((item) => ({ item, distance: Math.min(...labs.map((lab) => T.itemDistance(lab, item, 0.35))) }))
-          .sort((a, b) => a.distance - b.distance)
-          .map((e) => e.item);
-      } else {
-        items = [...items].sort((a, b) => a.name.localeCompare(b.name));
-      }
-      return items;
-    }
-
-    // Paint the first rows at once and the rest a frame later, so the
-    // picker opens instantly even for a few hundred weapons.
-    let drawToken = 0;
-    function draw() {
-      tabs.querySelectorAll("[data-mode]").forEach((tab) => tab.setAttribute("aria-selected", String(tab.dataset.mode === mode)));
-      const items = list();
-      const token = ++drawToken;
-      const FIRST = 40;
-      if (items.length > FIRST) {
-        requestAnimationFrame(() =>
-          setTimeout(() => {
-            if (token !== drawToken || !el.picker.open) return;
-            results.append(...items.slice(FIRST).map(pickButton));
-          }, 0)
-        );
-      }
-      results.replaceChildren(
-        ...(items.length
-          ? items.slice(0, FIRST).map(pickButton)
-          : [h("p", { class: "muted picker-empty" }, "No items match that search.")])
-      );
-    }
-
-    function pickButton(item) {
-      return h(
-        "button",
-        {
-          class: `pick${entry && keyOf(entry) === keyOf(item) ? " is-current" : ""}`,
-          type: "button",
-          dataset: { id: item.id },
-          title: item.name,
-        },
-        h("img", { src: T.iconUrl(gameKey, item), alt: "", loading: "lazy", decoding: "async" }),
-        h("span", { class: "pick-name" }, item.name)
-      );
-    }
-
-    tabs.addEventListener("click", (event) => {
-      const tab = event.target.closest("[data-mode]");
-      if (!tab) return;
-      mode = tab.dataset.mode;
-      draw();
-      results.scrollTop = 0;
-    });
-    search.addEventListener("input", () => {
-      query = search.value;
-      draw();
-    });
-    results.addEventListener("click", (event) => {
-      const pick = event.target.closest(".pick");
-      if (!pick) return;
-      outfit.equip(state.items[Number(pick.dataset.id)], slotId);
-      el.picker.close();
-    });
-
-    el.picker.replaceChildren(
-      h(
-        "div",
-        { class: "picker-inner" },
-        h(
-          "div",
-          { class: "picker-head" },
-          h("div", null, h("p", { class: "eyebrow" }, entry ? "Replace" : "Choose"), h("h2", { id: "pickerTitle", class: "picker-title" }, slotLabel(slot))),
-          h("button", { class: "icon-btn", type: "button", "aria-label": "Close", onclick: () => el.picker.close() }, icon("close"))
-        ),
-        h("div", { class: "picker-controls" }, search, tabs),
-        results,
-        entry
-          ? h(
-              "div",
-              { class: "picker-foot" },
-              h("span", { class: "muted" }, "Current: ", h("strong", null, entry.name)),
-              h("button", {
-                class: "btn btn--text btn--danger",
-                type: "button",
-                onclick: () => {
-                  outfit.remove(slotId);
-                  el.picker.close();
-                },
-              }, "Remove")
-            )
-          : null
-      )
-    );
-    draw();
-    el.picker.showModal();
-    if (!window.matchMedia("(hover: none)").matches) search.focus();
-  }
-
-  el.picker.addEventListener("click", (event) => {
-    if (event.target === el.picker) el.picker.close();
   });
 
   /* ---------------- Name ---------------- */
@@ -912,16 +784,16 @@
           T.toast("Couldn't read that look");
         }
       }
-      renderPieces();
+      renderState();
       renderPresets();
       outfit.subscribe(() => {
-        renderPieces();
+        renderState();
         renderPresets();
         renderLoad();
       });
       T.loadStats(gameKey).then((stats) => {
         state.stats = stats;
-        renderPieces();
+        renderState();
         renderLoad();
       });
     })

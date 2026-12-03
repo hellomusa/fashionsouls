@@ -1,6 +1,6 @@
 # Outfit figure: how it works and how we got here
 
-This is the running log for the outfit figure. It covers the dressed character on the outfit page, in the wardrobe preview, in the home-page showcase and in exported images. It records every rule, why the rule exists, the numbers behind it, and what was tried and dropped. Update it whenever the figure changes.
+This is the running log for the outfit figure. It covers the dressed character in the dressing room, in Present mode, in the home-page showcase and in exported images. It records every rule, why the rule exists, the numbers behind it, and what was tried and dropped. Update it whenever the figure changes.
 
 Code: `assets/js/figure.js` (layout and painting), `assets/js/core.js` (data, colour maths, stylist).
 Checks: `tools/qa/` (see [Quality checks](#quality-checks)).
@@ -189,7 +189,7 @@ Mirroring can't fix that, because it flips the fingers too. Instead, for games f
 - Contact shadows: an ellipse under the feet and one under each held item.
 - Each piece gets a drop shadow offset down and to the right, so overlapping pieces shade the ones behind them (the chest shades the legs, gauntlets shade the sleeves).
 - The mannequin is a faint dress-form silhouette drawn wherever a slot is empty, and under worn hats, crowns, bracelets and short legs.
-- In the outfit page and the wardrobe, newly added pieces fade in over 260 ms, and hovering a piece dims the rest.
+- In the dressing room, newly added pieces fade in over 260 ms, and hovering a piece dims the rest. Resting the pointer on a card shows that piece on the figure (a preview layer over the outfit store) until the pointer leaves.
 - Export: a 1080×1350 card (drawn at 2×) with the figure framed tightly to its content, the piece list with colour bars, the palette and a brand footer.
 
 ---

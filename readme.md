@@ -24,9 +24,10 @@ It's a static site: plain HTML, CSS and JavaScript with no build step needed to 
 assets/css/site.css      all styles (light + dark themes)
 assets/js/theme.js       sets the theme before first paint
 assets/js/core.js        config, colour maths, data loading, outfit storage, DOM helpers
-assets/js/browse.js      wardrobe page (<game>.html)
+assets/js/browse.js      dressing room: the wardrobe grid, filters, colour search, item details (<game>.html)
 assets/js/figure.js      composes item icons into a dressed figure (both pages)
-assets/js/studio.js      outfit page (<game>-outfit.html)
+assets/js/studio.js      dressing room: the figure, body parts, tools, saved looks, share, export, present
+                         (<game>-outfit.html only forwards old links to <game>.html)
 assets/js/home.js        home page cover animation
 tools/build_pages.py     generates every .html page from shared templates
 ```

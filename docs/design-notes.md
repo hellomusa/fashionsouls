@@ -64,7 +64,7 @@ Line heights: `--lh-tight` 1.04 (display), `--lh-heading` 1.2, `--lh-ui` 1.3 (na
 - **Spacing** is a 4-point base on an 8-point rhythm: `--s-1` 4 to `--s-10` 128. Use the tokens; raw pixels are only allowed for hairline offsets (1–3 px).
 - **Grid:** pages sit in a 1200 px container (1440 wide, 720 narrow) with a fluid gutter of 20–48 px. The home hero is a 12-column grid: copy over columns 1–5, showcase over 7–12.
 - **Sections** share one header pattern: small-caps eyebrow, a `--t-xl` title, an optional aside on the right, then a fading hairline. Sections are separated by `--s-10`.
-- **Controls** come in three heights only: `--h-sm` 32 (tools, segmented, small icon buttons), `--h-md` 40 (buttons, fields, tabs), `--h-lg` 48 (hero actions, mobile outfit bar). Everything in a toolbar shares one height.
+- **Controls** come in three heights only: `--h-sm` 32 (tools, segmented, small icon buttons), `--h-md` 40 (buttons, fields, tabs), `--h-lg` 48 (hero actions). Everything in a toolbar shares one height.
 - **Radii:** `--r-sm` 2 px for controls, `--r-md` 4 px for panels, cards and dialogs. Lozenges use 1 px.
 
 ### Audit
@@ -77,18 +77,20 @@ The site is **Fashion Souls**: the community's own name for dressing up in these
 
 ## Interface conventions
 
-Rules the wardrobe and outfit pages follow; apply them everywhere.
+Rules the dressing room follows; apply them everywhere.
 
 - **One word per thing.** Armour and weapons are *pieces*, never "items". Slots are Head, Chest, Hands, Legs, Main hand, Off hand.
-- **Never show the same list twice.** The outfit page has one Equipment list; each filled row carries its own "Owned" toggle and "Where to find" link.
-- **The primary action is always on screen.** The wardrobe's outfit panel is sized to fit the viewport with "Open outfit" visible; it has one route to the outfit page, not two.
-- **Tool pages get tool-sized titles.** The wardrobe title is `--t-xl` with its count on the same baseline; content starts within the first third of the screen.
+- **One page to dress.** Each game has one page, the dressing room: the figure and the wardrobe side by side, never a second page to go back and forth to. The old `<game>-outfit.html` files only forward links (share links included) to `<game>.html`.
+- **Never show the same list twice.** The worn pieces are the body-part rail beside the figure and nothing else; owned, where to find and "Keep when shuffling" live in a piece's details.
+- **Tapping a piece wears it.** The card image is the try-on button; tapping a worn piece takes it off. Details are the quiet ⋯ in the corner. On a computer, resting the pointer on a card tries it on the figure first, without committing.
+- **A body part is a filter.** Choosing a part on the rail or the figure opens its tab; with one part open, ←/→ flip through its pieces and *Goes with outfit* ranks them against the rest of the look. Choosing a worn part again opens its details.
+- **The figure is always in view.** On desktop the stage is a sticky column (name and Save · Share · Export above the figure, weight and saved looks below). On phones it pins under the header at about a third of the screen with the rail on its right, and the grid scrolls beneath; the rest folds into the *Outfit* sheet.
+- **Tool pages get tool-sized titles.** The game title is `--t-xl` with its count on the same baseline; content starts within the first third of the screen.
 - **Teach once, in one line.** First-visit tips are a single dismissible sentence, not a boxed panel.
 - **No boxes inside boxes.** Cards are the image tile with the name and palette below. Empty states inside panels are plain text.
 - **State is shown by light, not fill.** Equipped pieces get an ember outline and a lit check; owned pieces get a lit lozenge. Never a solid coloured block.
 - **Labels state what is, not what isn't.** "Owned" with an unlit lozenge, not "Not owned".
-- **Colour is a tool, not decoration.** Colour matching is one way to search, not the point of the site: no colour strips under cards, sets or outfits, on the outfit page, in Present mode or on exported images. A piece's colours appear only in its details window, where they act as "Match this colour".
-- **The preview is the panel's centrepiece.** On desktop the wardrobe's outfit panel runs the height of the window, slots sit in a two-column grid (the slot name stands in for "Empty"), and the figure takes the rest: about 440px tall at 1440×900, 620px at 1920×1080.
+- **Colour is a tool, not decoration.** Colour matching is one way to search, not the point of the site: no colour strips under cards, sets or outfits, in the dressing room, in Present mode or on exported images. A piece's colours appear only in its details window, where they act as "Match this colour".
 - **Icons get labels** unless they're universal (close, undo, theme). Mobile keeps the short labels "Complete" and "Shuffle".
 - **Suggestions look like content.** The suggested outfit name renders in `--muted`, not the faint placeholder grey, so it doesn't read as disabled.
 
@@ -97,8 +99,8 @@ Rules the wardrobe and outfit pages follow; apply them everywhere.
 - **Touch targets** are at least 44px on touch screens (`pointer: coarse`); links and colour bars grow their tap area, not their look.
 - **9:16 safe zones** for anything meant to be recorded or posted: keep names, figures and palettes clear of the top ~12% (app tabs), the right ~13% (like/comment buttons) and the bottom ~25% (caption, music). The Story export and Present mode both follow this.
 - **Nothing on screen during recording that isn't the look.** Present mode suppresses notifications, fades its hint after two seconds and hides the close button unless the pointer moves.
-- **Every width from 320px up.** No page may scroll sideways at 320, 375, 414, 768, 900, 1024, 1280, 1440 or 1920px, with every popover open. Under 380px the header tightens, the gutter drops to 16px and the outfit bar drops its count. Popovers flip to the other side of their button if they would leave the screen.
-- **Big lists paint in chunks.** The wardrobe draws the first 48 cards at once and the rest over the next frames, so filtering never waits on a thousand cards (Elden Ring on a 4× slowed phone: first cards 3.4s → 1.8s).
+- **Every width from 320px up.** No page may scroll sideways at 320, 375, 414, 768, 900, 1024, 1280, 1440 or 1920px, with every popover open. Under 380px the header tightens, the gutter drops to 16px. Popovers flip to the other side of their button if they would leave the screen.
+- **Big lists paint in chunks.** The grid draws the first 48 cards at once and the rest over the next frames, so filtering never waits on a thousand cards (Elden Ring on a 4× slowed phone: first cards 3.4s → 1.8s).
 - **Share where people already share:** images go to the system share sheet on phones; links get a 1200×630 preview image.
 
 ## Motifs
@@ -116,7 +118,7 @@ Rules the wardrobe and outfit pages follow; apply them everywhere.
 |---|---|---|
 | Firelight | every page (`body::before`) | radial ember glow from below the viewport plus a vignette; opacity steps irregularly between 0.86 and 1 over 9 s |
 | Grain | every page (`body::after`) | SVG fractal noise at 6% opacity, overlay blend |
-| Floor light | figure (outfit page, showcase, export) | low ember ellipse under the feet, behind the pieces |
+| Floor light | figure (dressing room, showcase, export) | low ember ellipse under the feet, behind the pieces |
 | Embers | home showcase, 404 | `assets/js/embers.js`: 14–18 sparks, additive blending, drawn *behind* the figure; paused off-screen or in a hidden tab; off for reduced motion and in the light theme |
 | Covers | home | desaturated and dimmed until hovered ("banked"), then they warm up |
 | Page load | every page | 400 ms opacity fade on `main` (opacity only: a transform would break the fixed mobile sheet) |
@@ -155,7 +157,7 @@ Guidelines:
 ## Easy to use
 
 - **One way in.** The landing page is a headline, an example outfit and the six covers. No second game chooser, no colour demo, no how-it-works: the covers peek above the fold on a laptop and come straight after the headline on a phone.
-- **Every control is visible.** The + on each card, the lock and remove buttons on outfit pieces, and the saved-look actions are always shown, not only on hover. Only the per-card *owned* diamond stays on hover on desktop; the item dialog has the same toggle.
+- **Every control is visible.** The ⋯ on each card, the body-part rail and the saved-look actions are always shown, not only on hover. Only the per-card *owned* diamond stays on hover on desktop; the item dialog has the same toggle.
 - **Tabs are tabs.** A category tab shows that category only; tapping the open tab goes back to All. When the row runs off the edge it fades on that side, so it's clear there's more.
 - **Nothing covers the figure.** The outfit tools sit in their own row above the stage, and notifications are a small bar at the bottom of the screen.
 - **Advanced settings fold away.** Colour-matching sliders live in a closed *Matching settings* section inside the Colour menu; the *View* menu only sizes cards.
@@ -171,7 +173,7 @@ Measured with the CPU slowed 4× (a mid-range phone), no tap should block the pa
 
 ## Checking changes
 
-Screenshot both themes, desktop and mobile, on all four page types (home, wardrobe, outfit, about) plus the 404 and an exported card. Full-page screenshots paint the fixed firelight only over the first screenful; that band is an artifact, not a bug. Ask of each change: is the armour easier to see? Is there less on the screen than before?
+Screenshot both themes, desktop and mobile, on all four page types (home, dressing room, about) plus the 404 and an exported card. Full-page screenshots paint the fixed firelight only over the first screenful; that band is an artifact, not a bug. Ask of each change: is the armour easier to see? Is there less on the screen than before?
 
 ### Safari
 

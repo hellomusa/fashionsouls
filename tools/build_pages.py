@@ -10,7 +10,7 @@ import json
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ASSET_VERSION = "4.12.1"
+ASSET_VERSION = "5.0.0"
 
 BRAND = "Fashion Souls"
 TAGLINE = "Colour-matched armour for Elden Ring, Dark Souls and Bloodborne"
@@ -277,126 +277,71 @@ TUNE_POPOVER = """
 
 
 def build_browse(g):
+    """The dressing room: the figure and the wardrobe on one page."""
     count = item_count(g["key"])
+
+    def svg(d):
+        return ('<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" '
+                f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{d}</svg>')
+
+    icon_shuffle = svg('<rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.1" fill="currentColor"/><circle cx="15" cy="15" r="1.1" fill="currentColor"/><circle cx="15" cy="9" r="1.1" fill="currentColor"/><circle cx="9" cy="15" r="1.1" fill="currentColor"/>')
+    icon_complete = svg('<path d="M12 3.5l1.6 4.4 4.4 1.6-4.4 1.6L12 15.5l-1.6-4.4L6 9.5l4.4-1.6z"/><path d="M18.5 15l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>')
+    icon_present = svg('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>')
+    icon_undo = svg('<path d="M9 14L4.5 9.5 9 5"/><path d="M4.5 9.5H14a5.5 5.5 0 010 11h-3"/>')
+    icon_more = svg('<circle cx="5.5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="18.5" cy="12" r="1.2" fill="currentColor"/>')
+    icon_close = svg('<path d="M6 6l12 12M18 6L6 18"/>')
+    owned_only = ('<label class="own-toggle tool-switch" title="Shuffle and Complete only use pieces you\'ve marked as owned">'
+                  '<input type="checkbox" data-owned-only><span class="own-box" aria-hidden="true"></span><span>Owned only</span></label>')
     body = f"""
-  <main id="main" class="browse" data-game="{g["key"]}">
-    <div class="browse-layout container container--wide">
-      <section class="browse-main" aria-labelledby="page-title">
-        <header class="browse-head">
-          <h1 id="page-title" class="page-title page-title--tool">{e(g["title"])}</h1>
-          <p class="result-count" id="resultCount" aria-live="polite">{count:,} pieces</p>
-        </header>
-
-        <p class="hint" id="intro" hidden>
-          <span>Pick a colour, or take one from any piece. Use <kbd>+</kbd> to try it on.</span>
-          <button class="hint-close" type="button" id="introClose" aria-label="Dismiss tip">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-          </button>
-        </p>
-
-        <div class="toolbar" role="search">
-          <div class="search-field">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
-            <input type="search" id="searchInput" placeholder="Search by name" autocomplete="off" spellcheck="false" aria-label="Search pieces by name">
-            <kbd class="hide-sm" aria-hidden="true">/</kbd>
-          </div>{COLOUR_POPOVER}{TUNE_POPOVER}
-        </div>
-
-        <div class="chip-row" id="typeChips" role="group" aria-label="Filter by slot"></div>
-
-        <div class="item-grid" id="grid">
-          <p class="grid-status">Kindling…</p>
-        </div>
-      </section>
-
-      <aside class="outfit-panel" id="outfitPanel" aria-label="Current outfit"></aside>
-    </div>
-
-    <button class="outfit-bar" id="outfitBar" type="button" aria-controls="outfitPanel" aria-expanded="false"></button>
-    <div class="sheet-backdrop" id="sheetBackdrop"></div>
-
-    <dialog class="dialog item-dialog" id="itemDialog" aria-labelledby="itemDialogTitle"></dialog>
-  </main>
-"""
-    write(f'{g["key"]}.html',
-          head(f'{g["title"]} wardrobe — {BRAND}', g["blurb"])
-          + header("", g) + body + scripts("core", "figure", "browse") + "\n</body>\n</html>\n")
-
-
-# ---------------------------------------------------------------- Outfit studio (one per game)
-
-def build_studio(g):
-    body = f"""
-  <main id="main" class="studio container" data-game="{g["key"]}">
-    <div class="studio-head">
-      <a class="back-link" href="{g["key"]}.html">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
-        Wardrobe
-      </a>
-      <div class="studio-title-row">
-        <div class="studio-title">
-          <p class="eyebrow hide-sm">{e(g["title"])} · Outfit</p>
-          <input class="outfit-name" id="outfitName" type="text" maxlength="60" placeholder="Untitled outfit" aria-label="Outfit name" autocomplete="off">
-          <p class="name-hint" id="nameHint" hidden>Named for its colours. Type to rename.</p>
-        </div>
-        <div class="studio-actions">
-          <button class="btn" type="button" id="savePreset">Save</button>
-          <button class="btn" type="button" id="shareLook">Share</button>
-          <details class="export-menu" id="exportMenu" data-menu>
-            <summary class="btn btn--primary" id="exportPng">Export</summary>
-            <div class="popover export-popover" role="menu">
-              <button class="export-option" type="button" role="menuitem" data-format="post">
-                <span class="export-shape export-shape--post" aria-hidden="true"></span>
-                <span><strong>Post</strong><span class="muted">4:5 card with every piece listed</span></span>
-              </button>
-              <button class="export-option" type="button" role="menuitem" data-format="story">
-                <span class="export-shape export-shape--story" aria-hidden="true"></span>
-                <span><strong>Story</strong><span class="muted">9:16 for TikTok, Reels and Stories</span></span>
-              </button>
-            </div>
-          </details>
-        </div>
-      </div>
-    </div>
-
-    <div class="studio-layout">
-      <section class="stage-card" aria-label="Outfit preview">
-        <div class="stage-toolbar" role="toolbar" aria-label="Styling tools">
-          <button class="tool" type="button" id="toolComplete" title="Fill the empty slots with pieces that go with what you have">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l1.6 4.4 4.4 1.6-4.4 1.6L12 15.5l-1.6-4.4L6 9.5l4.4-1.6z"/><path d="M18.5 15l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg>
-            <span>Complete</span>
-          </button>
-          <button class="tool" type="button" id="toolShuffle" title="Swap every unlocked piece for another that fits (S)">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.1" fill="currentColor"/><circle cx="15" cy="15" r="1.1" fill="currentColor"/><circle cx="15" cy="9" r="1.1" fill="currentColor"/><circle cx="9" cy="15" r="1.1" fill="currentColor"/></svg>
-            <span>Shuffle</span>
-          </button>
-          <label class="own-toggle tool-switch" title="Complete and Shuffle only use pieces you've marked as owned">
-            <input type="checkbox" id="ownedOnly">
-            <span class="own-box" aria-hidden="true"></span>
-            <span>Owned<span class="hide-sm"> only</span></span>
-          </label>
-          <span class="tool-spacer"></span>
-          <button class="tool" type="button" id="toolPresent" aria-label="Present" title="Full screen, nothing else on it. Tap to shuffle; good for screen recording (P)">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
-            <span class="hide-sm">Present</span>
-          </button>
-          <button class="tool tool--icon" type="button" id="toolUndo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4.5 9.5 9 5"/><path d="M4.5 9.5H14a5.5 5.5 0 010 11h-3"/></svg>
-          </button>
-        </div>
-        <div class="stage" id="stage">
-          <p class="stage-empty" id="stageEmpty">Nothing on yet. Choose a body part to pick a piece.</p>
-          <div class="stage-tip" id="stageTip" hidden></div>
-        </div>
-      </section>
-      <aside class="studio-side">
-        <section class="side-panel" aria-labelledby="pieces-title">
-          <div class="presets-head">
-            <h2 id="pieces-title" class="panel-title">Equipment</h2>
-            <span class="muted" id="pieceCount"></span>
-            <span class="panel-meta" id="ownedCount"></span>
+  <main id="main" class="browse room" data-game="{g["key"]}">
+    <div class="room-layout container container--wide">
+      <section class="room-stage" aria-label="Your outfit">
+        <div class="stage-card">
+          <div class="stage-toolbar" role="toolbar" aria-label="Styling tools">
+            <button class="tool" type="button" id="toolShuffle" title="Swap every unlocked piece for another that fits (S)">{icon_shuffle}<span>Shuffle</span></button>
+            <button class="tool" type="button" id="toolComplete" title="Fill the empty slots with pieces that go with what you have">{icon_complete}<span>Complete</span></button>
+            <span class="tool-spacer"></span>
+            <button class="tool tool--icon hide-sm" type="button" data-present aria-label="Present" title="Full screen, nothing else on it. Tap to shuffle; good for screen recording (P)">{icon_present}</button>
+            <button class="tool tool--icon" type="button" id="toolUndo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>{icon_undo}</button>
+            <button class="tool show-sm" type="button" id="toolMore" aria-controls="roomDetails" aria-expanded="false">{icon_more}<span>Outfit</span></button>
           </div>
-          <ul class="slot-list" id="pieceList"></ul>
+          <div class="stage-body">
+            <div class="stage" id="stage">
+              <p class="stage-empty" id="stageEmpty">Tap a piece to put it on.</p>
+              <div class="stage-tip" id="stageTip" hidden></div>
+            </div>
+            <ul class="slot-rail" id="slotRail" aria-label="Body parts"></ul>
+          </div>
+        </div>
+
+        <div class="room-details" id="roomDetails">
+          <div class="sheet-head show-sm">
+            <h2 class="panel-title">Outfit</h2>
+            <button class="icon-btn" type="button" id="detailsClose" aria-label="Close">{icon_close}</button>
+          </div>
+          <input class="outfit-name" id="outfitName" type="text" maxlength="60" placeholder="Untitled outfit" aria-label="Outfit name" autocomplete="off">
+          <div class="room-actions">
+            <button class="btn" type="button" id="savePreset">Save</button>
+            <button class="btn" type="button" id="shareLook">Share</button>
+            <details class="export-menu" id="exportMenu" data-menu>
+              <summary class="btn btn--primary" id="exportPng">Export</summary>
+              <div class="popover export-popover" role="menu">
+                <button class="export-option" type="button" role="menuitem" data-format="post">
+                  <span class="export-shape export-shape--post" aria-hidden="true"></span>
+                  <span><strong>Post</strong><span class="muted">4:5 card with every piece listed</span></span>
+                </button>
+                <button class="export-option" type="button" role="menuitem" data-format="story">
+                  <span class="export-shape export-shape--story" aria-hidden="true"></span>
+                  <span><strong>Story</strong><span class="muted">9:16 for TikTok, Reels and Stories</span></span>
+                </button>
+              </div>
+            </details>
+          </div>
+          <div class="room-tools">
+            {owned_only}
+            <button class="tool show-sm" type="button" data-present>{icon_present}<span>Present</span></button>
+            <button class="btn btn--text" type="button" id="clearAll">Take all off</button>
+          </div>
           <div class="load" id="loadPanel" hidden>
             <div class="load-row">
               <span class="label">Weight</span>
@@ -409,24 +354,71 @@ def build_studio(g):
             <div class="load-bar" id="loadBar" hidden><span></span></div>
             <p class="load-roll" id="loadRoll" aria-live="polite"></p>
           </div>
-        </section>
-        <section class="side-panel presets" aria-labelledby="presets-title">
-          <div class="presets-head">
-            <h2 id="presets-title" class="panel-title">Saved looks</h2>
-            <span class="muted" id="presetCount"></span>
+          <section class="presets" aria-labelledby="presets-title">
+            <div class="presets-head">
+              <h2 id="presets-title" class="panel-title">Saved looks</h2>
+              <span class="muted" id="presetCount"></span>
+            </div>
+            <div class="preset-list" id="presetList"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="browse-main" aria-labelledby="page-title">
+        <header class="browse-head">
+          <h1 id="page-title" class="page-title page-title--tool">{e(g["title"])}</h1>
+          <p class="result-count" id="resultCount" aria-live="polite">{count:,} pieces</p>
+        </header>
+
+        <div class="toolbar" role="search">
+          <div class="search-field">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+            <input type="search" id="searchInput" placeholder="Search by name" autocomplete="off" spellcheck="false" aria-label="Search pieces by name">
+            <kbd class="hide-sm" aria-hidden="true">/</kbd>
+          </div>{COLOUR_POPOVER}{TUNE_POPOVER}
+        </div>
+
+        <div class="chip-row" id="typeChips" role="group" aria-label="Filter by slot"></div>
+        <div class="sort-row" id="sortRow" hidden>
+          <div class="segmented segmented--sm" role="group" aria-label="Order">
+            <button type="button" data-sort="az" aria-pressed="true">A–Z</button>
+            <button type="button" data-sort="match" aria-pressed="false">Goes with outfit</button>
           </div>
-          <div class="preset-list" id="presetList"></div>
-        </section>
-      </aside>
+          <span class="muted hide-sm"><kbd>←</kbd> <kbd>→</kbd> flip through</span>
+        </div>
+
+        <div class="item-grid" id="grid">
+          <p class="grid-status">Kindling…</p>
+        </div>
+      </section>
     </div>
 
-    <dialog class="dialog picker-dialog" id="pickerDialog" aria-labelledby="pickerTitle"></dialog>
+    <div class="sheet-backdrop" id="sheetBackdrop"></div>
+    <dialog class="dialog item-dialog" id="itemDialog" aria-labelledby="itemDialogTitle"></dialog>
   </main>
 """
-    write(f'{g["key"]}-outfit.html',
-          head(f'{g["title"]} outfit — {BRAND}',
-               f'Build, save and export a {g["title"]} outfit with {BRAND}.')
-          + header("", g) + body + footer() + scripts("core", "figure", "studio") + "\n</body>\n</html>\n")
+    write(f'{g["key"]}.html',
+          head(f'{g["title"]} dressing room — {BRAND}', g["blurb"])
+          + header("", g) + body + scripts("core", "figure", "browse", "studio") + "\n</body>\n</html>\n")
+
+
+# ---------------------------------------------------------------- Old outfit pages forward to the dressing room
+
+def build_studio(g):
+    """Shared links and bookmarks still point at <game>-outfit.html: send them on, look included."""
+    target = f'{g["key"]}.html'
+    write(f'{g["key"]}-outfit.html', f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <title>{e(g["title"])} — {BRAND}</title>
+  <script>location.replace("{target}" + location.search + location.hash);</script>
+  <meta http-equiv="refresh" content="0; url={target}">
+</head>
+<body></body>
+</html>
+""")
 
 
 # ---------------------------------------------------------------- About
@@ -451,25 +443,27 @@ def build_about():
       <h2>Trying things on</h2>
       <ul>
         <li><strong>Sets</strong> shows every game's armour sets; tap one to wear the whole set (your weapons stay). With a colour chosen, sets are ranked by how well the whole set matches.</li>
-        <li>Press <kbd>+</kbd> to try a piece on, or click it for its colours, what pairs with it, and where to find it.</li>
-        <li><strong>Surprise me</strong> builds a whole outfit around one random piece. <strong>Complete the look</strong> fills the gaps in yours. <strong>Shuffle</strong> re-rolls whatever you haven't locked. With <strong>Owned only</strong> on, or the wardrobe's Owned filter, they only use pieces you have.</li>
-        <li>Every piece links to <strong>where to find</strong> it on the game's wiki. Mark the ones you have with the lozenge in a card's corner (in Sets it marks the whole set); <strong>Owned</strong> filters to them, and the outfit page lists what's left to gather.</li>
-        <li><kbd>/</kbd> searches, <kbd>S</kbd> shuffles, <kbd>Ctrl</kbd> <kbd>Z</kbd> undoes.</li>
+        <li>Everything happens on one page: the figure on one side, the pieces on the other. Tap a piece to put it on and tap it again to take it off. On a computer, resting the pointer on a piece tries it on the figure first.</li>
+        <li>Pick a body part beside the figure, or on the figure itself, to see only its pieces. Then <kbd>←</kbd> <kbd>→</kbd> flip through them, and <strong>Goes with outfit</strong> puts the ones that match the rest of your look first. Pick a worn part again for its details.</li>
+        <li>The <strong>⋯</strong> on a piece shows its colours, what pairs with it, and where to find it.</li>
+        <li><strong>Surprise me</strong> builds a whole outfit around one random piece. <strong>Complete the look</strong> fills the gaps in yours. <strong>Shuffle</strong> re-rolls whatever you haven't locked. With <strong>Owned only</strong> on, or the Owned filter, they only use pieces you have. A worn piece can be kept when shuffling from its details.</li>
+        <li>Every piece links to <strong>where to find</strong> it on the game's wiki. Mark the ones you have with the lozenge in a card's corner (in Sets it marks the whole set); <strong>Owned</strong> filters to them.</li>
+        <li><kbd>/</kbd> searches, <kbd>S</kbd> shuffles, <kbd>P</kbd> presents, <kbd>Ctrl</kbd> <kbd>Z</kbd> undoes.</li>
       </ul>
 
       <h2>Sharing</h2>
-      <p><strong>Share</strong> on the outfit page copies a link to the look (on phones it opens the share sheet). Whoever opens it sees the same pieces and name, and their own outfit can be restored with Undo.</p>
+      <p><strong>Share</strong> copies a link to the look (on phones it opens the share sheet). Whoever opens it sees the same pieces and name, and their own outfit can be restored with Undo.</p>
 
       <h2>Recording and posting</h2>
       <p><strong>Export</strong> makes a 4:5 post card with every piece listed, or a 9:16 story sized for TikTok, Reels and Stories, with the name and outfit kept clear of the apps' buttons and captions. On a phone it goes straight to the share sheet.</p>
       <p><strong>Present</strong> fills the screen with nothing but the outfit and its name. Tap to shuffle, swipe down (or press Esc) to leave. It's made for screen recording.</p>
 
       <h2>The figure</h2>
-      <p>The outfit page sets the icons on a single figure. Each one is cut from its rendered shadow, measured (where a sleeve ends, where the collar sits, which way a gauntlet points) and placed on a body about 1.8 m tall. Every icon was drawn from its own angle, so expect the odd piece not to line up.</p>
+      <p>The figure is built from the icons themselves. Each one is cut from its rendered shadow, measured (where a sleeve ends, where the collar sits, which way a gauntlet points) and placed on a body about 1.8 m tall. Every icon was drawn from its own angle, so expect the odd piece not to line up.</p>
       <p>The figure uses high-resolution art: original renders for Elden Ring and Dark Souls III, and Real-ESRGAN upscales for the rest.</p>
 
       <h2>Weight</h2>
-      <p>For Elden Ring and Dark Souls III the outfit page totals your equipment's weight. Enter your max equip load to see your roll: light under 30%, medium under 70%, heavy up to 100%. Pieces without data are counted as unknown rather than guessed. Weapon requirements appear in a weapon's details in Elden Ring.</p>
+      <p>For Elden Ring and Dark Souls III the dressing room totals your equipment's weight. Enter your max equip load to see your roll: light under 30%, medium under 70%, heavy up to 100%. Pieces without data are counted as unknown rather than guessed. Weapon requirements appear in a weapon's details in Elden Ring.</p>
       <p>Weights come from community data: for Elden Ring, the fan-run <a href="https://eldenring.fanapis.com" rel="noopener">Elden Ring API</a> (base game only, so Shadow of the Erdtree pieces are unknown); for Dark Souls III, <a href="https://github.com/oureuphoriant/DS3_Armor_Calc" rel="noopener">DS3 Armor Calc</a> (MIT). Only the numbers are used. The other games have no usable dataset yet.</p>
 
       <h2>Your looks</h2>

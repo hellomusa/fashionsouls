@@ -260,7 +260,19 @@
     return outfit;
   }
 
+  /* One store per game per page: the stage and the wardrobe share an outfit and its undo history. */
+  const storeCache = new Map();
+  function shared(kind, gameKey, make) {
+    const key = `${kind}:${gameKey}`;
+    if (!storeCache.has(key)) storeCache.set(key, make());
+    return storeCache.get(key);
+  }
+
   function createOutfitStore(gameKey) {
+    return shared("createOutfitStore", gameKey, () => createOutfitStoreFresh(gameKey));
+  }
+
+  function createOutfitStoreFresh(gameKey) {
     const key = `${gameKey}:outfit`;
     const nameKey = `${gameKey}:outfit-name`;
     const lockKey = `${gameKey}:locks`;
@@ -428,6 +440,10 @@
 
   /** Pieces the player has marked as owned, per game. */
   function createOwnedStore(gameKey) {
+    return shared("createOwnedStore", gameKey, () => createOwnedStoreFresh(gameKey));
+  }
+
+  function createOwnedStoreFresh(gameKey) {
     const key = `${gameKey}:owned`;
     let owned = new Set(store.get(key, []) || []);
     const listeners = new Set();
@@ -451,6 +467,10 @@
   }
 
   function createPresetStore(gameKey) {
+    return shared("createPresetStore", gameKey, () => createPresetStoreFresh(gameKey));
+  }
+
+  function createPresetStoreFresh(gameKey) {
     const key = `${gameKey}:presets`;
     let presets = (store.get(key, []) || []).filter((preset) => preset && preset.id);
 
@@ -538,7 +558,7 @@
 
   /* ---------- Share links ----------
      A look travels in the URL as readable names, one parameter per slot:
-     ds3-outfit.html?head=Alva+Helm&chest=Alva+Armor&name=Wandering+Alva
+     ds3.html?head=Alva+Helm&chest=Alva+Armor&name=Wandering+Alva
      Names survive data changes better than indexes, and the link stays
      legible when pasted. */
 
@@ -551,7 +571,7 @@
     });
     if (name) params.set("name", name);
     const base = location.href.replace(/[^/]*([?#].*)?$/, "");
-    return `${base}${gameKey}-outfit.html?${params.toString()}`;
+    return `${base}${gameKey}.html?${params.toString()}`;
   }
 
   /** Read a shared look from the current URL; null if there isn't one. */
@@ -669,6 +689,7 @@
 
   const ICONS = {
     plus: '<path d="M12 5v14M5 12h14"/>',
+    more: '<circle cx="5.5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="18.5" cy="12" r="1.2" fill="currentColor"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
     search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
     sliders: '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',

@@ -20,7 +20,7 @@ const base = process.env.BASE_URL || "http://localhost:8000/";
   const browser = await chromium.launch();
   const page = await (await browser.newContext({ colorScheme: "dark" })).newPage();
   page.on("pageerror", (error) => console.error("page error:", error.message));
-  await page.goto(`${base}ds3-outfit.html`);
+  await page.goto(`${base}ds3.html`);
 
   const result = await page.evaluate(async (slots) => {
     const T = window.FashionSouls;

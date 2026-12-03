@@ -40,6 +40,8 @@
     types: new Set(),
     cards: new Map(),
     visible: [],
+    target: null, // the body part being dressed, when one is chosen
+    sort: "az",
   };
 
   const el = {
@@ -59,9 +61,7 @@
     size: document.getElementById("sizeRange"),
     sizeOut: document.getElementById("sizeOut"),
     resetTune: document.getElementById("resetTune"),
-    panel: document.getElementById("outfitPanel"),
-    bar: document.getElementById("outfitBar"),
-    backdrop: document.getElementById("sheetBackdrop"),
+    sortRow: document.getElementById("sortRow"),
     dialog: document.getElementById("itemDialog"),
   };
 
@@ -108,6 +108,13 @@
     );
 
     state.match = new Map();
+    if (!state.colour && state.sort === "match" && state.target && outfitColours().length) {
+      const labs = outfitColours().map((hex) => T.hexToLab(hex));
+      return list
+        .map((item) => ({ item, d: Math.min(...labs.map((lab) => T.itemDistance(lab, item, 0.35))) }))
+        .sort((a, b) => a.d - b.d)
+        .map((entry) => entry.item);
+    }
     if (state.colour) {
       const lab = T.hexToLab(state.colour);
       list = list
@@ -317,10 +324,10 @@
     if (state.cards.has(item.id)) return state.cards.get(item.id);
     const card = h(
       "article",
-      { class: "card", draggable: "true", dataset: { id: item.id } },
+      { class: "card", dataset: { id: item.id } },
       h(
         "button",
-        { class: "card-media", type: "button", "aria-label": `${item.name}: details` },
+        { class: "card-media", type: "button", "aria-label": `Wear ${item.name}`, title: "Wear" },
         h("img", {
           src: T.iconUrl(gameKey, item),
           alt: "",
@@ -334,9 +341,8 @@
       h("div", { class: "card-body" }, h("p", { class: "card-name", title: item.name }, item.name)),
       h(
         "button",
-        { class: "card-add", type: "button", "aria-label": `Add ${item.name} to outfit`, title: "Add to outfit" },
-        icon("plus", 16),
-        icon("check", 16)
+        { class: "card-add card-info", type: "button", "aria-label": `${item.name}: details`, title: "Details" },
+        icon("more", 16)
       ),
       ownButton(`${item.name}`, owned.has(item))
     );
@@ -370,14 +376,13 @@
   function toggleEquip(item) {
     const entries = Object.entries(outfit.get());
     const existing = entries.find(([, entry]) => entry.name === item.name && entry.image === item.image);
+    sendPreview(null);
     if (existing) {
       outfit.remove(existing[0]);
-      T.toast(`Removed: ${item.name}`);
       return;
     }
-    const slotId = outfit.equip(item);
-    const slot = T.SLOTS.find((entry) => entry.id === slotId);
-    T.toast(item.name);
+    const target = T.SLOTS.find((slot) => slot.id === state.target);
+    outfit.equip(item, target && target.accepts.includes(item.type) ? target.id : undefined);
   }
 
   el.grid.addEventListener("click", (event) => {
@@ -403,27 +408,11 @@
     }
     const item = itemFromEvent(event);
     if (!item) return;
-    if (event.target.closest(".card-add")) {
-      toggleEquip(item);
+    if (event.target.closest(".card-info")) {
+      openItem(item);
       return;
     }
-    if (event.target.closest(".card-media")) openItem(item);
-  });
-
-  el.grid.addEventListener("dragstart", (event) => {
-    const item = itemFromEvent(event);
-    if (!item) return;
-    event.dataTransfer.setData("application/x-fashionsouls-item", String(item.id));
-    event.dataTransfer.setData("text/plain", item.name);
-    event.dataTransfer.effectAllowed = "copy";
-    const img = event.target.closest(".card")?.querySelector("img");
-    if (img) event.dataTransfer.setDragImage(img, img.width / 2, img.height / 2);
-    document.body.classList.add("is-dragging");
-  });
-
-  el.grid.addEventListener("dragend", () => {
-    document.body.classList.remove("is-dragging");
-    el.panel.querySelectorAll(".is-drop").forEach((node) => node.classList.remove("is-drop"));
+    if (event.target.closest(".card-media")) toggleEquip(item);
   });
 
   function syncEquipped() {
@@ -512,6 +501,7 @@
     if (chip.dataset.sets !== undefined) {
       state.sets = !state.sets;
       if (state.sets) state.types.clear();
+      setTarget(targetFor());
       syncChips();
       render();
       return;
@@ -529,8 +519,125 @@
     const again = state.types.size === 1 && state.types.has(type);
     state.types.clear();
     if (type && !again) state.types.add(type);
+    setTarget(targetFor());
     syncChips();
     render();
+  });
+
+  /* ---------------- Body part ----------------
+     One slot tab open means that part is being dressed: a tap puts a piece
+     there, and the arrow keys flip through the pieces. */
+
+  function targetFor() {
+    if (state.sets || state.types.size !== 1) return null;
+    const type = [...state.types][0];
+    if (type === "weapons") return state.target === "off" ? "off" : "main";
+    if (type === "shields") return state.target === "main" ? "main" : "off";
+    return type;
+  }
+
+  function setTarget(slot) {
+    state.target = slot;
+    el.sortRow.hidden = !slot;
+    if (!slot && state.sort !== "az") state.sort = "az";
+    syncSort();
+    document.dispatchEvent(new CustomEvent("room:target", { detail: { slot } }));
+  }
+
+  function syncSort() {
+    el.sortRow.querySelectorAll("[data-sort]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.sort === state.sort)));
+  }
+
+  el.sortRow.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-sort]");
+    if (!button) return;
+    state.sort = button.dataset.sort;
+    syncSort();
+    render();
+  });
+
+  function outfitColours() {
+    return Object.entries(outfit.get())
+      .filter(([slot]) => slot !== state.target)
+      .map(([, entry]) => state.byKey.get(keyOf(entry)))
+      .filter(Boolean)
+      .map((item) => item.primaryColor);
+  }
+
+  document.addEventListener("room:slot", (event) => {
+    const slot = T.SLOTS.find((entry) => entry.id === event.detail.slot);
+    if (!slot) return;
+    state.sets = false;
+    state.types = new Set([slot.accepts[0]]);
+    state.target = slot.id;
+    setTarget(slot.id);
+    syncChips();
+    render();
+    revealGrid();
+  });
+
+  document.addEventListener("room:details", (event) => {
+    const entry = outfit.get()[event.detail.slot];
+    const item = entry && state.byKey.get(keyOf(entry));
+    if (item) openItem(item, event.detail.slot);
+  });
+
+  /** Bring the top of the grid into view under the stage. */
+  function revealGrid() {
+    const rect = el.chips.getBoundingClientRect();
+    const stage = document.querySelector(".room-stage .stage-card");
+    const cover = isMobile() && stage ? stage.getBoundingClientRect().bottom : document.querySelector(".site-header").offsetHeight;
+    if (rect.top < cover || rect.top > window.innerHeight * 0.7) {
+      window.scrollTo({ top: Math.max(0, window.scrollY + rect.top - cover - 8), behavior: "smooth" });
+    }
+  }
+
+  /* Arrow keys: wear the next or previous piece for the chosen part. */
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+    if (!state.target || event.metaKey || event.ctrlKey || event.altKey) return;
+    const tag = document.activeElement?.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || document.querySelector("dialog[open]")) return;
+    const slot = T.SLOTS.find((entry) => entry.id === state.target);
+    const list = state.visible.filter((item) => slot.accepts.includes(item.type));
+    if (!list.length) return;
+    event.preventDefault();
+    const worn = outfit.get()[slot.id];
+    const at = worn ? list.findIndex((item) => keyOf(item) === keyOf(worn)) : -1;
+    const step = event.key === "ArrowRight" ? 1 : -1;
+    const next = list[at < 0 ? (step > 0 ? 0 : list.length - 1) : (at + step + list.length) % list.length];
+    sendPreview(null);
+    outfit.equip(next, slot.id);
+    const card = state.cards.get(next.id);
+    if (card && card.isConnected) card.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  });
+
+  /* Desktop: resting the pointer on a card tries it on the figure. */
+  let previewTimer = 0;
+  let previewing = null;
+  function sendPreview(item) {
+    clearTimeout(previewTimer);
+    if (!item && !previewing) return;
+    previewing = item;
+    let slot = null;
+    if (item) {
+      const target = T.SLOTS.find((entry) => entry.id === state.target);
+      slot = target && target.accepts.includes(item.type) ? target.id : outfit.slotFor(item);
+      if (outfit.has(item)) item = null;
+    }
+    document.dispatchEvent(new CustomEvent("room:preview", { detail: item ? { item, slot } : null }));
+  }
+  el.grid.addEventListener("pointerover", (event) => {
+    if (event.pointerType !== "mouse") return;
+    const card = event.target.closest(".card:not(.set-card)");
+    const item = card ? state.items[Number(card.dataset.id)] : null;
+    if (item === previewing) return;
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(() => sendPreview(item), item ? 90 : 160);
+  });
+  el.grid.addEventListener("pointerleave", () => {
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(() => sendPreview(null), 120);
   });
 
   function showOnly(types) {
@@ -557,13 +664,6 @@
       el.search.value = "";
       state.query = "";
       render();
-    }
-  });
-
-  document.addEventListener("keydown", (event) => {
-    const tag = document.activeElement?.tagName;
-    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "z" && tag !== "INPUT" && !el.dialog.open) {
-      if (outfit.undo()) event.preventDefault();
     }
   });
 
@@ -684,160 +784,6 @@
     if (state.colour) render();
   });
 
-  /* ---------------- Outfit panel ---------------- */
-
-  function fullItem(entry) {
-    return entry ? state.byKey.get(keyOf(entry)) || null : null;
-  }
-
-  // Live preview of the outfit, kept across panel re-renders.
-  const preview = h("a", { class: "panel-figure", href: `${gameKey}-outfit.html`, "aria-label": "Open outfit" });
-  let previewMounted = false;
-
-  function renderPanel() {
-    const current = outfit.get();
-    const count = outfit.count();
-
-    const slots = T.SLOTS.map((slot) => {
-      const entry = current[slot.id];
-      const thumb = entry
-        ? h("img", { src: T.iconUrl(gameKey, entry), alt: "", draggable: "false" })
-        : h("span", { class: "slot-empty-mark" });
-      return h(
-        "li",
-        { class: `slot${entry ? " is-filled" : ""}`, dataset: { slot: slot.id } },
-        h(
-          "button",
-          {
-            class: "slot-main",
-            type: "button",
-            title: entry ? entry.name : `Show ${slot.label.toLowerCase()} pieces`,
-          },
-          h("span", { class: "slot-thumb" }, thumb),
-          h(
-            "span",
-            { class: "slot-text" },
-            h("span", { class: "slot-label" }, slot.id === "off" && game.offhand ? `Off hand` : slot.label),
-            h("span", { class: "slot-item" }, entry ? entry.name : "Empty")
-          )
-        ),
-        entry
-          ? h("button", { class: "slot-remove", type: "button", "aria-label": `Remove ${entry.name}`, title: "Remove" }, icon("close", 14))
-          : null
-      );
-    });
-
-    el.panel.replaceChildren(
-      h(
-        "div",
-        { class: "panel-head" },
-        h("h2", { class: "panel-title" }, "Outfit"),
-        h("span", { class: "muted" }, `${count} of ${T.SLOTS.length}`),
-        h("button", { class: "icon-btn panel-close", type: "button", "aria-label": "Close outfit", onclick: () => setSheet(false) }, icon("close"))
-      ),
-      preview,
-      h("ul", { class: "slot-list" }, slots),
-      ...(count ? [] : [h("p", { class: "panel-hint" }, isTouch() ? "Tap + on any piece to put it on." : "Press + on any piece to put it on, or drag it here.")]),
-      h(
-        "div",
-        { class: "panel-tools" },
-        count > 0 && count < T.SLOTS.length
-          ? h("button", { class: "tool", type: "button", dataset: { action: "complete" }, title: "Fill empty slots with the closest colour matches" }, icon("sparkle", 16), "Complete")
-          : null,
-        h("button", { class: "tool", type: "button", dataset: { action: "shuffle" }, title: count ? "Re-roll the outfit in matching colours" : "Build a random outfit that holds together" }, icon("dice", 16), count ? "Shuffle" : "Surprise me")
-      ),
-      h(
-        "div",
-        { class: "panel-actions" },
-        h("a", { class: `btn btn--primary btn--block${count ? "" : " is-disabled"}`, href: `${gameKey}-outfit.html`, "aria-disabled": count ? null : "true" }, "Open outfit"),
-        count ? h("button", { class: "btn btn--text", type: "button", dataset: { action: "clear" } }, "Clear all") : null
-      )
-    );
-
-    renderBar(current, count);
-  }
-
-  function renderBar(current, count) {
-    const thumbs = T.SLOTS.map((slot) =>
-      current[slot.id]
-        ? h("img", { src: T.iconUrl(gameKey, current[slot.id]), alt: "" })
-        : h("span", { class: "bar-empty" })
-    );
-    el.bar.replaceChildren(
-      h("span", { class: "bar-label" }, "Outfit", h("span", { class: "muted" }, ` ${count}/${T.SLOTS.length}`)),
-      h("span", { class: "bar-thumbs" }, thumbs),
-      icon("shirt")
-    );
-  }
-
-  function isTouch() {
-    return window.matchMedia("(hover: none)").matches;
-  }
-
-  el.panel.addEventListener("click", (event) => {
-    const swatch = event.target.closest(".swatch");
-    if (swatch) {
-      setColour(swatch.dataset.hex);
-      setSheet(false);
-      scrollToTop();
-      return;
-    }
-    if (event.target.closest("[data-action='complete']")) {
-      const before = outfit.count();
-      const next = T.Stylist.complete(stylistPool(), outfit.get(), state.byKey);
-      if (next) {
-        outfit.replace(next);
-        const added = outfit.count() - before;
-        T.toast(added ? `${added} ${added === 1 ? "piece" : "pieces"} added` : "Nothing to add");
-        undoable(() => outfit.undo());
-      }
-      return;
-    }
-    if (event.target.closest("[data-action='shuffle']")) {
-      const empty = outfit.count() === 0;
-      const pool = stylistPool();
-      if (!pool.length) {
-        T.toast("No owned pieces yet");
-        return;
-      }
-      outfit.replace(T.Stylist.shuffle(pool, outfit.get(), state.byKey, outfit.isLocked));
-      T.toast(empty ? "A new look" : "Shuffled");
-      undoable(() => outfit.undo());
-      return;
-    }
-    if (event.target.closest("[data-action='clear']")) {
-      const previous = { ...outfit.get() };
-      outfit.clear();
-      T.toast("Unequipped");
-      undoable(() => outfit.undo());
-      return;
-    }
-    if (event.target.closest(".is-disabled")) {
-      event.preventDefault();
-      return;
-    }
-    const slotNode = event.target.closest(".slot");
-    if (!slotNode) return;
-    const slot = T.SLOTS.find((entry) => entry.id === slotNode.dataset.slot);
-    if (event.target.closest(".slot-remove")) {
-      outfit.remove(slot.id);
-      return;
-    }
-    const entry = outfit.get()[slot.id];
-    if (entry) {
-      const item = fullItem(entry);
-      if (item) openItem(item, slot.id);
-    } else {
-      setSheet(false);
-      showOnly([slot.accepts[0]]);
-    }
-  });
-
-  /** With the Owned filter on, the stylist only uses owned pieces too. */
-  function stylistPool() {
-    return state.ownedOnly ? state.items.filter((item) => owned.has(item)) : state.items;
-  }
-
   function undoable(undo) {
     const toastNode = document.querySelector(".toast");
     if (!toastNode) return;
@@ -848,48 +794,6 @@
     }, { once: true });
     toastNode.append(" ", button);
   }
-
-  // Drag and drop onto slots
-  el.panel.addEventListener("dragover", (event) => {
-    if (!event.dataTransfer.types.includes("application/x-fashionsouls-item")) return;
-    event.preventDefault();
-    event.dataTransfer.dropEffect = "copy";
-    const slotNode = event.target.closest(".slot");
-    el.panel.querySelectorAll(".is-drop").forEach((node) => node !== slotNode && node.classList.remove("is-drop"));
-    (slotNode || el.panel).classList.add("is-drop");
-  });
-
-  el.panel.addEventListener("dragleave", (event) => {
-    if (!el.panel.contains(event.relatedTarget)) {
-      el.panel.querySelectorAll(".is-drop").forEach((node) => node.classList.remove("is-drop"));
-      el.panel.classList.remove("is-drop");
-    }
-  });
-
-  el.panel.addEventListener("drop", (event) => {
-    const id = event.dataTransfer.getData("application/x-fashionsouls-item");
-    if (!id) return;
-    event.preventDefault();
-    el.panel.classList.remove("is-drop");
-    el.panel.querySelectorAll(".is-drop").forEach((node) => node.classList.remove("is-drop"));
-    const item = state.items[Number(id)];
-    if (!item) return;
-    const slotNode = event.target.closest(".slot");
-    const slot = slotNode && T.SLOTS.find((entry) => entry.id === slotNode.dataset.slot);
-    if (slot && slot.accepts.includes(item.type)) outfit.equip(item, slot.id);
-    else outfit.equip(item);
-  });
-
-  // Mobile bottom sheet
-  function setSheet(open) {
-    document.body.classList.toggle("sheet-open", open);
-    el.bar.setAttribute("aria-expanded", String(open));
-  }
-  el.bar.addEventListener("click", () => setSheet(!document.body.classList.contains("sheet-open")));
-  el.backdrop.addEventListener("click", () => setSheet(false));
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && document.body.classList.contains("sheet-open")) setSheet(false);
-  });
 
   /* ---------------- Item dialog ---------------- */
 
@@ -923,6 +827,7 @@
 
   function openItem(item, fromSlot) {
     const equipped = outfit.has(item);
+    const wornIn = fromSlot || (Object.entries(outfit.get()).find(([, entry]) => keyOf(entry) === keyOf(item)) || [])[0];
     const colours = [item.primaryColor, ...item.secondaryColors].slice(0, 3);
     const pairs = pairings(item);
 
@@ -968,8 +873,8 @@
             type: "button",
             onclick: () => {
               el.dialog.close();
-              if (equipped && fromSlot) {
-                outfit.remove(fromSlot);
+              if (equipped && wornIn) {
+                outfit.remove(wornIn);
                 return;
               }
               toggleEquip(item);
@@ -994,6 +899,21 @@
           h("span", { class: "own-box", "aria-hidden": "true" }),
           h("span", null, "I have this")
         ),
+        equipped && wornIn
+          ? h(
+              "label",
+              { class: "own-toggle", title: "Shuffle leaves this piece where it is" },
+              h("input", {
+                type: "checkbox",
+                checked: outfit.isLocked(wornIn),
+                onchange: (event) => {
+                  event.target.checked = outfit.toggleLock(wornIn);
+                },
+              }),
+              h("span", { class: "own-box", "aria-hidden": "true" }),
+              h("span", null, "Keep when shuffling")
+            )
+          : null,
         statLine(item),
         item.link ? h("p", { class: "where-note" }, `Locations, drops and prices are on ${T.wikiName(item.link)}.`) : null,
         pairs.length
@@ -1062,15 +982,11 @@
       state.items = items;
       items.forEach((item) => state.byKey.set(keyOf(item), item));
       buildChips();
+      setTarget(targetFor());
       render();
-      renderPanel();
-      if (!previewMounted && T.Figure) {
-        T.Figure.mount(preview, { gameKey, outfit, interactive: false, fit: "content" });
-        previewMounted = true;
-      }
       outfit.subscribe(() => {
-        renderPanel();
         syncEquipped();
+        if (state.sort === "match" && state.target) render();
         if (state.sets) syncSetCards();
       });
       owned.subscribe(() => {

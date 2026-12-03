@@ -19,7 +19,7 @@ const base = process.env.BASE_URL || "http://localhost:8000/";
   const browser = await chromium.launch();
   const page = await (await browser.newContext({ colorScheme: scheme })).newPage();
   page.on("pageerror", (error) => console.error("page error:", error.message));
-  await page.goto(`${base}ds3-outfit.html`);
+  await page.goto(`${base}ds3.html`);
 
   const url = await page.evaluate(async (seed) => {
     const T = window.FashionSouls;
