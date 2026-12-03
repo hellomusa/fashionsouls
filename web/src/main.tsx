@@ -3,6 +3,8 @@ import { createRoot } from "react-dom/client";
 import { App } from "./app/App";
 import "./app/app.css";
 
+if (import.meta.env.DEV) void import("./dev-hooks");
+
 const root = document.getElementById("root");
 if (!root) throw new Error("#root missing from index.html");
 

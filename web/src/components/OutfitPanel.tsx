@@ -1,7 +1,15 @@
-import { SLOTS, Stylist, iconUrl, suggestName, type Catalog, type GameKey } from "../core";
+import { SLOTS, Stylist, iconUrl, suggestName, type Catalog, type GameKey, type SlotId } from "../core";
+import { FigureStage } from "./FigureStage";
 import { outfitStore, useStore } from "../app/hooks";
 
-export function OutfitPanel({ gameKey, catalog }: { gameKey: GameKey; catalog: Catalog }) {
+interface Props {
+  gameKey: GameKey;
+  catalog: Catalog;
+  target: SlotId | null;
+  onTarget: (slot: SlotId) => void;
+}
+
+export function OutfitPanel({ gameKey, catalog, target, onTarget }: Props) {
   const store = outfitStore(gameKey);
   const { outfit, locks, canUndo } = useStore(store);
   const { items, byKey } = catalog;
@@ -11,12 +19,21 @@ export function OutfitPanel({ gameKey, catalog }: { gameKey: GameKey; catalog: C
   return (
     <aside className="outfit" aria-label="Outfit">
       <h2>{name || "Your outfit"}</h2>
+      <FigureStage gameKey={gameKey} outfit={outfit} onSelect={onTarget} />
       <ul className="slots">
         {SLOTS.map((slot) => {
           const entry = outfit[slot.id];
           return (
-            <li key={slot.id} className="slot">
-              <span className="slot-label">{slot.label}</span>
+            <li key={slot.id} className="slot" data-target={target === slot.id || undefined}>
+              <button
+                type="button"
+                className="slot-label"
+                aria-pressed={target === slot.id}
+                onClick={() => onTarget(slot.id)}
+                title={`Choose ${slot.label.toLowerCase()}`}
+              >
+                {slot.label}
+              </button>
               {entry ? (
                 <>
                   <img src={iconUrl(gameKey, entry)} alt="" width={48} height={48} />

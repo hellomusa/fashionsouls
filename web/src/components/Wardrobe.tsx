@@ -2,6 +2,7 @@ import { useDeferredValue, useMemo, useState } from "react";
 import {
   TYPES,
   getGame,
+  getSlot,
   iconUrl,
   matchPercent,
   normalizeHex,
@@ -10,12 +11,21 @@ import {
   type Catalog,
   type GameKey,
   type ItemType,
+  type SlotId,
 } from "../core";
 import { outfitStore, ownedStore, useStore } from "../app/hooks";
 
 const PAGE = 120;
 
-export function Wardrobe({ gameKey, catalog }: { gameKey: GameKey; catalog: Catalog }) {
+interface Props {
+  gameKey: GameKey;
+  catalog: Catalog;
+  /** When set, only pieces for this slot show, and tapping one wears it there. */
+  target: SlotId | null;
+  onClearTarget: () => void;
+}
+
+export function Wardrobe({ gameKey, catalog, target, onClearTarget }: Props) {
   const game = getGame(gameKey);
   const outfit = outfitStore(gameKey);
   const owned = ownedStore(gameKey);
@@ -31,7 +41,10 @@ export function Wardrobe({ gameKey, catalog }: { gameKey: GameKey; catalog: Cata
 
   const colour = normalizeHex(colourInput);
   // Typing and dragging sliders stay responsive; the grid catches up.
-  const query = useDeferredValue({ text, types, colour, tolerance, secondaryWeight });
+  const slot = target ? getSlot(target) : null;
+  // A target slot narrows the types to what it accepts.
+  const activeTypes = useMemo(() => (slot ? new Set<ItemType>(slot.accepts) : types), [slot, types]);
+  const query = useDeferredValue({ text, types: activeTypes, colour, tolerance, secondaryWeight });
   const hits = useMemo(() => searchItems(catalog.items, query), [catalog, query]);
 
   const toggleType = (type: ItemType) =>
@@ -52,13 +65,24 @@ export function Wardrobe({ gameKey, catalog }: { gameKey: GameKey; catalog: Cata
           onChange={(event) => setText(event.target.value)}
           aria-label="Search by name"
         />
-        <div className="chips" role="group" aria-label="Filter by type">
-          {TYPES.map((type) => (
-            <button key={type} type="button" aria-pressed={types.has(type)} onClick={() => toggleType(type)}>
-              {typeLabel(type, game)}
+        {slot ? (
+          <div className="chips target">
+            <span>
+              Choosing: <strong>{slot.label}</strong>
+            </span>
+            <button type="button" onClick={onClearTarget}>
+              Show everything
             </button>
-          ))}
-        </div>
+          </div>
+        ) : (
+          <div className="chips" role="group" aria-label="Filter by type">
+            {TYPES.map((type) => (
+              <button key={type} type="button" aria-pressed={types.has(type)} onClick={() => toggleType(type)}>
+                {typeLabel(type, game)}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="colour-row">
           <input
             type="color"
@@ -109,7 +133,7 @@ export function Wardrobe({ gameKey, catalog }: { gameKey: GameKey; catalog: Cata
           const isOwned = ownedSet.has(`${item.name}|${item.image}`);
           return (
             <li key={item.id} className="card" data-worn={worn || undefined}>
-              <button type="button" className="wear" onClick={() => outfit.equip(item)} title={`Wear ${item.name}`}>
+              <button type="button" className="wear" onClick={() => outfit.equip(item, target ?? undefined)} title={`Wear ${item.name}`}>
                 <img src={iconUrl(gameKey, item)} alt="" loading="lazy" width={160} height={160} />
                 <span className="name">{item.name}</span>
               </button>

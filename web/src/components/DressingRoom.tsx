@@ -1,5 +1,5 @@
-import { use, useEffect } from "react";
-import { readSharedLook, type GameKey } from "../core";
+import { use, useEffect, useState } from "react";
+import { readSharedLook, type GameKey, type SlotId } from "../core";
 import { outfitStore, useCatalogPromise } from "../app/hooks";
 import { Wardrobe } from "./Wardrobe";
 import { OutfitPanel } from "./OutfitPanel";
@@ -8,6 +8,8 @@ import { OutfitPanel } from "./OutfitPanel";
 export function DressingRoom({ gameKey }: { gameKey: GameKey }) {
   const catalog = use(useCatalogPromise(gameKey));
   const store = outfitStore(gameKey);
+  // The body part being dressed: the wardrobe shows only what fits it.
+  const [target, setTarget] = useState<SlotId | null>(null);
 
   // Wear a look from a share link once, then tidy the URL.
   useEffect(() => {
@@ -20,8 +22,13 @@ export function DressingRoom({ gameKey }: { gameKey: GameKey }) {
 
   return (
     <div className="dressing-room">
-      <Wardrobe gameKey={gameKey} catalog={catalog} />
-      <OutfitPanel gameKey={gameKey} catalog={catalog} />
+      <Wardrobe gameKey={gameKey} catalog={catalog} target={target} onClearTarget={() => setTarget(null)} />
+      <OutfitPanel
+        gameKey={gameKey}
+        catalog={catalog}
+        target={target}
+        onTarget={(slot) => setTarget((current) => (current === slot ? null : slot))}
+      />
     </div>
   );
 }
