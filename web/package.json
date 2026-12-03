@@ -10,7 +10,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "npm run typecheck && npm run test",
-    "parity:figure": "node scripts/figure-parity.mjs"
+    "parity:figure": "node scripts/figure-parity.mjs",
+    "e2e": "playwright test --trace off"
   },
   "dependencies": {
     "@fontsource/cormorant-garamond": "^5.3.0",
@@ -20,6 +21,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.63.0",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^26.6.11",

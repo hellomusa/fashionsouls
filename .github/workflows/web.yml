@@ -1,7 +1,7 @@
 name: web
 
-# Type-checks, tests and builds the React rewrite in web/. Doesn't deploy yet:
-# the live site is still the vanilla one at the repo root.
+# Type-checks, unit-tests, builds and end-to-end tests the React app in web/.
+# Deploying is a separate, manual workflow (deploy.yml).
 on:
   push:
     paths: ["web/**", "pages/**", "assets/js/core.js", ".github/workflows/web.yml"]
@@ -25,3 +25,5 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e

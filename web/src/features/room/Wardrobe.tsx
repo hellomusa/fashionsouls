@@ -10,6 +10,7 @@ import {
   itemKey,
   matchPercent,
   normalizeHex,
+  searchItems,
   typeLabel,
   Stylist,
   type ArmourSet,
@@ -60,6 +61,14 @@ export function Wardrobe() {
     return Stylist.outfitColours(outfit, catalog.byKey, others);
   }, [deferred.colour, deferred.sort, deferred.target, outfit, catalog]);
 
+  const query = (state: typeof deferred) => ({
+    text: state.query,
+    types: new Set<ItemType>(state.type ? [state.type] : []),
+    colour: state.colour,
+    secondaryWeight: prefs.weight,
+    tolerance: prefs.tolerance,
+  });
+
   const shown = useMemo<Shown>(() => {
     const text = deferred.query.trim().toLowerCase();
     if (deferred.sets) {
@@ -80,31 +89,22 @@ export function Wardrobe() {
       return { kind: "sets", list: sets };
     }
 
-    let list = catalog.items.filter(
-      (item) =>
-        (!deferred.type || item.type === deferred.type) &&
-        (!deferred.ownedOnly || owned.has(itemKey(item))) &&
-        (!text || item.name.toLowerCase().includes(text)),
-    );
+    const pool = deferred.ownedOnly ? catalog.items.filter((item) => owned.has(itemKey(item))) : catalog.items;
     const match = new Map<number, number>();
     if (matchColours?.length) {
+      // Closest to anything else worn, weighing main colours most.
       const labs = matchColours.map(hexToLab);
-      list = list
-        .map((item) => ({ item, d: Math.min(...labs.map((lab) => itemDistance(lab, item, 0.35))) }))
+      const list = searchItems(pool, { ...query(deferred), colour: null })
+        .map(({ item }) => ({ item, d: Math.min(...labs.map((lab) => itemDistance(lab, item, 0.35))) }))
         .sort((a, b) => a.d - b.d)
         .map((entry) => entry.item);
-    } else if (deferred.colour) {
-      const lab = hexToLab(deferred.colour);
-      list = list
-        .map((item) => ({ item, d: itemDistance(lab, item, prefs.weight) }))
-        .filter((entry) => entry.d <= prefs.tolerance)
-        .sort((a, b) => a.d - b.d)
-        .map((entry) => {
-          match.set(entry.item.id, matchPercent(entry.d));
-          return entry.item;
-        });
+      return { kind: "items", list, match };
     }
+    const hits = searchItems(pool, query(deferred));
+    for (const hit of hits) if (hit.distance !== null) match.set(hit.item.id, matchPercent(hit.distance));
+    const list = hits.map((hit) => hit.item);
     return { kind: "items", list, match };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deferred, catalog, owned, prefs.weight, prefs.tolerance, matchColours]);
 
   const total = catalog.items.length;
