@@ -338,7 +338,7 @@
           draggable: "false",
         })
       ),
-      h("div", { class: "card-body" }, h("p", { class: "card-name", title: item.name }, item.name)),
+      h("div", { class: "card-body" }, h("p", { class: "card-name", title: `${item.name}: details` }, item.name)),
       h(
         "button",
         { class: "card-add card-info", type: "button", "aria-label": `${item.name}: details`, title: "Details" },
@@ -408,7 +408,7 @@
     }
     const item = itemFromEvent(event);
     if (!item) return;
-    if (event.target.closest(".card-info")) {
+    if (event.target.closest(".card-info, .card-name")) {
       openItem(item);
       return;
     }
@@ -839,7 +839,7 @@
       h(
         "div",
         { class: "item-dialog-body" },
-        h("p", { class: "eyebrow" }, T.typeLabel(item.type, game)),
+        outfitNav(wornIn) || h("p", { class: "eyebrow" }, T.typeLabel(item.type, game)),
         h("h2", { id: "itemDialogTitle", class: "item-dialog-title" }, item.name),
         h(
           "ul",
@@ -947,6 +947,51 @@
     if (!el.dialog.open) el.dialog.showModal();
     el.dialog.scrollTop = 0;
   }
+
+  /** Worn pieces in slot order, for stepping through the outfit in the details window. */
+  function wornSlots() {
+    const current = outfit.get();
+    return T.SLOTS.filter((slot) => current[slot.id] && state.byKey.get(keyOf(current[slot.id])));
+  }
+
+  function showSlot(slotId) {
+    const item = state.byKey.get(keyOf(outfit.get()[slotId]));
+    if (item) openItem(item, slotId);
+  }
+
+  let dialogSlot = null;
+  function outfitNav(slotId) {
+    dialogSlot = null;
+    const slots = wornSlots();
+    const at = slots.findIndex((slot) => slot.id === slotId);
+    if (at < 0) return null;
+    dialogSlot = slotId;
+    const step = (by) => slots[(at + by + slots.length) % slots.length];
+    const label = (slot) => (slot.id === "off" && game.offhand ? game.offhand : slot.label);
+    return h(
+      "div",
+      { class: "dialog-nav" },
+      h("p", { class: "eyebrow" }, `${label(slots[at])} · ${at + 1} of ${slots.length}`),
+      slots.length > 1
+        ? h(
+            "span",
+            { class: "dialog-steps" },
+            h("button", { class: "icon-btn icon-btn--sm", type: "button", "aria-label": `Previous: ${label(step(-1))}`, title: `${label(step(-1))} (←)`, onclick: () => showSlot(step(-1).id) }, icon("prev", 16)),
+            h("button", { class: "icon-btn icon-btn--sm", type: "button", "aria-label": `Next: ${label(step(1))}`, title: `${label(step(1))} (→)`, onclick: () => showSlot(step(1).id) }, icon("next", 16))
+          )
+        : null
+    );
+  }
+
+  el.dialog.addEventListener("keydown", (event) => {
+    if (!dialogSlot || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
+    if (event.target.tagName === "INPUT" && event.target.type !== "checkbox") return;
+    const slots = wornSlots();
+    const at = slots.findIndex((slot) => slot.id === dialogSlot);
+    if (at < 0 || slots.length < 2) return;
+    event.preventDefault();
+    showSlot(slots[(at + (event.key === "ArrowRight" ? 1 : -1) + slots.length) % slots.length].id);
+  });
 
   el.dialog.addEventListener("click", (event) => {
     if (event.target === el.dialog) el.dialog.close();

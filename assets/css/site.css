@@ -3545,3 +3545,35 @@ p.hero-facts {
     font-size: var(--t-xl);
   }
 }
+
+/* Details: a worn piece's window steps through the rest of the outfit. */
+.dialog-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.dialog-nav .eyebrow {
+  margin: 0;
+}
+
+.dialog-steps {
+  display: inline-flex;
+  gap: var(--s-1);
+}
+
+/* The name is the other way into a piece's details. */
+.room .card-name {
+  cursor: pointer;
+}
+
+.room .card-name:hover {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: rgba(var(--ember), 0.5);
+  text-underline-offset: 3px;
+}
+
+.item-dialog-body .own-toggle + .own-toggle {
+  margin-left: var(--s-5);
+}

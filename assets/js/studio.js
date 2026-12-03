@@ -99,13 +99,11 @@
   /* ---------------- Body parts ----------------
      Choosing a part shows its pieces in the wardrobe; choosing it again opens what's worn there. */
 
+  /* A worn part opens its piece's details in one tap, and the grid behind
+     switches to that part so a replacement is one tap away after closing. */
   function pickSlot(slotId) {
-    const entry = outfit.get()[slotId];
-    if (state.target === slotId && entry) {
-      emit("room:details", { slot: slotId });
-      return;
-    }
     emit("room:slot", { slot: slotId });
+    if (outfit.get()[slotId]) emit("room:details", { slot: slotId });
   }
 
   document.addEventListener("room:target", (event) => {
@@ -128,7 +126,7 @@
               class: "rail-button",
               type: "button",
               "aria-pressed": String(state.target === slot.id),
-              "aria-label": entry ? `${slotLabel(slot)}: ${entry.name}` : `${slotLabel(slot)}: empty`,
+              "aria-label": entry ? `${slotLabel(slot)}: ${entry.name}, details` : `${slotLabel(slot)}: choose a piece`,
               title: entry ? `${slotLabel(slot)}: ${entry.name}` : slotLabel(slot),
             },
             entry ? h("img", { src: T.iconUrl(gameKey, entry), alt: "", draggable: "false" }) : h("span", { class: "rail-empty" }, slot.id === "main" ? "Main" : slot.id === "off" ? "Off" : slotLabel(slot)),
