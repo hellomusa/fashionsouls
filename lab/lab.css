@@ -1,0 +1,17 @@
+/* Lab prototypes. Uses site.css tokens only. */
+.lab { min-height: 100dvh; display: flex; flex-direction: column; }
+.lab-bar { display: flex; align-items: center; gap: var(--s-4); padding: var(--s-3) var(--gutter, 24px); border-bottom: 1px solid var(--line); font-size: var(--t-sm); position: relative; z-index: 5; }
+.lab-bar .lab-title { white-space: nowrap; font-family: "Cormorant Garamond", serif; font-size: var(--t-lg); color: var(--text); text-decoration: none; }
+.lab-bar nav { min-width: 0; display: flex; gap: var(--s-3); overflow-x: auto; scrollbar-width: none; margin-left: auto; }
+.lab-bar nav a { color: var(--muted); text-decoration: none; white-space: nowrap; }
+.lab-bar nav a[aria-current] { color: var(--text); }
+.lab-note { color: var(--faint); font-size: var(--t-xs); }
+.fig { position: relative; }
+.lab button { font: inherit; color: inherit; }
+.lab-btn { height: var(--h-md); padding: 0 var(--s-4); border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--surface); color: var(--text); cursor: pointer; font-weight: 500; }
+.lab-btn:hover { border-color: rgba(var(--ember), .5); }
+.lab-btn.primary { border-color: rgba(var(--ember), .6); box-shadow: 0 0 18px rgba(var(--ember), .15) inset; }
+.thumb { width: 100%; aspect-ratio: 1; object-fit: contain; display: block; }
+.lab-kbd { font-size: var(--t-xs); color: var(--faint); }
+.lab-kbd kbd { font: inherit; border: 1px solid var(--line-strong); border-radius: var(--r-sm); padding: 0 5px; }
+.lab-btn:disabled { opacity: .4; cursor: default; border-color: var(--line); }

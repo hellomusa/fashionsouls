@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <base href="../">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=EB+Garamond:wght@400;500&display=swap">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="lab/lab.css">
+  <script src="assets/js/theme.js"></script>
+  <script src="assets/js/core.js" defer></script>
+  <script src="assets/js/figure.js" defer></script>
+  <script src="lab/lab.js" defer></script>
+  <title>Dressing room — Lab</title>
+  <style>
+    .dr { flex: 1; display: grid; grid-template-columns: 240px minmax(0, 1fr); grid-template-rows: 1fr auto; min-height: 0; }
+    .dr-slots { display: flex; flex-direction: column; gap: var(--s-1); padding: var(--s-5) var(--s-4); border-right: 1px solid var(--line); }
+    .dr-slot { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-2); border: 1px solid transparent; border-radius: var(--r-sm); background: none; cursor: pointer; text-align: left; }
+    .dr-slot:hover { background: var(--surface-2); }
+    .dr-slot[aria-pressed="true"] { border-color: rgba(var(--ember), .55); box-shadow: 0 0 16px rgba(var(--ember), .12); }
+    .dr-slot .sq { width: 44px; height: 44px; flex: none; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); }
+    .dr-slot .sq img { width: 100%; height: 100%; object-fit: contain; }
+    .dr-slot b { font-weight: 500; display: block; font-size: var(--t-sm); }
+    .dr-slot small { color: var(--muted); font-size: var(--t-xs); display: block; line-height: var(--lh-ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px; }
+    .dr-stage { position: relative; min-height: 0; }
+    .dr-stage .fig { position: absolute; inset: var(--s-4) 0 var(--s-8); }
+    .dr-name { position: absolute; left: 0; right: 0; bottom: var(--s-3); text-align: center; font-family: "Cormorant Garamond", serif; font-size: var(--t-xl); line-height: 1; }
+    .dr-name small { display: block; font-family: "EB Garamond", serif; font-size: var(--t-xs); color: var(--faint); margin-top: var(--s-1); }
+    .dr-strip-wrap { grid-column: 1 / -1; border-top: 1px solid var(--line); position: relative; background: var(--surface); }
+    .dr-strip-head { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-2) var(--s-4) 0; font-size: var(--t-sm); color: var(--muted); }
+    .dr-strip-head input { height: var(--h-sm); border: 1px solid var(--line); background: var(--bg); color: var(--text); border-radius: var(--r-sm); padding: 0 var(--s-2); font: inherit; width: 180px; }
+    .dr-sort { display: flex; gap: var(--s-1); margin-left: auto; }
+    .dr-sort button { height: var(--h-sm); padding: 0 var(--s-2); border: 1px solid transparent; background: none; color: var(--muted); border-radius: var(--r-sm); cursor: pointer; }
+    .dr-sort button[aria-pressed="true"] { color: var(--text); border-color: var(--line-strong); }
+    .dr-strip { display: flex; gap: var(--s-2); overflow-x: auto; scroll-snap-type: x mandatory; padding: var(--s-3) calc(50% - 48px) var(--s-4); scrollbar-width: none; }
+    .dr-strip::-webkit-scrollbar { display: none; }
+    .dr-card { flex: none; width: 96px; scroll-snap-align: center; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--bg); padding: 4px; cursor: pointer; opacity: .55; transition: opacity .2s, border-color .2s, transform .2s; }
+    .dr-card.is-centre { opacity: 1; border-color: rgba(var(--ember), .7); box-shadow: 0 0 20px rgba(var(--ember), .18); transform: translateY(-3px); }
+    .dr-card.none { display: grid; place-items: center; color: var(--faint); font-size: var(--t-xs); aspect-ratio: 1; height: auto; }
+    .dr-reticle { position: absolute; left: 50%; bottom: calc(var(--s-4) - 6px); width: 7px; height: 7px; background: rgba(var(--ember), .9); transform: translateX(-50%) rotate(45deg); pointer-events: none; }
+    @media (max-width: 720px) {
+      .dr { grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto auto; }
+      .dr-slots { flex-direction: row; overflow-x: auto; border-right: 0; border-top: 1px solid var(--line); padding: var(--s-2) var(--s-3); order: 2; scrollbar-width: none; }
+      .dr-slot { flex-direction: column; gap: 2px; padding: var(--s-1); flex: 1 0 52px; }
+      .dr-slot small { display: none; }
+      .dr-slot b { font-size: var(--t-xs); white-space: nowrap; }
+      #count { display: none; }
+      .dr-strip-head input { flex: 1; }
+      .dr-slot .sq { width: 40px; height: 40px; }
+      .dr-stage { order: 1; min-height: 52dvh; }
+      .dr-strip-wrap { order: 3; }
+      .dr-strip-head input { width: 120px; }
+      .dr-card { width: 76px; }
+      .dr-strip { padding-inline: calc(50% - 38px); }
+      .lab-kbd { display: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="lab">
+  <div class="lab-bar"><a class="lab-title" href="lab/">Dressing room</a><span class="lab-kbd"><kbd>←</kbd><kbd>→</kbd> piece · <kbd>↑</kbd><kbd>↓</kbd> part</span><nav id="games"></nav></div>
+  <div class="dr">
+    <div class="dr-slots" id="slots"></div>
+    <div class="dr-stage"><div class="fig" id="fig"></div><div class="dr-name" id="name"></div></div>
+    <div class="dr-strip-wrap">
+      <div class="dr-strip-head"><input id="q" type="search" placeholder="Search" aria-label="Search pieces"><span id="count"></span>
+        <div class="dr-sort"><button data-sort="az" aria-pressed="true">A–Z</button><button data-sort="match">Matching</button></div></div>
+      <div class="dr-strip" id="strip"></div>
+      <span class="dr-reticle"></span>
+    </div>
+  </div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const { T, gameKey, miniStore, keyOf, typeFor, rank, ready, gameLinks } = Lab;
+  const { h } = T;
+  gameLinks(document.getElementById("games"));
+  const { items, byKey, sets } = await ready();
+  const start = Lab.pick(sets.filter((s) => s.list.length === 4)) || sets[0];
+  const outfit = miniStore(Lab.fromSet(start));
+  const state = { slot: "chest", sort: "az", q: "", list: [], centre: -1 };
+  const el = { slots: document.getElementById("slots"), strip: document.getElementById("strip"), name: document.getElementById("name"), q: document.getElementById("q"), count: document.getElementById("count") };
+
+  T.Figure.mount(document.getElementById("fig"), { gameKey, outfit, onSelect: (slot) => slot && choose(slot) });
+
+  function drawSlots() {
+    el.slots.replaceChildren(...T.SLOTS.map((s) => {
+      const worn = outfit.get()[s.id];
+      return h("button", { class: "dr-slot", "aria-pressed": String(s.id === state.slot), onclick: () => choose(s.id) },
+        h("span", { class: "sq" }, worn ? h("img", { src: T.iconUrl(gameKey, worn), alt: "" }) : null),
+        h("span", null, h("b", null, matchMedia("(max-width: 720px)").matches ? s.label.replace(" hand", "") : s.label), h("small", null, worn ? worn.name : "Nothing")));
+    }));
+  }
+
+  function listFor() {
+    const type = typeFor(state.slot);
+    let list;
+    if (state.sort === "match") {
+      const others = Object.entries(outfit.get()).filter(([k]) => k !== state.slot).map(([, e]) => byKey.get(keyOf(e))).filter(Boolean).map((i) => i.primaryColor);
+      list = rank(items, type, others).map((r) => r.item);
+    } else list = items.filter((i) => i.type === type).sort((a, b) => a.name.localeCompare(b.name));
+    const q = state.q.trim().toLowerCase();
+    return q ? list.filter((i) => i.name.toLowerCase().includes(q)) : list;
+  }
+
+  function drawStrip() {
+    state.list = [null, ...listFor()];
+    el.count.textContent = `${state.list.length - 1} pieces`;
+    el.strip.replaceChildren(...state.list.map((item, i) => item
+      ? h("button", { class: "dr-card", title: item.name, onclick: () => go(i) }, h("img", { class: "thumb", src: T.iconUrl(gameKey, item), alt: item.name, loading: "lazy" }))
+      : h("button", { class: "dr-card none", onclick: () => go(i) }, "None")));
+    const worn = outfit.get()[state.slot];
+    const at = worn ? state.list.findIndex((i) => i && keyOf(i) === keyOf(worn)) : 0;
+    state.centre = -1;
+    go(at < 0 ? 0 : at, "instant");
+  }
+
+  function go(i, behavior = "smooth") {
+    i = Math.max(0, Math.min(state.list.length - 1, i));
+    const card = el.strip.children[i];
+    el.strip.scrollTo({ left: card.offsetLeft - (el.strip.clientWidth - card.offsetWidth) / 2, behavior });
+    if (behavior === "instant") settle();
+  }
+
+  function centreIndex() {
+    const mid = el.strip.scrollLeft + el.strip.clientWidth / 2;
+    let best = 0, dist = Infinity;
+    [...el.strip.children].forEach((c, i) => { const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < dist) { dist = d; best = i; } });
+    return best;
+  }
+
+  function settle() {
+    const i = centreIndex();
+    [...el.strip.children].forEach((c, j) => c.classList.toggle("is-centre", j === i));
+    const item = state.list[i];
+    el.name.replaceChildren(item ? item.name : "Nothing", h("small", null, T.SLOTS.find((s) => s.id === state.slot).label));
+    if (i === state.centre) return;
+    state.centre = i;
+    const worn = outfit.get()[state.slot];
+    if ((worn && item && keyOf(worn) === keyOf(item)) || (!worn && !item)) return;
+    outfit.put(state.slot, item);
+  }
+
+  let timer;
+  el.strip.addEventListener("scroll", () => {
+    const i = centreIndex();
+    [...el.strip.children].forEach((c, j) => c.classList.toggle("is-centre", j === i));
+    clearTimeout(timer); timer = setTimeout(settle, 90);
+  }, { passive: true });
+
+  function choose(slot) { state.slot = slot; state.q = ""; el.q.value = ""; drawSlots(); drawStrip(); }
+  outfit.subscribe(drawSlots);
+  el.q.addEventListener("input", () => { state.q = el.q.value; drawStrip(); });
+  document.querySelectorAll("[data-sort]").forEach((b) => b.addEventListener("click", () => {
+    state.sort = b.dataset.sort;
+    document.querySelectorAll("[data-sort]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    drawStrip();
+  }));
+  document.addEventListener("keydown", (e) => {
+    if (e.target === el.q) return;
+    const order = T.SLOTS.map((s) => s.id), at = order.indexOf(state.slot);
+    if (e.key === "ArrowRight") go(centreIndex() + 1);
+    else if (e.key === "ArrowLeft") go(centreIndex() - 1);
+    else if (e.key === "ArrowDown") choose(order[(at + 1) % order.length]);
+    else if (e.key === "ArrowUp") choose(order[(at + order.length - 1) % order.length]);
+    else return;
+    e.preventDefault();
+  });
+  drawSlots(); drawStrip();
+});
+</script>
+</body>
+</html>

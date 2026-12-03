@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <base href="../">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=EB+Garamond:wght@400;500&display=swap">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="lab/lab.css">
+  <script src="assets/js/theme.js"></script>
+  <script src="assets/js/core.js" defer></script>
+  <script src="assets/js/figure.js" defer></script>
+  <script src="lab/lab.js" defer></script>
+  <title>Dress in a colour — Lab</title>
+  <style>
+    .di { flex: 1; display: grid; grid-template-columns: 260px minmax(0, 1fr) 340px; min-height: 0; }
+    .di-pick { padding: var(--s-5) var(--s-4); border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: var(--s-4); }
+    .di-pick h2, .di-alts h2 { font: 500 var(--t-sm) "EB Garamond", serif; color: var(--muted); margin: 0; }
+    .di-tones { display: flex; gap: var(--s-2); }
+    .di-tones button { flex: 1; height: var(--h-md); border: 1px solid var(--line); border-radius: var(--r-sm); background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: var(--s-2); }
+    .di-tones button[aria-pressed="true"] { border-color: rgba(var(--ember), .6); }
+    .di-tones i { width: 12px; height: 12px; transform: rotate(45deg); border: 1px solid var(--line-strong); }
+    .di-sw { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s-2); }
+    .di-sw button { aspect-ratio: 1; border: 1px solid var(--line); border-radius: var(--r-sm); background: none; cursor: pointer; display: grid; place-items: center; padding: 0; }
+    .di-sw button span { width: 46%; aspect-ratio: 1; transform: rotate(45deg); }
+    .di-sw button[aria-pressed="true"] { border-color: rgba(var(--ember), .7); box-shadow: 0 0 14px rgba(var(--ember), .15); }
+    .di-custom { display: flex; align-items: center; gap: var(--s-2); color: var(--muted); font-size: var(--t-sm); }
+    .di-custom input { width: 40px; height: 32px; border: 1px solid var(--line); background: none; padding: 2px; border-radius: var(--r-sm); }
+    .di-stage { position: relative; }
+    .di-stage .fig { position: absolute; inset: var(--s-4) 0; }
+    .di-alts { padding: var(--s-5) var(--s-4); border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: var(--s-4); overflow-y: auto; }
+    .di-row b { display: block; font-weight: 500; font-size: var(--t-sm); }
+    .di-row small { display: block; color: var(--muted); font-size: var(--t-xs); margin-bottom: var(--s-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .di-row div { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--s-1); }
+    .di-row button { border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); padding: 2px; cursor: pointer; }
+    .di-row button[aria-pressed="true"] { border-color: rgba(var(--ember), .7); }
+    @media (max-width: 900px) {
+      .di { grid-template-columns: minmax(0, 1fr); }
+      .di-pick { border: 0; padding: var(--s-3); gap: var(--s-2); }
+      .di-pick h2, .di-custom { display: none; }
+      .di-sw { display: flex; overflow-x: auto; scrollbar-width: none; }
+      .di-sw button { flex: 0 0 40px; }
+      .di-stage { min-height: 56dvh; }
+      .di-alts { border: 0; border-top: 1px solid var(--line); padding: var(--s-3); }
+    }
+  </style>
+</head>
+<body>
+<div class="lab">
+  <div class="lab-bar"><a class="lab-title" href="lab/">Dress in a colour</a><nav id="games"></nav></div>
+  <div class="di">
+    <div class="di-pick">
+      <div class="di-tones"><button data-tone="0" aria-pressed="true"><i id="t0"></i>Main</button><button data-tone="1"><i id="t1"></i>Trim</button></div>
+      <h2>Main is the chest and legs. Trim is the head and hands.</h2>
+      <div class="di-sw" id="sw"></div>
+      <label class="di-custom"><input type="color" id="custom">Any colour</label>
+      <label class="di-custom"><input type="checkbox" id="arms" style="width:auto;height:auto">Weapons too</label>
+    </div>
+    <div class="di-stage"><div class="fig" id="fig"></div></div>
+    <div class="di-alts" id="alts"></div>
+  </div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const { T, gameKey, miniStore, keyOf, typeFor, rank, ready, gameLinks } = Lab;
+  const { h } = T;
+  gameLinks(document.getElementById("games"));
+  const { items } = await ready();
+  const TINCTURES = [["Or", "#c9a23a"], ["Argent", "#d6d4ce"], ["Gules", "#9b2a24"], ["Azure", "#2d4f8e"], ["Vert", "#3c6a3a"], ["Purpure", "#693b73"], ["Sable", "#1c1b1a"], ["Tenné", "#ad5f2a"], ["Sanguine", "#6c2420"], ["Murrey", "#7a3550"], ["Bone", "#c9bc9b"], ["Ash", "#6c6965"]];
+  const tones = ["#6c2420", "#c9a23a"];
+  let tone = 0;
+  const outfit = miniStore();
+  T.Figure.mount(document.getElementById("fig"), { gameKey, outfit, interactive: false });
+  const sw = document.getElementById("sw");
+  TINCTURES.forEach(([name, hex]) => sw.append(h("button", { title: name, "data-hex": hex, onclick: () => setTone(hex) }, h("span", { style: { background: hex } }))));
+  document.getElementById("custom").addEventListener("input", (e) => setTone(e.target.value));
+  document.getElementById("arms").addEventListener("change", dress);
+  document.querySelectorAll("[data-tone]").forEach((b) => b.addEventListener("click", () => { tone = Number(b.dataset.tone); paintTones(); }));
+
+  function setTone(hex) { tones[tone] = hex; paintTones(); dress(); }
+  function paintTones() {
+    document.getElementById("t0").style.background = tones[0];
+    document.getElementById("t1").style.background = tones[1];
+    document.querySelectorAll("[data-tone]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.tone) === tone)));
+    sw.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.hex === tones[tone])));
+    document.getElementById("custom").value = tones[tone];
+  }
+
+  const plan = { head: 1, chest: 0, hands: 1, legs: 0, main: 0, off: 1 };
+  let ranked = {};
+  function dress() {
+    const slots = T.SLOTS.filter((s) => document.getElementById("arms").checked || !["main", "off"].includes(s.id));
+    ranked = {};
+    const next = {};
+    slots.forEach((s) => {
+      ranked[s.id] = rank(items, typeFor(s.id), [tones[plan[s.id]]]).slice(0, 5).map((r) => r.item);
+      if (ranked[s.id][0]) next[s.id] = ranked[s.id][0];
+    });
+    outfit.set(Object.fromEntries(Object.entries(next).map(([k, i]) => [k, { name: i.name, image: i.image, type: i.type }])));
+  }
+
+  outfit.subscribe((o) => {
+    document.getElementById("alts").replaceChildren(...Object.entries(ranked).map(([slot, list]) => {
+      const worn = o[slot];
+      return h("div", { class: "di-row" }, h("b", null, T.SLOTS.find((s) => s.id === slot).label), h("small", null, worn ? worn.name : "Nothing close"),
+        h("div", null, list.map((item) => h("button", { title: item.name, "aria-pressed": String(!!worn && keyOf(worn) === keyOf(item)), onclick: () => outfit.put(slot, item) },
+          h("img", { class: "thumb", src: T.iconUrl(gameKey, item), alt: item.name })))));
+    }));
+  });
+  paintTones(); dress();
+});
+</script>
+</body>
+</html>
