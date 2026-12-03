@@ -4,7 +4,7 @@
  */
 import { RawItemSchema } from "./catalog";
 import { StatsSchema } from "./stats";
-import { getGame } from "./games";
+import { PIECE_COUNTS, getGame } from "./games";
 import { catalog, fileExists, gameKeys, rawItems, readJson } from "../test/fixtures";
 
 describe.each(gameKeys)("%s data", (gameKey) => {
@@ -17,6 +17,10 @@ describe.each(gameKeys)("%s data", (gameKey) => {
       return result.success ? [] : [`#${index} ${(entry as { name?: string }).name}: ${result.error.issues[0]?.message}`];
     });
     expect(problems).toEqual([]);
+  });
+
+  it("matches the piece count shown before data loads", () => {
+    expect(raw.length).toBe(PIECE_COUNTS[gameKey]);
   });
 
   it("has no duplicate name within a type", () => {

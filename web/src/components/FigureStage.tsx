@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { getSlot, type GameKey, type Outfit, type SlotId } from "../core";
 import { EMPTY_SCENE, FRAME, compose, contentFrame, hitTest, paint, type Hit, type Layer, type Scene, type Transform } from "../figure";
 
@@ -10,19 +10,25 @@ interface Props {
   onSelect?: (slot: SlotId) => void;
   /** "fixed" keeps the whole figure frame; "content" crops tight to what's worn. */
   fit?: "fixed" | "content";
+  /** Class of the box the canvas fills (it sizes the figure). */
   className?: string;
+  /** A slot to light up from outside, such as the body-part rail. */
+  highlight?: SlotId | null;
+  /** Shown over the figure, such as an empty-state hint. */
+  children?: ReactNode;
 }
 
 /**
  * The dressed figure on a canvas. Re-composes when the outfit changes, fades
  * new pieces in, highlights the piece under the pointer and reports taps by slot.
  */
-export function FigureStage({ gameKey, outfit, onSelect, fit = "fixed", className }: Props) {
+export function FigureStage({ gameKey, outfit, onSelect, fit = "fixed", className = "stage", highlight = null, children }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef<Scene>(EMPTY_SCENE);
   const transformRef = useRef<Transform | null>(null);
   const highlightRef = useRef<SlotId | null>(null);
+  const hoverRef = useRef<SlotId | null>(null);
   const bornRef = useRef(new WeakMap<Layer, number>());
   const frameRequest = useRef(0);
   const [tip, setTip] = useState<{ text: string; x: number; y: number } | null>(null);
@@ -49,7 +55,7 @@ export function FigureStage({ gameKey, outfit, onSelect, fit = "fixed", classNam
       scene,
       { x: 0, y: 0, width: canvas.width, height: canvas.height },
       {
-        highlight: highlightRef.current,
+        highlight: hoverRef.current ?? highlightRef.current,
         fade,
         frame: fit === "content" ? contentFrame(scene, 0.06) : FRAME,
         background: fit !== "content",
@@ -73,6 +79,9 @@ export function FigureStage({ gameKey, outfit, onSelect, fit = "fixed", classNam
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.max(1, Math.round(rect.width * dpr));
       canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      // A canvas sizes itself by its pixel count unless told otherwise.
+      canvas.style.width = `${rect.width}px`;
+      canvas.style.height = `${rect.height}px`;
       drawRef.current();
     };
     const resizer = new ResizeObserver(resize);
@@ -116,15 +125,22 @@ export function FigureStage({ gameKey, outfit, onSelect, fit = "fixed", classNam
   };
 
   const setHighlight = (slot: SlotId | null) => {
-    if (slot === highlightRef.current) return;
-    highlightRef.current = slot;
+    if (slot === hoverRef.current) return;
+    hoverRef.current = slot;
     drawRef.current();
   };
 
+  useEffect(() => {
+    highlightRef.current = highlight;
+    drawRef.current();
+  }, [highlight]);
+
   return (
-    <div ref={containerRef} className={`figure-stage${className ? ` ${className}` : ""}`} data-empty={empty || undefined}>
+    <div ref={containerRef} className={className} data-empty={empty || undefined}>
+      {children}
       <canvas
         ref={canvasRef}
+        className="figure-canvas"
         role="img"
         aria-label={empty ? "Empty mannequin" : "Your outfit on a figure"}
         onPointerMove={(event) => {
@@ -149,9 +165,9 @@ export function FigureStage({ gameKey, outfit, onSelect, fit = "fixed", classNam
         }}
       />
       {tip && (
-        <span className="figure-tip" style={{ transform: `translate(${tip.x}px, ${tip.y}px)` }}>
+        <div className="stage-tip" style={{ transform: `translate(${tip.x}px, ${tip.y}px)` }}>
           {tip.text}
-        </span>
+        </div>
       )}
     </div>
   );

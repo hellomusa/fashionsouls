@@ -1,40 +1,40 @@
-import { Suspense } from "react";
-import { BRAND, getGame } from "../core";
-import { useGameRoute, gameHref, navigate } from "./route";
-import { GamePicker } from "../components/GamePicker";
-import { DressingRoom } from "../components/DressingRoom";
-import { ErrorBoundary } from "../components/ErrorBoundary";
+import { useEffect } from "react";
+import { Home } from "../features/home/Home";
+import { About, NotFound } from "../features/pages/About";
+import { Room } from "../features/room/Room";
+import { installMenuBehaviour } from "../ui/menus";
+import { Toaster } from "../ui/toast";
+import { Footer, Header } from "./Header";
+import { metaFor } from "./meta";
+import { useRoute } from "./router";
 
 export function App() {
-  const gameKey = useGameRoute();
-  const game = gameKey ? getGame(gameKey) : null;
+  const route = useRoute();
+
+  useEffect(installMenuBehaviour, []);
+  useEffect(() => {
+    const meta = metaFor(route);
+    document.title = meta.title;
+    document.querySelector('meta[name="description"]')?.setAttribute("content", meta.description);
+  }, [route]);
 
   return (
     <>
-      <header className="site-header">
-        <a
-          className="brand"
-          href={gameHref(null)}
-          onClick={(event) => {
-            event.preventDefault();
-            navigate(gameHref(null));
-          }}
-        >
-          {BRAND.name}
-        </a>
-        {game && <span className="crumb">{game.title}</span>}
-      </header>
-      <main>
-        {gameKey ? (
-          <ErrorBoundary key={gameKey}>
-            <Suspense fallback={<p className="status">Loading the wardrobe…</p>}>
-              <DressingRoom gameKey={gameKey} />
-            </Suspense>
-          </ErrorBoundary>
-        ) : (
-          <GamePicker />
-        )}
-      </main>
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
+      <Header route={route} />
+      {route.page === "home" ? (
+        <Home />
+      ) : route.page === "room" ? (
+        <Room key={route.game} gameKey={route.game} />
+      ) : route.page === "about" ? (
+        <About />
+      ) : (
+        <NotFound />
+      )}
+      {route.page !== "room" && <Footer />}
+      <Toaster />
     </>
   );
 }

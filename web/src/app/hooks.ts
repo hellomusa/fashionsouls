@@ -1,12 +1,14 @@
-import { useMemo, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import {
   createOutfitStore,
   createOwnedStore,
+  createPresetStore,
   loadCatalog,
   type Catalog,
   type GameKey,
   type OutfitStore,
   type OwnedStore,
+  type PresetStore,
 } from "../core";
 
 /** Read any core store (subscribe + getSnapshot) as React state. */
@@ -26,8 +28,20 @@ function perGame<S>(make: (key: GameKey) => S): (key: GameKey) => S {
 
 export const outfitStore: (key: GameKey) => OutfitStore = perGame((key) => createOutfitStore(key));
 export const ownedStore: (key: GameKey) => OwnedStore = perGame((key) => createOwnedStore(key));
+export const presetStore: (key: GameKey) => PresetStore = perGame((key) => createPresetStore(key));
 
-/** Catalog promise for React 19's use(); cached, so it's stable across renders. */
-export function useCatalogPromise(gameKey: GameKey): Promise<Catalog> {
-  return useMemo(() => loadCatalog(gameKey), [gameKey]);
+/**
+ * Catalog promise for React 19's use(). Cached per game, so it's stable across
+ * renders and a second visit to a room doesn't fetch again. A failed load is
+ * forgotten, so the next visit retries.
+ */
+const catalogs = new Map<GameKey, Promise<Catalog>>();
+export function loadCatalogCached(gameKey: GameKey): Promise<Catalog> {
+  let promise = catalogs.get(gameKey);
+  if (!promise) {
+    promise = loadCatalog(gameKey);
+    promise.catch(() => catalogs.delete(gameKey));
+    catalogs.set(gameKey, promise);
+  }
+  return promise;
 }

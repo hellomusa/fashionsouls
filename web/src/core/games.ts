@@ -2,7 +2,7 @@
 
 export const BRAND = {
   name: "Fashion Souls",
-  tagline: "Colour-matched armour for Souls games",
+  tagline: "Colour-matched armour for Elden Ring, Dark Souls and Bloodborne",
 } as const;
 
 export type GameKey = "eldenring" | "bloodborne" | "demonssouls" | "ds1" | "ds2" | "ds3";
@@ -20,16 +20,69 @@ export interface Game {
   offhand?: string;
   /** Wiki base URL for games whose data carries no links. */
   wiki?: string;
+  /** One line for the page description and link previews. */
+  blurb: string;
 }
 
 export const GAMES: readonly Game[] = [
-  { key: "eldenring", title: "Elden Ring", cover: "elden-ring", stats: true },
-  { key: "bloodborne", title: "Bloodborne", cover: "bloodborne", offhand: "Firearms" },
-  { key: "demonssouls", title: "Demon's Souls", cover: "demons-souls", wiki: "https://demonssouls.wiki.fextralife.com/" },
-  { key: "ds1", title: "Dark Souls Remastered", short: "Dark Souls", cover: "dark-souls", wiki: "https://darksouls.wiki.fextralife.com/" },
-  { key: "ds2", title: "Dark Souls II", cover: "dark-souls-2" },
-  { key: "ds3", title: "Dark Souls III", cover: "dark-souls-3", stats: true },
+  {
+    key: "eldenring",
+    title: "Elden Ring",
+    cover: "elden-ring",
+    stats: true,
+    blurb: "Dress your Tarnished in any armour and weapon, from Limgrave to the Haligtree.",
+  },
+  {
+    key: "bloodborne",
+    title: "Bloodborne",
+    cover: "bloodborne",
+    offhand: "Firearms",
+    blurb: "Put together a hunter's look, attire, trick weapons and firearms included.",
+  },
+  {
+    key: "demonssouls",
+    title: "Demon's Souls",
+    cover: "demons-souls",
+    wiki: "https://demonssouls.wiki.fextralife.com/",
+    blurb: "Dress for your journey through Boletaria in any armour and weapon.",
+  },
+  {
+    key: "ds1",
+    title: "Dark Souls Remastered",
+    short: "Dark Souls",
+    cover: "dark-souls",
+    wiki: "https://darksouls.wiki.fextralife.com/",
+    blurb: "Dress your Chosen Undead in any armour and weapon from Lordran.",
+  },
+  {
+    key: "ds2",
+    title: "Dark Souls II",
+    cover: "dark-souls-2",
+    blurb: "Dress your Bearer of the Curse in any armour and weapon from Drangleic.",
+  },
+  {
+    key: "ds3",
+    title: "Dark Souls III",
+    cover: "dark-souls-3",
+    stats: true,
+    blurb: "Dress your Ashen One in any armour and weapon from Lothric.",
+  },
 ];
+
+/**
+ * Pieces per game, for menus and the home page before any data loads.
+ * data.test.ts fails if these drift from the data files.
+ */
+export const PIECE_COUNTS: Record<GameKey, number> = {
+  eldenring: 1181,
+  bloodborne: 180,
+  demonssouls: 211,
+  ds1: 443,
+  ds2: 662,
+  ds3: 640,
+};
+
+export const TOTAL_PIECES = Object.values(PIECE_COUNTS).reduce((sum, n) => sum + n, 0);
 
 /** Item types as stored in the data files. */
 export const TYPES = ["head", "chest", "hands", "legs", "weapons", "shields"] as const;
