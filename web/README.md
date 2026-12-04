@@ -24,7 +24,8 @@ React 19 · TypeScript · Vite · Zod · Vitest · Playwright · GitHub Actions 
 - **Style.** Shuffle (keeps locked pieces), Complete (fills empty slots with the
   closest matches), whole armour sets inferred from item names, an owned-pieces
   filter, and equip-load rolls from each game's weights.
-- **Keep and share.** Saved looks and owned pieces stay in localStorage, with undo
+- **Keep and share.** Bookmark a look and it waits in the Saved tab, drawn on a small
+  figure. Saved looks and owned pieces stay in localStorage, with undo
   throughout. Share links carry readable names (`?head=Alva+Helm&…`). Looks export
   as 4:5 post or 9:16 story images, and Present mode is a full-screen view for
   screen recording.

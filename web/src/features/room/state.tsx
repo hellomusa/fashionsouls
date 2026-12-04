@@ -57,13 +57,15 @@ function readPrefs(): Prefs {
 /* ---------- View state ---------- */
 
 export type Sort = "az" | "match";
+export type Shelf = "sets" | "saved";
 
 export interface ViewState {
   query: string;
   colour: string | null;
   /** The open tab: one type, or null for All. */
   type: ItemType | null;
-  sets: boolean;
+  /** A shelf of whole looks instead of pieces: armour sets, or the looks you saved. */
+  shelf: Shelf | null;
   ownedOnly: boolean;
   /** The body part being dressed: a tap wears pieces there. */
   target: SlotId | null;
@@ -83,7 +85,8 @@ type Action =
   | { type: "query"; value: string }
   | { type: "colour"; value: string | null }
   | { type: "tab"; value: ItemType | null }
-  | { type: "sets" }
+  | { type: "shelf"; value: Shelf }
+  | { type: "showSaved" }
   | { type: "ownedOnly" }
   | { type: "slot"; value: SlotId }
   | { type: "sort"; value: Sort }
@@ -94,15 +97,15 @@ type Action =
   | { type: "reset" };
 
 /** A tab of one type means that body part is being dressed. Hands keep their side. */
-function targetFor(type: ItemType | null, sets: boolean, previous: SlotId | null): SlotId | null {
-  if (sets || !type) return null;
+function targetFor(type: ItemType | null, shelf: Shelf | null, previous: SlotId | null): SlotId | null {
+  if (shelf || !type) return null;
   if (type === "weapons") return previous === "off" ? "off" : "main";
   if (type === "shields") return previous === "main" ? "main" : "off";
   return type;
 }
 
 function withTarget(state: ViewState): ViewState {
-  const target = targetFor(state.type, state.sets, state.target);
+  const target = targetFor(state.type, state.shelf, state.target);
   return { ...state, target, sort: target ? state.sort : "az" };
 }
 
@@ -114,16 +117,18 @@ function reducer(state: ViewState, action: Action): ViewState {
       return { ...state, colour: action.value };
     case "tab": {
       // Tabs pick one category; tapping the open one goes back to All.
-      const type = action.value && state.type === action.value && !state.sets ? null : action.value;
-      return withTarget({ ...state, sets: false, type });
+      const type = action.value && state.type === action.value && !state.shelf ? null : action.value;
+      return withTarget({ ...state, shelf: null, type });
     }
-    case "sets":
-      return withTarget({ ...state, sets: !state.sets, type: null });
+    case "shelf":
+      return withTarget({ ...state, shelf: state.shelf === action.value ? null : action.value, type: null });
+    case "showSaved":
+      return withTarget({ ...state, shelf: "saved", type: null, sheet: false, reveal: state.reveal + 1 });
     case "ownedOnly":
       return { ...state, ownedOnly: !state.ownedOnly };
     case "slot": {
       const slot = getSlot(action.value);
-      return { ...state, sets: false, type: slot.accepts[0] ?? null, target: slot.id, reveal: state.reveal + 1 };
+      return { ...state, shelf: null, type: slot.accepts[0] ?? null, target: slot.id, reveal: state.reveal + 1 };
     }
     case "sort":
       return { ...state, sort: action.value };
@@ -136,21 +141,22 @@ function reducer(state: ViewState, action: Action): ViewState {
     case "present":
       return { ...state, presenting: action.value, sheet: false };
     case "reset":
-      return withTarget({ ...state, query: "", colour: null, type: null, sets: false });
+      return withTarget({ ...state, query: "", colour: null, type: null, shelf: null });
   }
 }
 
-/** Filters from the URL: ?q=name&c=8c2f2a&t=chest&view=sets */
+/** Filters from the URL: ?q=name&c=8c2f2a&t=chest&view=sets|saved */
 function readUrl(): ViewState {
   const params = new URLSearchParams(location.search);
   const t = params.get("t")?.split(",")[0];
   const type = TYPES.find((entry) => entry === t) ?? null;
-  const sets = params.get("view") === "sets";
+  const view = params.get("view");
+  const shelf: Shelf | null = view === "sets" || view === "saved" ? view : null;
   return withTarget({
     query: params.get("q") ?? "",
     colour: normalizeHex(params.get("c") ?? "") ?? null,
-    type: sets ? null : type,
-    sets,
+    type: shelf ? null : type,
+    shelf,
     ownedOnly: false,
     target: null,
     sort: "az",
@@ -168,7 +174,7 @@ function writeUrl(state: ViewState) {
   if (state.query) params.set("q", state.query);
   if (state.colour) params.set("c", state.colour.slice(1));
   if (state.type) params.set("t", state.type);
-  if (state.sets) params.set("view", "sets");
+  if (state.shelf) params.set("view", state.shelf);
   const query = params.toString();
   const next = `${location.pathname}${query ? `?${query}` : ""}${location.hash}`;
   if (next !== `${location.pathname}${location.search}${location.hash}`) history.replaceState(null, "", next);
@@ -198,7 +204,10 @@ export interface Room {
   setQuery: (value: string) => void;
   setColour: (value: string | null) => void;
   setTab: (value: ItemType | null) => void;
-  toggleSets: () => void;
+  /** Open a shelf, or close it if it's open. */
+  toggleShelf: (shelf: Shelf) => void;
+  /** Open the saved looks and bring the wardrobe into view. */
+  showSaved: () => void;
   toggleOwnedFilter: () => void;
   setSort: (value: Sort) => void;
   resetFilters: () => void;
@@ -312,7 +321,8 @@ export function RoomProvider({ gameKey, catalog, children }: { gameKey: GameKey;
       setQuery: (value) => dispatch({ type: "query", value }),
       setColour: (value) => dispatch({ type: "colour", value: value ? normalizeHex(value) : null }),
       setTab: (value) => dispatch({ type: "tab", value }),
-      toggleSets: () => dispatch({ type: "sets" }),
+      toggleShelf: (value) => dispatch({ type: "shelf", value }),
+      showSaved: () => dispatch({ type: "showSaved" }),
       toggleOwnedFilter: () => {
         if (!viewRef.current.ownedOnly && owned.getSnapshot().size === 0) toast("Mark pieces you own from their details");
         dispatch({ type: "ownedOnly" });

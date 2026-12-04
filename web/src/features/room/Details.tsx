@@ -1,16 +1,12 @@
 import { useMemo, useRef, useState } from "react";
 import {
-  SLOTS,
   equipRoll,
   formatWeight,
-  iconUrl,
-  itemKey,
   shareLink,
   shareQuery,
   store,
   suggestName,
   type Outfit,
-  type Preset,
 } from "../../core";
 import { useStore } from "../../app/hooks";
 import { hrefFor } from "../../app/router";
@@ -18,9 +14,10 @@ import { closeMenu } from "../../ui/menus";
 import { Icon } from "../../ui/Icon";
 import { toast, toastUndo } from "../../ui/toast";
 import { deliver, renderCard, slugify, type ExportFormat } from "./exportCard";
+import { pieceKeys, saveLook } from "./looks";
 import { useRoom } from "./state";
 
-/** The outfit's name, keep and share, equip load and saved looks. A bottom sheet on phones. */
+/** The outfit's name, keep and share, and equip load. A bottom sheet on phones. */
 export function Details() {
   const room = useRoom();
   const { outfit } = useStore(room.outfit);
@@ -87,7 +84,6 @@ export function Details() {
         </button>
       </div>
       <LoadPanel outfit={outfit} />
-      <Presets outfit={outfit} />
     </div>
   );
 
@@ -99,16 +95,7 @@ export function Details() {
       toastUndo(`Removed from saved looks`, () => room.presets.add(saved.name, saved.outfit));
       return;
     }
-    // Same name as a saved look: that look is updated rather than duplicated.
-    const name = title() || "Untitled outfit";
-    const existing = room.presets.getSnapshot().find((preset) => preset.name.toLowerCase() === name.toLowerCase());
-    if (existing) {
-      room.presets.update(existing.id, { outfit });
-      return toast(`Updated ${existing.name}`);
-    }
-    const preset = room.presets.add(name, outfit);
-    if (!room.name.trim()) room.setName(preset.name);
-    toast(`Saved to your looks`);
+    saveLook(room, outfit, title() || "Untitled outfit");
   }
 }
 
@@ -262,98 +249,5 @@ function LoadPanel({ outfit }: { outfit: Outfit }) {
         )}
       </p>
     </div>
-  );
-}
-
-function relativeTime(timestamp: number): string {
-  const diff = Date.now() - timestamp;
-  const minute = 60_000;
-  const hour = 60 * minute;
-  const day = 24 * hour;
-  if (diff < minute) return "just now";
-  if (diff < hour) return `${Math.floor(diff / minute)} min ago`;
-  if (diff < day) return `${Math.floor(diff / hour)} h ago`;
-  if (diff < 7 * day) return `${Math.floor(diff / day)} d ago`;
-  return new Date(timestamp).toLocaleDateString();
-}
-
-const pieceKeys = (outfit: Outfit) => SLOTS.map((slot) => (outfit[slot.id] ? itemKey(outfit[slot.id]!) : "")).join("/");
-
-function Presets({ outfit }: { outfit: Outfit }) {
-  const room = useRoom();
-  const presets = useStore(room.presets);
-  const current = pieceKeys(outfit);
-
-  const load = (preset: Preset) => {
-    room.outfit.replace(preset.outfit);
-    room.setName(preset.name);
-    toast(preset.name);
-  };
-  const remove = (preset: Preset) => {
-    room.presets.remove(preset.id);
-    toastUndo(`Forgotten: ${preset.name}`, () => room.presets.add(preset.name, preset.outfit));
-  };
-
-  return (
-    <section className="presets" aria-labelledby="presets-title">
-      <div className="presets-head">
-        <h2 id="presets-title" className="panel-title">
-          Saved looks
-        </h2>
-        <span className="muted">{presets.length || ""}</span>
-      </div>
-      <div className="preset-list">
-        {presets.length === 0 ? (
-          <p className="panel-empty">Nothing saved yet. Press the bookmark by the name to keep a look here.</p>
-        ) : (
-          presets.map((preset) => {
-            const active = pieceKeys(preset.outfit) === current;
-            return (
-              <article key={preset.id} className={`preset${active ? " is-active" : ""}`}>
-                <button className="preset-main" type="button" title="Load this look" onClick={() => load(preset)}>
-                  <span className="preset-thumbs">
-                    {SLOTS.map((slot) => {
-                      const entry = preset.outfit[slot.id];
-                      return entry ? (
-                        <img key={slot.id} src={iconUrl(room.gameKey, entry)} alt="" loading="lazy" />
-                      ) : (
-                        <span key={slot.id} className="bar-empty" />
-                      );
-                    })}
-                  </span>
-                  <span className="preset-text">
-                    <span className="preset-name">{preset.name}</span>
-                    <span className="preset-meta muted">{active ? "Loaded" : relativeTime(preset.updated)}</span>
-                  </span>
-                </button>
-                <div className="preset-actions">
-                  <button
-                    className="icon-btn icon-btn--sm"
-                    type="button"
-                    title="Overwrite with current outfit"
-                    aria-label={`Overwrite ${preset.name} with current outfit`}
-                    onClick={() => {
-                      room.presets.update(preset.id, { outfit, name: room.name.trim() || preset.name });
-                      toast(`Saved: ${preset.name}`);
-                    }}
-                  >
-                    <Icon name="save" size={16} />
-                  </button>
-                  <button
-                    className="icon-btn icon-btn--sm"
-                    type="button"
-                    title="Delete look"
-                    aria-label={`Delete ${preset.name}`}
-                    onClick={() => remove(preset)}
-                  >
-                    <Icon name="trash" size={16} />
-                  </button>
-                </div>
-              </article>
-            );
-          })
-        )}
-      </div>
-    </section>
   );
 }

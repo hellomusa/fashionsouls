@@ -103,15 +103,39 @@ test.describe("dressing room", () => {
     await page.reload();
     await expect(page.locator(".card").first()).toHaveClass(/is-equipped/);
     if (await page.locator("#toolMore").isVisible()) await page.locator("#toolMore").click();
-    const bookmark = page.getByRole("button", { name: "Save to your looks" });
+    const bookmark = page.locator(".save-toggle");
+    const count = page.locator(".chip--saved .chip-count");
     await bookmark.click();
-    await expect(page.locator(".preset")).toHaveCount(1);
-    // The bookmark shows the look is saved; pressing it again forgets it.
-    const saved = page.locator(".save-toggle");
-    await expect(saved).toHaveAttribute("aria-pressed", "true");
-    await saved.click();
-    await expect(page.locator(".preset")).toHaveCount(0);
-    await expect(saved).toHaveAttribute("aria-pressed", "false");
+    await expect(bookmark).toHaveAttribute("aria-pressed", "true");
+    await expect(count).toHaveText("1");
+    // Pressing it again forgets the look.
+    await bookmark.click();
+    await expect(bookmark).toHaveAttribute("aria-pressed", "false");
+    await expect(count).toHaveText("0");
+  });
+
+  test("saved looks live in their own tab, ready to wear", async ({ page }) => {
+    await page.locator(".card .card-media").first().click();
+    if (await page.locator("#toolMore").isVisible()) await page.locator("#toolMore").click();
+    await page.locator(".save-toggle").click();
+    // The toast leads to the Saved tab.
+    await page.locator(".toast-action", { hasText: "View" }).click();
+    await expect(page).toHaveURL(/view=saved/);
+    const look = page.locator(".look-card:not(.look-card--new)");
+    await expect(look).toHaveCount(1);
+    await expect(look).toHaveClass(/is-equipped/);
+    // Change the outfit, then a tap on the look puts it back on.
+    await page.locator("#toolShuffle").click();
+    await expect(look).not.toHaveClass(/is-equipped/);
+    await expect(page.locator(".look-card--new")).toBeVisible();
+    await look.locator(".card-media").click();
+    await expect(look).toHaveClass(/is-equipped/);
+    // Delete, with undo.
+    await look.locator(".look-delete").click();
+    await expect(look).toHaveCount(0);
+    await expect(page.getByText("No saved looks yet.")).toBeVisible();
+    await page.locator(".toast-action", { hasText: "Undo" }).click();
+    await expect(look).toHaveCount(1);
   });
 
   test("the share menu offers a link and both images", async ({ page }) => {

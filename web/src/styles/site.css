@@ -1886,100 +1886,6 @@ body::after {
   pointer-events: none;
 }
 
-.presets-head {
-  display: flex;
-  align-items: baseline;
-  gap: var(--s-3);
-  margin-bottom: var(--s-3);
-}
-
-.presets-head .muted {
-  font-size: var(--t-sm);
-  font-variant-numeric: lining-nums tabular-nums;
-}
-
-/* Saved looks */
-
-.preset-list {
-  display: flex;
-  flex-direction: column;
-  margin: 0 calc(var(--s-2) * -1);
-}
-
-.preset {
-  position: relative;
-  display: flex;
-  align-items: center;
-  border-radius: var(--r-sm);
-  transition: background-color var(--fast);
-}
-
-.preset:hover {
-  background: var(--surface-2);
-}
-
-.preset.is-active {
-  background: rgba(var(--ember), 0.1);
-}
-
-.preset-main {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-2);
-  padding: var(--s-2);
-  border: 0;
-  background: none;
-  text-align: left;
-}
-
-.preset-thumbs {
-  display: grid;
-  grid-template-columns: repeat(6, 28px);
-  gap: var(--s-1);
-}
-
-.preset-thumbs img,
-.preset-thumbs .bar-empty {
-  width: 28px;
-  height: 28px;
-  padding: 2px;
-  border-radius: var(--r-sm);
-  background: var(--tile);
-  object-fit: contain;
-}
-
-.preset-thumbs .bar-empty {
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-
-.preset-text {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--s-2);
-}
-
-.preset-name {
-  overflow: hidden;
-  font-size: var(--t-sm);
-  font-weight: 500;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.preset-meta {
-  font-size: var(--t-xs);
-  white-space: nowrap;
-}
-
-.preset-actions {
-  display: flex;
-  flex-direction: column;
-  padding-right: var(--s-1);
-}
-
 /* Wardrobe: tool-page title and the one-line first-visit tip. */
 .page-title--tool {
   font-size: var(--t-xl);
@@ -2024,10 +1930,6 @@ body::after {
 .panel-empty {
   color: var(--muted);
   font-size: var(--t-sm);
-}
-
-.preset-list > .panel-empty {
-  margin-inline: var(--s-2);
 }
 
 /* "Owned only" switch in the stage toolbar. */
@@ -2793,7 +2695,6 @@ body::after {
 
 @media (hover: none) {
   .card-add,
-  .preset-actions,
   .palette-go {
     opacity: 1;
   }
@@ -3364,15 +3265,6 @@ p.hero-facts {
   margin: 0;
 }
 
-.room .presets-head {
-  margin-bottom: var(--s-2);
-}
-
-.room .presets {
-  padding-top: var(--s-4);
-  border-top: 1px solid var(--line);
-}
-
 .show-sm {
   display: none;
 }
@@ -3616,4 +3508,125 @@ p.hero-facts {
 
 .item-dialog-body .own-toggle + .own-toggle {
   margin-left: var(--s-5);
+}
+
+/* ---------------------------------------------------------------------------
+   Saved looks: each one on a small figure. A tap wears it.
+   --------------------------------------------------------------------------- */
+
+.chip--saved svg {
+  margin-right: 2px;
+  color: var(--muted);
+}
+
+.chip--saved.is-active svg {
+  color: rgba(var(--ember), 1);
+}
+
+.chip--saved.is-active svg path {
+  fill: currentColor;
+}
+
+.item-grid.look-grid {
+  --card-min: 170px;
+}
+
+.look-card .card-media {
+  aspect-ratio: 4 / 5;
+  padding: 0;
+  overflow: hidden;
+}
+
+.look-figure {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.3s var(--ease), transform 0.35s var(--ease);
+}
+
+.look-figure.is-ready {
+  opacity: 1;
+}
+
+.look-card:hover .look-figure {
+  transform: scale(1.03);
+}
+
+.look-card.is-equipped .card-media {
+  cursor: default;
+}
+
+.look-card .card-name {
+  min-height: 0;
+  font-weight: 500;
+  -webkit-line-clamp: 1;
+}
+
+.look-meta {
+  color: var(--muted);
+  font-size: var(--t-xs);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.look-card.is-equipped .look-meta {
+  color: rgba(var(--ember), 1);
+}
+
+/* Delete is quiet until the card is pointed at; always there on touch. */
+.look-delete {
+  opacity: 0;
+  border-color: transparent;
+  color: var(--muted);
+  transition: opacity var(--fast), color var(--fast), border-color var(--fast);
+}
+
+.look-card:hover .look-delete,
+.look-delete:focus-visible {
+  opacity: 1;
+}
+
+.look-delete:hover {
+  color: var(--text);
+}
+
+.room .look-card.is-equipped .look-delete {
+  border-color: transparent;
+  color: var(--muted);
+}
+
+@media (hover: none) {
+  .look-delete {
+    opacity: 1;
+  }
+}
+
+/* "Save this outfit": an empty frame waiting for the current look. */
+.look-card--new .card-media {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  border-style: dashed;
+  border-color: var(--line-strong);
+  background: none;
+  color: var(--muted);
+  font-size: var(--t-sm);
+}
+
+.look-card--new .card-media:hover {
+  border-color: rgba(var(--ember), 0.6);
+  color: var(--text);
+}
+
+.empty .muted svg {
+  vertical-align: -3px;
+}
+
+/* Phones: two looks side by side. */
+@media (max-width: 640px) {
+  .item-grid.look-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

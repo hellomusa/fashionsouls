@@ -17,10 +17,12 @@ import {
   type GameKey,
   type Item,
   type ItemType,
+  type Preset,
 } from "../../core";
 import { useStore } from "../../app/hooks";
 import { Ico, Icon } from "../../ui/Icon";
 import { closeMenu } from "../../ui/menus";
+import { SavedLooks } from "./SavedLooks";
 import { isMobile, useRoom } from "./state";
 
 /** Heraldic tinctures, plus a couple of neutrals that suit the games. */
@@ -44,7 +46,10 @@ const TINCTURES = [
 const FIRST_CHUNK = 48;
 const CHUNK = 160;
 
-type Shown = { kind: "items"; list: Item[]; match: Map<number, number> } | { kind: "sets"; list: (ArmourSet & { match?: number })[] };
+type Shown =
+  | { kind: "items"; list: Item[]; match: Map<number, number> }
+  | { kind: "sets"; list: (ArmourSet & { match?: number })[] }
+  | { kind: "saved"; list: readonly Preset[] };
 
 /** The searchable grid of pieces beside the stage. */
 export function Wardrobe() {
@@ -52,6 +57,7 @@ export function Wardrobe() {
   const { catalog, view, prefs } = room;
   const owned = useStore(room.owned);
   const { outfit } = useStore(room.outfit);
+  const presets = useStore(room.presets);
   const deferred = useDeferredValue(view);
 
   // Pieces that go with what's worn elsewhere, for the "Goes with outfit" order.
@@ -71,7 +77,20 @@ export function Wardrobe() {
 
   const shown = useMemo<Shown>(() => {
     const text = deferred.query.trim().toLowerCase();
-    if (deferred.sets) {
+    if (deferred.shelf === "saved") {
+      // Newest first, found by the look's name or any piece in it.
+      const list = [...presets]
+        .sort((a, b) => b.updated - a.updated)
+        .filter(
+          (preset) =>
+            (!text ||
+              preset.name.toLowerCase().includes(text) ||
+              Object.values(preset.outfit).some((entry) => entry!.name.toLowerCase().includes(text))) &&
+            (!deferred.ownedOnly || Object.values(preset.outfit).every((entry) => owned.has(itemKey(entry!)))),
+        );
+      return { kind: "saved", list };
+    }
+    if (deferred.shelf === "sets") {
       let sets: (ArmourSet & { match?: number })[] = armourSets(catalog.items).filter(
         (set) =>
           (!text || set.name.toLowerCase().includes(text) || set.list.some((item) => item.name.toLowerCase().includes(text))) &&
@@ -105,17 +124,19 @@ export function Wardrobe() {
     const list = hits.map((hit) => hit.item);
     return { kind: "items", list, match };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [deferred, catalog, owned, prefs.weight, prefs.tolerance, matchColours]);
+  }, [deferred, catalog, owned, presets, prefs.weight, prefs.tolerance, matchColours]);
 
   const total = catalog.items.length;
   const count =
-    shown.kind === "sets"
-      ? `${shown.list.length} ${shown.list.length === 1 ? "set" : "sets"}`
-      : view.colour
-        ? `${shown.list.length.toLocaleString()} ${shown.list.length === 1 ? "match" : "matches"}`
-        : shown.list.length !== total
-          ? `${shown.list.length.toLocaleString()} of ${total.toLocaleString()} pieces`
-          : `${total.toLocaleString()} pieces`;
+    shown.kind === "saved"
+      ? `${shown.list.length} saved ${shown.list.length === 1 ? "look" : "looks"}`
+      : shown.kind === "sets"
+        ? `${shown.list.length} ${shown.list.length === 1 ? "set" : "sets"}`
+        : view.colour
+          ? `${shown.list.length.toLocaleString()} ${shown.list.length === 1 ? "match" : "matches"}`
+          : shown.list.length !== total
+            ? `${shown.list.length.toLocaleString()} of ${total.toLocaleString()} pieces`
+            : `${total.toLocaleString()} pieces`;
 
   const chipsRef = useRef<HTMLDivElement>(null);
   useArrowKeys(shown.kind === "items" ? shown.list : null);
@@ -161,7 +182,7 @@ export function Wardrobe() {
           </span>
         </div>
       )}
-      <Grid shown={shown} />
+      {shown.kind === "saved" ? <SavedLooks list={shown.list} /> : <Grid shown={shown} />}
     </section>
   );
 }
@@ -204,10 +225,10 @@ function Toolbar() {
         <input
           ref={input}
           type="search"
-          placeholder="Search by name"
+          placeholder={room.view.shelf === "saved" ? "Search saved looks" : "Search by name"}
           autoComplete="off"
           spellCheck={false}
-          aria-label="Search pieces by name"
+          aria-label={room.view.shelf === "saved" ? "Search saved looks" : "Search pieces by name"}
           value={text}
           onChange={(event) => setText(event.target.value)}
           onKeyDown={(event) => {
@@ -395,6 +416,7 @@ function Chips({ ref }: { ref: React.RefObject<HTMLDivElement | null> }) {
   const room = useRoom();
   const { view, catalog, game } = room;
   const owned = useStore(room.owned);
+  const presets = useStore(room.presets);
   const counts = useMemo(() => {
     const result = new Map<ItemType, number>();
     for (const item of catalog.items) result.set(item.type, (result.get(item.type) ?? 0) + 1);
@@ -423,22 +445,31 @@ function Chips({ ref }: { ref: React.RefObject<HTMLDivElement | null> }) {
     const row = ref.current;
     const active = row?.querySelector(".chip.is-active");
     if (row && active && row.scrollWidth > row.clientWidth) active.scrollIntoView({ block: "nearest", inline: "nearest" });
-  }, [ref, view.type, view.sets]);
+  }, [ref, view.type, view.shelf]);
 
   const chip = (active: boolean) => ({ className: `chip${active ? " is-active" : ""}`, "aria-pressed": active, type: "button" as const });
 
   return (
     <div className="chip-row" ref={ref} role="group" aria-label="Filter by slot">
-      <button {...chip(!view.sets && !view.type)} onClick={() => room.setTab(null)}>
+      <button {...chip(!view.shelf && !view.type)} onClick={() => room.setTab(null)}>
         All
       </button>
+      <button
+        {...chip(view.shelf === "saved")}
+        className={`chip chip--saved${view.shelf === "saved" ? " is-active" : ""}`}
+        title="Looks you've saved"
+        onClick={() => room.toggleShelf("saved")}
+      >
+        <Icon name="bookmark" size={14} />
+        Saved<span className="chip-count">{presets.length}</span>
+      </button>
       {setCount > 0 && (
-        <button {...chip(view.sets)} title="Whole armour sets" onClick={room.toggleSets}>
+        <button {...chip(view.shelf === "sets")} title="Whole armour sets" onClick={() => room.toggleShelf("sets")}>
           Sets<span className="chip-count">{setCount}</span>
         </button>
       )}
       {TYPES.filter((type) => counts.get(type)).map((type) => (
-        <button key={type} {...chip(!view.sets && view.type === type)} onClick={() => room.setTab(type)}>
+        <button key={type} {...chip(!view.shelf && view.type === type)} onClick={() => room.setTab(type)}>
           {typeLabel(type, game)}
           <span className="chip-count">{counts.get(type)}</span>
         </button>
@@ -458,7 +489,7 @@ function Chips({ ref }: { ref: React.RefObject<HTMLDivElement | null> }) {
 
 /* ---------------- Grid ---------------- */
 
-function Grid({ shown }: { shown: Shown }) {
+function Grid({ shown }: { shown: Exclude<Shown, { kind: "saved" }> }) {
   const room = useRoom();
   const { catalog, gameKey, prefs } = room;
   const owned = useStore(room.owned);
