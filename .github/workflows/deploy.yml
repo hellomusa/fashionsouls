@@ -1,8 +1,7 @@
 name: deploy
 
-# Publishes web/dist to GitHub Pages. Manual for now, so the switch from the
-# vanilla site is a deliberate step: first set Settings → Pages → Source to
-# "GitHub Actions", then run this workflow from the Actions tab.
+# Publishes web/dist to GitHub Pages on demand. Pushes to main deploy on their
+# own once CI passes (web.yml); use this to redeploy without a new commit.
 on:
   workflow_dispatch:
 

@@ -88,7 +88,7 @@ e2e/           Playwright tests
   state, colour matching, details, shuffle and undo, sets, saved looks, share
   links, keyboard shortcuts, Present mode, and old URLs forwarding.
 
-CI runs all of it on every push (`.github/workflows/web.yml`). Deploying is a
-manual workflow (`deploy.yml`): set Pages' source to GitHub Actions, then run it.
+CI runs all of it on every push (`.github/workflows/web.yml`), and each push to
+`main` that passes is published to GitHub Pages. `deploy.yml` redeploys by hand.
 
 Built with an AI-assisted workflow (Claude Code).
