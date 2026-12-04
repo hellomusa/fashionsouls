@@ -397,3 +397,43 @@ export function emptyBand(piece: { alpha: ArrayLike<number>; w: number; h: numbe
   }
   return best / piece.h;
 }
+
+/**
+ * Separate shapes across the top rows of a piece (the top `share` of its
+ * height). A garment worn from the waist starts as one band; a pair of shoes
+ * or boots starts as two. Runs narrower than 4% of the width are ignored as
+ * straps, laces and stray pixels.
+ */
+export function topShapes(piece: { alpha: ArrayLike<number>; w: number; h: number }, share = 0.15): number {
+  const solid = new Array<boolean>(piece.w).fill(false);
+  const rows = Math.max(1, Math.ceil(piece.h * share));
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0, k = y * piece.w; x < piece.w; x++, k++) if (piece.alpha[k]! > 128) solid[x] = true;
+  }
+  const minRun = Math.max(2, piece.w * 0.04);
+  let shapes = 0;
+  let run = 0;
+  for (let x = 0; x <= piece.w; x++) {
+    if (x < piece.w && solid[x]) run++;
+    else {
+      if (run >= minRun) shapes++;
+      run = 0;
+    }
+  }
+  return shapes;
+}
+
+/** Width of what reaches the floor (rows 88–97% down), as a share of the piece's width. */
+export function footSpan(piece: { alpha: ArrayLike<number>; w: number; h: number }): number {
+  let lo = piece.w;
+  let hi = -1;
+  for (let y = Math.floor(piece.h * 0.88); y < piece.h * 0.97; y++) {
+    for (let x = 0, k = y * piece.w; x < piece.w; x++, k++) {
+      if (piece.alpha[k]! > 128) {
+        lo = Math.min(lo, x);
+        hi = Math.max(hi, x);
+      }
+    }
+  }
+  return hi < 0 ? 0 : (hi - lo) / piece.w;
+}

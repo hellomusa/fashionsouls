@@ -93,6 +93,8 @@ export interface Scene {
   hat: boolean;
   bareHands: boolean;
   shortLegs: boolean;
+  /** Shoes or boots only: they stand on the floor and the legs show above them. */
+  footwear: boolean;
   bareLegs: boolean;
   legsX: number;
   headX: number;
@@ -109,6 +111,7 @@ export const EMPTY_SCENE: Scene = {
   hat: false,
   bareHands: false,
   shortLegs: false,
+  footwear: false,
   bareLegs: false,
   legsX: 0,
   headX: 0,

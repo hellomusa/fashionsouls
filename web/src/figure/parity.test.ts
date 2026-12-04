@@ -4,6 +4,11 @@
  * match exactly, and so must the layout of every layer for random outfits.
  * Canvas steps (rotation, mirroring) are covered by the browser parity check
  * in scripts/figure-parity.mjs. Delete this file once the old site is retired.
+ *
+ * Intentional differences from the old code, left out of the comparison:
+ * - Shoes and boots (legs pieces that start as two shapes) stand on the floor;
+ *   the old code hung them from the waist like a skirt.
+ * - Long cloths that reach the floor without feet show the legs behind them.
  */
 import { readFileSync } from "node:fs";
 import sharp from "sharp";
@@ -147,7 +152,8 @@ describe.each(gameKeys)("figure parity with figure.js: %s", (gameKey) => {
 
   it("sizes pieces identically", async () => {
     const cfg = tuning(gameKey);
-    expect(plain(cfg)).toEqual(plain(legacy.tuning(gameKey)));
+    const { footwearWidth: _w, footwearMaxHeight: _h, ...shared } = cfg;
+    expect(plain(shared)).toEqual(plain(legacy.tuning(gameKey)));
     // Chest and legs are sized in compose(); sizePiece covers heads, hands and held items.
     for (const item of sample.filter((i) => i.type !== "chest" && i.type !== "legs")) {
       const piece = await nodePrepare(gameKey, item);
@@ -160,8 +166,60 @@ describe.each(gameKeys)("figure parity with figure.js: %s", (gameKey) => {
     for (let i = 0; i < 15; i++) {
       const outfit = randomOutfit(items, random);
       const ours = await compose(gameKey, outfit, nodePrepare);
+      if (ours.footwear) continue;
       const theirs = await legacy.compose(gameKey, outfit);
+      // Allowed: bare legs behind a floor-length cloth.
+      if (ours.bareLegs && !theirs.bareLegs) {
+        theirs.bareLegs = true;
+        theirs.legsX = ours.legsX;
+      }
       expect(summary(ours)).toEqual(summary(theirs));
     }
   }, 30_000);
+});
+
+describe("footwear", () => {
+  it("stands shoes and boots on the floor instead of hanging them from the waist", async () => {
+    for (const [gameKey, name] of [
+      ["eldenring", "Old Aristocrat Shoes"],
+      ["bloodborne", "Arianna's Shoes"],
+      ["eldenring", "Champion Gaiters"],
+    ] as const) {
+      const item = catalog(gameKey).items.find((i) => i.name === name)!;
+      const scene = await compose(gameKey, { legs: item }, nodePrepare);
+      const legs = scene.layers.find((layer) => layer.slot === "legs")!;
+      expect(scene.footwear, name).toBe(true);
+      expect(scene.bareLegs, name).toBe(true);
+      expect(legs.top - legs.h, name).toBeCloseTo(0); // on the floor
+      expect(legs.top, name).toBeLessThanOrEqual(0.55); // no higher than the knee
+    }
+  });
+
+  it("shows the legs behind a long cloth that reaches the floor without feet", async () => {
+    for (const [gameKey, name] of [
+      ["ds2", "Prisoner's Waistcloth"],
+      ["ds3", "Loincloth"],
+    ] as const) {
+      const item = catalog(gameKey).items.find((i) => i.name === name)!;
+      expect((await compose(gameKey, { legs: item }, nodePrepare)).bareLegs, name).toBe(true);
+    }
+    // Ordinary trousers still cover them.
+    const trousers = catalog("ds3").items.find((i) => i.name === "Assassin Trousers")!;
+    expect((await compose("ds3", { legs: trousers }, nodePrepare)).bareLegs).toBe(false);
+  });
+
+  it("still hangs skirts, loincloths and smalls from the waist", async () => {
+    for (const [gameKey, name] of [
+      ["eldenring", "Deathbed Smalls"],
+      ["eldenring", "Ascetic's Loincloth"],
+      ["bloodborne", "Doll Skirt"],
+      ["ds1", "Crimson Waistcloth"],
+      ["ds3", "Fire Witch Leggings"],
+    ] as const) {
+      const item = catalog(gameKey).items.find((i) => i.name === name)!;
+      const scene = await compose(gameKey, { legs: item }, nodePrepare);
+      expect(scene.footwear, name).toBe(false);
+      expect(scene.shortLegs, name).toBe(true);
+    }
+  });
 });

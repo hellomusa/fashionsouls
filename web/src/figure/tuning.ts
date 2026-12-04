@@ -13,6 +13,8 @@ export const BASE = {
   chestMaxWidth: 0.95,
   legs: 0.98,
   legsMaxWidth: 0.5,
+  footwearWidth: 0.3, // a pair of shoes or boots, side by side over the feet
+  footwearMaxHeight: 0.55, // knee-high
   head: 0.34,
   headMaxWidth: 0.32,
   headTop: 1.75,

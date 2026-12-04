@@ -7,7 +7,7 @@
 import type { GameKey, SlotId } from "../core";
 import type { Outfit } from "../core";
 import { prepare as defaultPrepare, type PrepareFn } from "./prepare";
-import { emptyBand } from "./pixels";
+import { emptyBand, footSpan, topShapes } from "./pixels";
 import { ARM, HAND_BAND, HEAD_ALIGN, WAIST_ALIGN, clamp, headKindByName, sizePiece, tuning, type Tuning } from "./tuning";
 import type { Arm, Layer, Piece, Scene, Tip } from "./types";
 
@@ -69,12 +69,19 @@ export async function compose(gameKey: GameKey, outfit: Outfit, prep: PrepareFn 
   }
 
   let shortLegs = false;
+  let footwear = false;
   if (pieces.legs) {
     const p = pieces.legs;
     // Icons cut off by the frame are wide for their height; don't shrink them.
     const s =
       p.cropped.top || p.cropped.left || p.cropped.right ? cfg.legs / p.h : Math.min(cfg.legs / p.h, cfg.legsMaxWidth / p.w);
-    if (p.h * s < 0.72) {
+    if (p.h * s < 0.72 && topShapes(p) === 2) {
+      // Shoes and boots: two separate shapes from the top down. They stand on
+      // the floor, a pair's width across, no taller than the knee.
+      const fs = Math.min(cfg.footwearWidth / p.w, cfg.footwearMaxHeight / p.h);
+      add("legs", p, (-p.w * fs) / 2, p.h * fs, fs);
+      footwear = true;
+    } else if (p.h * s < 0.72) {
       // Skirts, waistcloths and loincloths: hang from the waist, legs showing below.
       add("legs", p, (-p.w * s) / 2, cfg.legs + 0.02, s);
       shortLegs = true;
@@ -104,7 +111,7 @@ export async function compose(gameKey: GameKey, outfit: Outfit, prep: PrepareFn 
     // grow them (from the floor up) until they tuck under it, within limits.
     const legs = layers.find((entry) => entry.slot === "legs");
     const hem = layer.top - layer.h;
-    if (legs && !shortLegs && legs.top < hem + 0.05) {
+    if (legs && !shortLegs && !footwear && legs.top < hem + 0.05) {
       const lp = legs.piece;
       const grown = Math.min((hem + 0.06) / lp.h, 1.25 / lp.h, 0.8 / lp.w);
       if (grown > legs.s) {
@@ -116,7 +123,7 @@ export async function compose(gameKey: GameKey, outfit: Outfit, prep: PrepareFn 
       }
     }
     // Line the legs' axis up under the chest's.
-    if (legs && !shortLegs && cfg.alignBody) {
+    if (legs && !shortLegs && !footwear && cfg.alignBody) {
       const torso = layer.x + p.axisX * s;
       const waist = legs.x + legs.piece.legsAxisX * legs.s;
       legs.x += clamp(torso - waist, -WAIST_ALIGN, WAIST_ALIGN);
@@ -225,8 +232,14 @@ export async function compose(gameKey: GameKey, outfit: Outfit, prep: PrepareFn 
   // Sparse hand pieces (bracelets, wraps) leave the hand showing.
   const bareHands = Boolean(pieces.hands && pieces.hands.fill < 0.3);
   // Shorts and shoes with bare legs between: the mannequin's legs show through.
-  const bareLegs = Boolean(pieces.legs && !shortLegs && emptyBand(pieces.legs) > 0.12);
+  // Also a long cloth that hangs to the floor without feet (a strip under 10 cm wide).
   const legsLayer = layers.find((entry) => entry.slot === "legs");
+  const bareLegs = Boolean(
+    pieces.legs &&
+      legsLayer &&
+      !shortLegs &&
+      (footwear || emptyBand(pieces.legs) > 0.12 || footSpan(pieces.legs) * legsLayer.w < 0.1),
+  );
   const legsX = bareLegs && legsLayer ? legsLayer.x + legsLayer.piece.legsAxisX * legsLayer.s : 0;
-  return { gameKey, layers, sleeves, arms, collar, hat, bareHands, shortLegs, bareLegs, legsX, headX, outfit, cfg };
+  return { gameKey, layers, sleeves, arms, collar, hat, bareHands, shortLegs, footwear, bareLegs, legsX, headX, outfit, cfg };
 }
