@@ -103,8 +103,25 @@ test.describe("dressing room", () => {
     await page.reload();
     await expect(page.locator(".card").first()).toHaveClass(/is-equipped/);
     if (await page.locator("#toolMore").isVisible()) await page.locator("#toolMore").click();
-    await page.locator(".room-actions").getByRole("button", { name: "Save" }).click();
+    const bookmark = page.getByRole("button", { name: "Save to your looks" });
+    await bookmark.click();
     await expect(page.locator(".preset")).toHaveCount(1);
+    // The bookmark shows the look is saved; pressing it again forgets it.
+    const saved = page.locator(".save-toggle");
+    await expect(saved).toHaveAttribute("aria-pressed", "true");
+    await saved.click();
+    await expect(page.locator(".preset")).toHaveCount(0);
+    await expect(saved).toHaveAttribute("aria-pressed", "false");
+  });
+
+  test("the share menu offers a link and both images", async ({ page }) => {
+    await page.locator(".card .card-media").first().click();
+    if (await page.locator("#toolMore").isVisible()) await page.locator("#toolMore").click();
+    await page.getByLabel("Share this look").click();
+    const menu = page.getByRole("menu");
+    await expect(menu.getByRole("menuitem")).toHaveText([/link/, /Post image/, /Story image/]);
+    const [download] = await Promise.all([page.waitForEvent("download"), menu.getByRole("menuitem", { name: /Post image/ }).click()]);
+    expect(download.suggestedFilename()).toMatch(/-ds3-post\.png$/);
   });
 
   test("share links open the same look", async ({ page }) => {

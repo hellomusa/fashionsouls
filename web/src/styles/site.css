@@ -2812,46 +2812,46 @@ body::after {
 }
 
 /* ---------------------------------------------------------------------------
-   Export menu
+   Share menu: a link to the look, or an image of it
    --------------------------------------------------------------------------- */
 
-.export-menu {
+.share-menu {
   position: relative;
 }
 
-.export-menu > summary {
+.share-menu > summary {
   list-style: none;
 }
 
-.export-menu > summary::-webkit-details-marker {
+.share-menu > summary::-webkit-details-marker {
   display: none;
 }
 
-.export-menu.is-disabled > summary {
+.share-menu.is-disabled > summary {
   opacity: 0.4;
   pointer-events: none;
 }
 
-.export-menu summary.is-busy {
+.share-menu summary.is-busy {
   opacity: 0.6;
   pointer-events: none;
 }
 
-.export-popover {
+.share-popover {
   width: 320px;
   padding: var(--s-2);
 }
 
-/* Phones: the menu opens under the Export button, kept on screen. */
+/* Phones: the menu opens under the Share button, kept on screen. */
 @media (max-width: 640px) {
-  .popover.export-popover {
+  .popover.share-popover {
     left: auto;
     right: 0;
     width: min(320px, calc(100vw - var(--gutter) * 2));
   }
 }
 
-.export-option {
+.share-option {
   display: flex;
   align-items: center;
   gap: var(--s-4);
@@ -2863,11 +2863,11 @@ body::after {
   text-align: left;
 }
 
-.export-option:hover {
+.share-option:hover {
   background: var(--surface-2);
 }
 
-.export-option strong {
+.share-option strong {
   display: block;
   font-family: var(--caps);
   font-size: var(--t-base);
@@ -2875,22 +2875,37 @@ body::after {
   letter-spacing: var(--track-caps);
 }
 
-.export-option .muted {
+.share-option .muted {
   font-size: var(--t-sm);
 }
 
-.export-shape {
+.share-divider {
+  margin: var(--s-2) var(--s-3);
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+/* Icons and shapes share one column so the labels line up. */
+.share-glyph {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 26px;
+  color: var(--muted);
+}
+
+.share-shape {
   flex-shrink: 0;
   width: 26px;
   border: 1px solid var(--muted);
   border-radius: var(--r-sm);
 }
 
-.export-shape--post {
+.share-shape--post {
   height: 32px;
 }
 
-.export-shape--story {
+.share-shape--story {
   height: 46px;
 }
 
@@ -3202,7 +3217,7 @@ p.hero-facts {
    Dressing room: the figure and the wardrobe on one page.
    Desktop: the stage is a sticky column beside the grid.
    Phones: the stage pins under the header and the grid scrolls beneath it;
-   name, save, share, export and saved looks fold into a sheet.
+   name, bookmark, share menu and saved looks fold into a sheet.
    --------------------------------------------------------------------------- */
 
 .room-layout {
@@ -3297,32 +3312,44 @@ p.hero-facts {
   display: contents;
 }
 
-.room .outfit-name {
-  order: -2;
-}
-
-.room-actions {
+/* The look's name, then the two things you can do with it: keep it (bookmark)
+   or send it somewhere (Share). */
+.outfit-head {
   order: -1;
-}
-
-.room .outfit-name {
-  margin: 0;
-  font-size: var(--t-xl);
-  flex: none;
-}
-
-.room-actions {
   display: flex;
+  align-items: center;
   gap: var(--s-2);
 }
 
-.room-actions > .btn,
-.room-actions > .export-menu {
+.room .outfit-name {
   flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--t-xl);
 }
 
-.room-actions .export-menu > .btn {
-  width: 100%;
+.save-toggle {
+  flex: none;
+  width: var(--h-md);
+  padding: 0;
+}
+
+.save-toggle[aria-pressed="true"] {
+  border-color: rgba(var(--ember), 0.7);
+  color: rgba(var(--ember), 1);
+}
+
+.save-toggle[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+
+.save-toggle:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.outfit-head .share-menu > .btn {
+  gap: var(--s-2);
 }
 
 .room-tools {
@@ -3507,9 +3534,22 @@ p.hero-facts {
     transition: transform 0.32s var(--ease), visibility 0s linear 0.32s;
   }
 
-  .room .outfit-name,
-  .room-actions {
+  .outfit-head {
     order: 0;
+    flex-wrap: wrap;
+  }
+
+  /* The name gets the whole line; keep and share sit under it, Share widest. */
+  .outfit-head .outfit-name {
+    flex-basis: 100%;
+  }
+
+  .outfit-head .share-menu {
+    flex: 1;
+  }
+
+  .outfit-head .share-menu > .btn {
+    width: 100%;
   }
 
   body.sheet-open .room-details {

@@ -20,13 +20,16 @@ import { toast, toastUndo } from "../../ui/toast";
 import { deliver, renderCard, slugify, type ExportFormat } from "./exportCard";
 import { useRoom } from "./state";
 
-/** The outfit's name, actions, equip load and saved looks. A bottom sheet on phones. */
+/** The outfit's name, keep and share, equip load and saved looks. A bottom sheet on phones. */
 export function Details() {
   const room = useRoom();
   const { outfit } = useStore(room.outfit);
   const count = Object.keys(outfit).length;
   const suggested = useMemo(() => suggestName(outfit, room.catalog.byKey, room.gameKey), [outfit, room.catalog, room.gameKey]);
   const title = () => room.name.trim() || suggested;
+  const presets = useStore(room.presets);
+  // The saved look this outfit is, if any: same pieces in the same slots.
+  const saved = count ? presets.find((preset) => pieceKeys(preset.outfit) === pieceKeys(outfit)) : undefined;
 
   return (
     <div className="room-details" id="roomDetails">
@@ -36,34 +39,30 @@ export function Details() {
           <Icon name="close" size={17} />
         </button>
       </div>
-      <input
-        className="outfit-name"
-        type="text"
-        maxLength={60}
-        placeholder={suggested || "Untitled outfit"}
-        aria-label="Outfit name"
-        autoComplete="off"
-        value={room.name}
-        onChange={(event) => room.setName(event.target.value)}
-        onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
-      />
-      <div className="room-actions">
-        <button className="btn" type="button" onClick={() => save(title())}>
-          Save
-        </button>
+      <div className="outfit-head">
+        <input
+          className="outfit-name"
+          type="text"
+          maxLength={60}
+          placeholder={suggested || "Untitled outfit"}
+          aria-label="Outfit name"
+          autoComplete="off"
+          value={room.name}
+          onChange={(event) => room.setName(event.target.value)}
+          onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
+        />
         <button
-          className="btn"
+          className="btn save-toggle"
           type="button"
+          aria-pressed={Boolean(saved)}
+          aria-label={saved ? `Saved as ${saved.name}. Remove from saved looks` : "Save to your looks"}
+          title={saved ? "In your saved looks (click to remove)" : "Save to your looks"}
           disabled={count === 0}
-          onClick={async () => {
-            const name = title();
-            const url = new URL(hrefFor({ page: "room", game: room.gameKey }, shareQuery(outfit, name)), location.href).href;
-            if ((await shareLink(url, name)) === "copied") toast("Link copied");
-          }}
+          onClick={toggleSaved}
         >
-          Share
+          <Icon name="bookmark" size={20} />
         </button>
-        <ExportMenu disabled={count === 0} title={title} outfit={outfit} />
+        <ShareMenu disabled={count === 0} title={title} outfit={outfit} />
       </div>
       <div className="room-tools">
         <label className="own-toggle tool-switch" title="Shuffle and Complete only use pieces you've marked as owned">
@@ -92,57 +91,91 @@ export function Details() {
     </div>
   );
 
-  function save(name: string) {
-    if (!count) return toast("Equip something first");
-    const presets = room.presets.getSnapshot();
-    const existing = name && presets.find((preset) => preset.name.toLowerCase() === name.toLowerCase());
+  /** The bookmark: save this look, or forget it if it's already saved (with Undo). */
+  function toggleSaved() {
+    if (!count) return;
+    if (saved) {
+      room.presets.remove(saved.id);
+      toastUndo(`Removed from saved looks`, () => room.presets.add(saved.name, saved.outfit));
+      return;
+    }
+    // Same name as a saved look: that look is updated rather than duplicated.
+    const name = title() || "Untitled outfit";
+    const existing = room.presets.getSnapshot().find((preset) => preset.name.toLowerCase() === name.toLowerCase());
     if (existing) {
       room.presets.update(existing.id, { outfit });
-      return toast(`Saved: ${existing.name}`);
+      return toast(`Updated ${existing.name}`);
     }
     const preset = room.presets.add(name, outfit);
     if (!room.name.trim()) room.setName(preset.name);
-    toast(`Saved: ${preset.name}`);
+    toast(`Saved to your looks`);
   }
 }
 
-function ExportMenu({ disabled, title, outfit }: { disabled: boolean; title: () => string; outfit: Outfit }) {
+/** Everything that sends the look somewhere else: a link, or a picture of it. */
+function ShareMenu({ disabled, title, outfit }: { disabled: boolean; title: () => string; outfit: Outfit }) {
   const { gameKey } = useRoom();
   const menu = useRef<HTMLDetailsElement>(null);
   const [busy, setBusy] = useState(false);
+  const [touch] = useState(() => window.matchMedia("(hover: none)").matches);
+  const close = () => menu.current && closeMenu(menu.current);
 
-  const run = async (format: ExportFormat) => {
-    if (menu.current) closeMenu(menu.current);
+  const sendLink = async () => {
+    close();
+    const name = title();
+    const url = new URL(hrefFor({ page: "room", game: gameKey }, shareQuery(outfit, name)), location.href).href;
+    if ((await shareLink(url, name)) === "copied") toast("Link copied");
+  };
+
+  const sendImage = async (format: ExportFormat) => {
+    close();
     setBusy(true);
     try {
       const name = title() || "Untitled outfit";
       const canvas = await renderCard(gameKey, outfit, name, format);
       const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
       if (!blob) throw new Error("Canvas produced no image");
-      if ((await deliver(blob, `${slugify(name)}-${gameKey}-${format}.png`, name)) === "saved") toast("Image saved");
+      if ((await deliver(blob, `${slugify(name)}-${gameKey}-${format}.png`, name)) === "saved") toast("Image downloaded");
     } catch (error) {
       console.error(error);
-      toast("Export failed. Try again.");
+      toast("Couldn't make the image. Try again.");
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <details className={`export-menu${disabled ? " is-disabled" : ""}`} data-menu ref={menu}>
-      <summary className={`btn btn--primary${busy ? " is-busy" : ""}`}>Export</summary>
-      <div className="popover export-popover" role="menu">
-        <button className="export-option" type="button" role="menuitem" onClick={() => run("post")}>
-          <span className="export-shape export-shape--post" aria-hidden="true" />
+    <details className={`share-menu${disabled ? " is-disabled" : ""}`} data-menu ref={menu}>
+      <summary className={`btn btn--primary${busy ? " is-busy" : ""}`} aria-label="Share this look">
+        <Icon name="share" size={17} />
+        <span>Share</span>
+      </summary>
+      <div className="popover share-popover" role="menu">
+        <button className="share-option" type="button" role="menuitem" onClick={sendLink}>
+          <span className="share-glyph" aria-hidden="true">
+            <Icon name="link" size={20} />
+          </span>
           <span>
-            <strong>Post</strong>
-            <span className="muted">4:5 card with every piece listed</span>
+            <strong>{touch ? "Send link" : "Copy link"}</strong>
+            <span className="muted">Opens this exact look, ready to change</span>
           </span>
         </button>
-        <button className="export-option" type="button" role="menuitem" onClick={() => run("story")}>
-          <span className="export-shape export-shape--story" aria-hidden="true" />
+        <hr className="share-divider" />
+        <button className="share-option" type="button" role="menuitem" onClick={() => sendImage("post")}>
+          <span className="share-glyph" aria-hidden="true">
+            <span className="share-shape share-shape--post" />
+          </span>
           <span>
-            <strong>Story</strong>
+            <strong>Post image</strong>
+            <span className="muted">4:5 picture with every piece listed</span>
+          </span>
+        </button>
+        <button className="share-option" type="button" role="menuitem" onClick={() => sendImage("story")}>
+          <span className="share-glyph" aria-hidden="true">
+            <span className="share-shape share-shape--story" />
+          </span>
+          <span>
+            <strong>Story image</strong>
             <span className="muted">9:16 for TikTok, Reels and Stories</span>
           </span>
         </button>
@@ -271,7 +304,7 @@ function Presets({ outfit }: { outfit: Outfit }) {
       </div>
       <div className="preset-list">
         {presets.length === 0 ? (
-          <p className="panel-empty">Nothing saved yet. Save a look to come back to it.</p>
+          <p className="panel-empty">Nothing saved yet. Press the bookmark by the name to keep a look here.</p>
         ) : (
           presets.map((preset) => {
             const active = pieceKeys(preset.outfit) === current;

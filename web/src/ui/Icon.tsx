@@ -73,6 +73,14 @@ const PATHS = {
   ),
   moon: <path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z" />,
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
+  bookmark: <path d="M7 4.5h10v15l-5-3.6-5 3.6z" />,
+  share: <path d="M12 14.5V4M8 7.5L12 3.5l4 4M6 11.5v8h12v-8" />,
+  link: (
+    <>
+      <path d="M10.5 13.5a3.5 3.5 0 005 0l3-3a3.5 3.5 0 00-5-5l-1 1" />
+      <path d="M13.5 10.5a3.5 3.5 0 00-5 0l-3 3a3.5 3.5 0 005 5l1-1" />
+    </>
+  ),
 } as const;
 
 export type IconName = keyof typeof PATHS;
